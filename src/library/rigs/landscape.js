@@ -1,3 +1,4 @@
+import {dragPath} from './path-drag.js'
 import {T,C,TAU,PI,point,put,span,vec,fmt,sin,cos,sqrt,abs,max,min,clamp,linePoints} from './kit.js'
 function earthMaterial(l,color){
  const noise=l.geo('mineral',()=>{
@@ -33,6 +34,17 @@ export function rockLayers(l,{index,group:key}){
  const bands=fault?[l.line(2,C.yellow,rock,true),l.line(2,C.yellow,rock,true)]:[],reference=erosion?l.line(97,C.pearl,rock,true,.85):null
  const arrows=Array.from({length:fault?1:2},()=>l.arrow([0,0,0],[0,1,0],.036,l.light(C.yellow),rock))
  for(const f of [-2.97,-2.51,-2.21,1.44,1.9,3.08]){const z=cos(f*5.76)*1.3;const obj=tree(l,f,0,z,.68+.17*sin(f*2.1),rock);spruces.push({f,z,obj})}
+ const edge=l.marker([0,0,0],.077,C.yellow,rock)
+ if(fault){
+  const track=t=>[-1.12+shift*3.5*.457+shift*1.08*t*.5,1.54-3.5*.457-1.08*t,d+.041]
+  dragPath(l,edge,'沿断层面拖动标志层右端',track)
+  // The grip is transparent and coincident with the blue stratum only. The
+  // rest of the slab is free to rotate, including on narrow touch screens.
+  const slab=l.box([0,0,0],[3.13,.427,.069],l.light(0x1187cc,0),edge);slab.position.x=1.524
+ }else{
+  dragPath(l,edge,erosion?'向下拖动拱顶，比较剥蚀前后':'向上拖动标志层，观察连续弯曲',t=>[0,erosion?2.12-1.945*t:1.03-3.5*.415+.905*t,0])
+  if(!erosion)for(const [j,arrow]of arrows.entries())l.drag(arrow,'向中央挤压岩层',(d,v)=>v+(j?-1:1)*d.x/2.4,'screen')
+ }
  let last=-1
  return {size:[9.46,6.33],pose:[.34,.303,1],center:[0,-.12,0],update(t){
   const delta=fault?1.08*t:0,baseY=fault?1.54:1.03,width=fault?.457:.415
@@ -48,9 +60,9 @@ export function rockLayers(l,{index,group:key}){
    if(fault){
     put(upper.anchor,[-2.51,1.53,d]);upper.text='下盘';put(side.anchor,[2.4,baseY-delta,d]);side.text='上盘';const y=baseY-3.5*width;put(inside.anchor,[-1.65,y,d]);inside.text='浅蓝色标志层'
     const from=-1.12+shift*3.5*width;for(let j=0;j<2;j++)linePoints(bands[j],u=>[from+shift*delta*j+(j?1:-1)*u*1.97,y-j*delta,d+.021])
-    arrows[0].between([.13,1.79,d+.112],[.13+shift*delta,1.79-delta,d+.112]);rock.position.x=-delta*shift/2
+    put(edge,[from+shift*delta,y-delta,d+.041]);arrows[0].between([.13,1.79,d+.112],[.13+shift*delta,1.79-delta,d+.112]);rock.position.x=-delta*shift/2
    }else{
-    put(upper.anchor,[0,at(0,0,0),0]);upper.text=erosion?t>.46?'侵蚀低地':'原背斜顶部':t<.05?'原始水平岩层':'背斜 · 核部较老'
+    put(edge,erosion?[0,at(0,0,0)+.013,0]:[.11*d,at(.11*d,d,3.5),d+.041]);put(upper.anchor,[0,at(0,0,0),0]);upper.text=erosion?t>.46?'侵蚀低地':'原背斜顶部':t<.05?'原始水平岩层':'背斜 · 核部较老'
     put(side.anchor,[2.56,at(2.56,.77,0),.77]);side.text=erosion?'相邻低槽':t<.05?'较新岩层':'向斜 · 核部较新'
     put(inside.anchor,[.2,at(.2,d,4.47),d]);inside.text=erosion?'深部仍向上拱':'连续标志层'
     for(const [j,a] of arrows.entries()){const s=2*j-1;a.visible=!erosion||t>.07;if(erosion)a.between([s*.39,2.09,.48],[s*.39,at(s*.39,.48,0)+.029,.48]);else a.between([s*(half+.55),.05,d],[s*(half-.37),.05,d])}
@@ -74,13 +86,14 @@ export function contour(l){
  for(let j=-1;j<5;j++){
   const mesh=surface(l,128,14,colors[j+1]);mesh.set((u,v)=>{const a=TAU*u,n=j===-1?-.26*(1-v):j===4?4+v*2.52:j+v,q=contourPoint(n,a)
    if(j===4){const top=[1.538,1.37,0];return q.map((x,k)=>k===1?.886+(top[1]-.886)*(1-(1-v)**2):contourPoint(4,a)[k]*(1-v)+top[k]*v)}return q})
+  l.handle(mesh.mesh,hit=>clamp((hit.point.y+1.19)/(4*.519)),'在山坡上点选海拔')
   if(j===-1)continue
   const shape=Array.from({length:137},(_,k)=>contourPoint(j,k*TAU/136));line(shape,C.pearl,undefined,false,.72);fields.push(l.tube(shape,.036,l.light(C.yellow)));const p=contourPoint(j,PI*.53);labels.push(callout(p,`${100*(j+1)} m`,C.yellow,undefined,[-.39,.67]))
  }
  for(const [j,a] of [PI,0].entries()){
   const pts=Array.from({length:5},(_,k)=>contourPoint(k,a));l.line(pts,C.white,undefined,true,.84)
-  for(const pt of pts)l.ball(pt,.056,l.light(C.pearl))
-  beacons.push(marker(pts[0],.079,C.yellow));paths.push(callout(pts[1],j?'东坡 · 陡':'西坡 · 缓',j?C.sky:C.mint,undefined,[j?.85:-.82,.56]))
+  for(const [i,pt]of pts.entries())l.handle(l.ball(pt,.056,l.light(C.pearl)),i/4,'定位到 '+(i+1)*100+' m')
+  beacons.push(marker(pts[0],.079,C.yellow));dragPath(l,beacons[j],'沿东西两坡拖动观测点',t=>contourPoint(4*t,a));paths.push(callout(pts[1],j?'东坡 · 陡':'西坡 · 缓',j?C.sky:C.mint,undefined,[j?.85:-.82,.56]))
  }
  const plane=surface(l,64,1,l.light(C.sky,.095));l.arrow([-3.52,-1.26,-1.35],[-3.52,-1.26,-2.27],.035,l.light(C.pearl));l.label([-3.52,-1.05,-2.24],'N',.29,.31)
  for(const [j,k]of [[.39,.44],[.77,1.98],[1.23,2.52],[.42,2.71],[.93,2.65],[.48,4.22],[1.39,5.14]]){const [x,y,z]=contourPoint(j,k);tree(l,x,y-.017,z,.38)}
@@ -104,6 +117,11 @@ export function valley(l){
   return -1.09+(.073*max(0,r-waterWidth(t)))+edge*(2.15+peak)-.15*clamp((waterWidth(t)-r)/.22)}
  for(let j=0;j<10;j++)flow.push(line(12,C.mint,unit,false,.7))
  const down=arrow([0,.91,1.81],[0,-.91,1.81],.05,light(C.mint)),tag=callout([0,.62,1.81],'',C.mint,unit,[0,.74]),left=callout([0,0,0],'',C.yellow,unit,[-.49,.65]),right=callout([0,0,0],'河漫滩',C.pearl,unit,[.83,.5])
+ const ends=sides.map((arrow,j)=>{
+  const s=2*j-1,dot=l.marker([0,0,0],.076,C.gold),path=t=>[ribbon(1.7,t)+s*(.64+1.89*t),-.538,1.7]
+  for(const target of [dot,arrow])dragPath(l,target,'拖动侧蚀箭头，改变谷底宽度',path)
+  return dot
+ })
  let last=-1
  return {size:[9.84,6.42],pose:[.32,.36,1],center:[0,-.144,0],update(t,p){
   const w=waterWidth(t),r=ribbon(1.7,t),wide=.64+t*1.89
@@ -112,7 +130,7 @@ export function valley(l){
     return [x,layer===5?-1.947:h-.16*layer,z]}))
    stream.set((u,v)=>{const z=spanZ*(2*v-1);return [ribbon(z,t)+(2*u-1)*w,-1.041+.012*sin(u*16+v*32),z]})
    for(const {obj,x,z,plain}of trees){const X=plain?x+ribbon(z,t):x;obj.visible=!plain||abs(x)<.38+2.28*t;put(obj,[X,height(X,z,t)-.025,z])}
-   sides.forEach((a,j)=>{const s=j?1:-1;a.between([r+s*.31,-.538,1.7],[r+s*wide,-.538,1.7])});down.between([r,.988-.73*t,1.7],[r,-.94,1.7]);put(tag.anchor,[r,.988-.73*t,1.7]);tag.text=t<.42?'下蚀为主':'下蚀减弱'
+   sides.forEach((a,j)=>{const s=j?1:-1;put(ends[j],[r+s*wide,-.538,1.7]);a.between([r+s*.31,-.538,1.7],[r+s*wide,-.538,1.7])});down.between([r,.988-.73*t,1.7],[r,-.94,1.7]);put(tag.anchor,[r,.988-.73*t,1.7]);tag.text=t<.42?'下蚀为主':'下蚀减弱'
    put(left.anchor,[r-wide,-.52,1.7]);left.text=t<.42?'侧蚀较弱':'两侧展宽';put(right.anchor,[1.64,-1,1.05]);right.visible=t>.62
   }
   flow.forEach((a,j)=>linePoints(a,u=>{const z=-2.13+4.11*((j*.312+p*.21)%1)+u*.31;return [ribbon(z,t)+w*sin(j*7)*.807,-1.02,z]}))
@@ -137,8 +155,10 @@ export function soil(l){
  for(let j=0;j<39;j++){const x=-2.31+4.61*((j*.771)%1),z=-1.23+2.43*((j*.231)%1);const leaf=ball([x,top+.061,z],[.086,.017,.041],j%2?0xffaf46:0xbd6130,undefined,12);leaf.rotation.y=j*3.46}
  for(let j=0;j<=24;j++){const Y=y(j*5),L=j%4===0?.235:.128;box([-2.61-L/2,Y,front],[L,.019,.021],light(C.pearl));if(!(j%4))l.label([-3.09,Y,front],String(j*5),.423,.24)}
  l.label([-3.079,1.61,front],'cm',.434,.23);l.disk([0,-2.1,0],[3.62,2.51]);const measure=group([0,0,front+.032]),tag=callout([2.38,0,0],'',C.yellow,measure,[.91,.33]);box([0,0,0],[5.27,.021,.028],light(C.yellow),measure);marker([-2.5,0,0],.068,C.yellow,measure)
+ box([0,0,0],[5.1,.174,.05],light(C.yellow,0),measure)
+ dragPath(l,measure,'沿土壤剖面向下拖动取样尺',t=>[0,y(t*120),front+.032])
  callout([-1.85,1.31,1.1],'地表',C.mint,undefined,[-.91,.69],'detail')
- return {size:[8.73,6.23],pose:[.33,.2,1],center:[0,.17,0],update(t){const depth=120*t,n=levels.slice(1,5).filter(h=>h<=depth).length;measure.position.y=y(depth);tag.text=names[n]
+ return {size:[8.73,6.23],pose:[.33,.2,1],center:[0,.17,0],update(t){const depth=Math.round(120*t),n=levels.slice(1,5).filter(h=>h<=depth).length;measure.position.y=y(depth);tag.text=names[n]
   beds.forEach((b,i)=>b.material.emissive.setHex(i===n?0x45220a:0));return `取样深度 ${fmt(depth,1)} cm · ${names[n]} · 本剖面 ${levels[n]}–${levels[n+1]} cm`
  }}
 }

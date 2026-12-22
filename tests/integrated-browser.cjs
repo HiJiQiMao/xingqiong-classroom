@@ -19,6 +19,10 @@ async function audit(){
  try{
   await page.goto(base);await page.locator('.o12-showcase').waitFor();await snap('home')
   const panel=page.locator('#orbit-practice'),frame=page.frameLocator('#orbit-practice iframe'),child=id=>frame.locator('#'+id),lesson=page.locator('#lesson12')
+  const checkEntryFocus=async()=>{
+   await panel.locator('aside').waitFor({state:'hidden'})
+   assert.equal(await child('exit-practice').evaluate(el=>el.ownerDocument.hasFocus()&&el.ownerDocument.activeElement===el),true,'打开拓展后可直接用键盘返回')
+  }
   const leave=async()=>{await child('exit-practice').click();await panel.waitFor({state:'hidden'})}
   const fits=async (element,marker)=>{
    const bad=await element.evaluate(root=>Array.from(root.querySelectorAll('button,h1,input,select')).filter(node=>{
@@ -26,9 +30,9 @@ async function audit(){
    }).map(n=>n.textContent.trim().slice(0,30)))
    if(bad.length)faults.push([step,marker,bad])
   }
-  step='首页拓展';await page.locator('[data-hub=practice]').first().click();await child('landing').waitFor();await child('exit-practice').waitFor();await snap('explore');await fits(child('top'),'探索导航');await leave()
+  step='首页拓展';await page.locator('[data-hub=practice]').first().click();await child('landing').waitFor();await child('exit-practice').waitFor();await checkEntryFocus();await snap('explore');await fits(child('top'),'探索导航');await leave()
   await page.evaluate(()=>document.querySelector('[data-d10-page="courses"]').click());await page.locator('.o12-rail').waitFor();await snap('catalog');await fits(page.locator('.o12-rail'),'课程中心')
-  await page.locator('[data-hub=practice]').first().click();await child('landing').waitFor();await leave()
+  await page.locator('[data-hub=practice]').first().click();await child('landing').waitFor();await checkEntryFocus();await leave()
   const ids=['math-3','chem-58','geoPlus-2','english-17'],items=all?catalog:ids.map(id=>catalog.find(c=>c.id===id))
   for(const c of legacy?[]:items){
    step=c.id
@@ -72,6 +76,30 @@ async function audit(){
   await page.locator('[data-o12-search]').fill('');await page.locator('[data-filter="mode"]').selectOption('practice')
   assert.match(await page.locator('[data-total]').textContent(),/147 门/);assert.equal(await page.locator('[data-practice-id]').count(),24)
   await snap('filtered')
+  if(args.has('--focus')){
+   // Exercise the isolated frame without a preceding pointer event inside it.
+   let returned=0
+   for(const c of catalog.filter(item=>item.practice)){
+    step='拓展键盘返回/'+c.id
+    await page.evaluate(({title,id})=>{
+     const search=document.querySelector('[data-o12-search]')
+     search.value=title
+     search.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:title}))
+     const entry=document.querySelector(`[data-practice-id="${id}"]`)
+     if(!entry)throw Error('未找到拓展入口 '+id)
+     entry.focus();entry.click()
+    },{title:c.practice.title,id:c.id})
+    await panel.waitFor({state:'visible'})
+    await checkEntryFocus()
+    assert.equal(await child('name').textContent(),c.practice.title)
+    await page.keyboard.press('Enter')
+    await panel.waitFor({state:'hidden'})
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.practiceId),c.id)
+    returned++
+   }
+   assert.equal(returned,147)
+   console.log('keyboard returns',returned)
+  }
   console.log(JSON.stringify({mode:folder?'folder':'single',tag,checked,issues:faults.length,examples:faults.slice(0,15)}));assert.equal(faults.length,0)
  }catch(e){await snap('failed');console.error('failed at',step,faults.slice(0,5));throw e}finally{await browser.close()}
 }

@@ -68,6 +68,20 @@ export function kit(root){
  function marker(p,r,col,parent=root){const obj=group(p,parent);ball([0,0,0],r,light(col),obj);ball([0,0,0],r*1.38,light(col,.17),obj);ball([0,0,0],r*1.96,light(col,.07),obj);return obj}
  function drag(object,name,fn,normal=[0,0,1]){grips.push({object,name,fn,normal})}
  function handle(object,value,name){handles.push({object,value,name})}
- function dispose(){root.traverse(x=>{if(x.geometry)extra.add(x.geometry);if(x.material){for(const m of [].concat(x.material)){extra.add(m);if(m.map&&!m.map.userData.shared)extra.add(m.map)}}});for(const item of new Set([...extra,...mats.values(),...geos.values()]))item.dispose?.();extra.clear();tags.length=0;handles.length=0;root.clear()}
+ function dispose(){root.traverse(x=>{if(x.geometry)extra.add(x.geometry);if(x.material){for(const m of [].concat(x.material)){extra.add(m);if(m.map&&!m.map.userData.shared)extra.add(m.map)}}});for(const item of new Set([...extra,...mats.values(),...geos.values()]))item.dispose?.();extra.clear();tags.length=0;handles.length=0;grips.length=0;root.clear()}
  return {root,mat,light,glass,brushed,enamel,geo,keep,group,mesh,box,ball,cylinder,cone,hoop,tube,line,arrow,callout,label,labelPlane,platform,disk,marker,handle,drag,dispose,tags,handles,grips}
+}
+
+// Assemble each family in one draw call. A single transform pool is reused when
+// the model changes dimensions. Hidden slots are never drawn.
+export function collection(l,geometry,material,count,parent=l.root){
+ const batch=l.keep(new T.InstancedMesh(geometry,material,count)),item=new T.Object3D(),tone=new T.Color()
+ batch.instanceMatrix.setUsage(T.DynamicDrawUsage);batch.frustumCulled=false;batch.count=0;parent.add(batch)
+ function add(pos,scale,color,angles){
+  item.position.set(...pos);item.scale.set(...scale);item.rotation.set(...(angles||[0,0,0]));item.updateMatrix()
+  if(batch.count===count)throw Error('模型实例超出容量')
+  if(color!=null)batch.setColorAt(batch.count,tone.set(color))
+  batch.setMatrixAt(batch.count++,item.matrix)
+ }
+ return {object:batch,add,clear(){batch.count=0},flush(){batch.instanceMatrix.needsUpdate=true;if(batch.instanceColor)batch.instanceColor.needsUpdate=true}}
 }

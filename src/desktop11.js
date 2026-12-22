@@ -9,7 +9,6 @@ import {
   Maximize2,
   Minimize2,
   BookOpen,
-  Rotate3D,
   Box,
   GraduationCap,
   Star,
@@ -27,6 +26,7 @@ import {
   LibraryBig,
   Layers,
   Menu,
+  ScanLine,
   X,
 } from 'lucide'
 import { esc } from './offline.js'
@@ -35,11 +35,11 @@ import { mountRecords } from './record-hub.js'
 import { labs11, homeLabs } from './labs11.js'
 import { chapters } from './explore-model.js'
 import { topicIcon } from './topic-icons.js'
-import { sineArt } from './sine-art.js'
 import { createShowcase } from './showcase11.js'
 import { createCardPreview } from './card-preview.js'
 import './desktop11.css'
 import { library } from './library/catalog.js'
+import './exhibition.css'
 
 const symbol = (ref, size = 18) =>
   createElement(ref, { width: size, height: size, 'stroke-width': 1.8, 'aria-hidden': true }).outerHTML
@@ -60,9 +60,9 @@ const subjects = {
   英语: Languages,
 }
 const featured = [
-  ['earth', 0, '从太空观察昼夜交替，揭开四季更替的秘密。'],
-  ['dna', 0, '沿着两条螺旋链，寻找碱基配对的规律。'],
-  ['planets', 5, '转动视角，看看土星环从侧面看有多薄。'],
+  ['earth', 0, '转动地球，找到白昼与黑夜交接的地方。', '地球', '显示地轴', '地球绕倾斜的地轴自转。金色圆圈是赤道，白线是晨昏线。'],
+  ['dna', 0, '顺着两条螺旋链，找出中间的碱基对。', 'DNA', '区分碱基', '橙色 A 与蓝色 T 配对，绿色 G 与紫色 C 配对。'],
+  ['planets', 5, '从正面转向侧面，看看土星环会变成什么形状。', '土星', '侧看星环', '从环面侧边看去，宽阔的土星环几乎只剩一条线。'],
 ]
 const picks = ['dna', 'planets', 'molecules', 'waves', 'pendulum', 'solid', 'earth', 'projectile']
 const art = new Set(['dna', 'pendulum', 'planets', 'molecules'])
@@ -145,8 +145,8 @@ export function createDesktop11({
   }
   function heroCopy() {
     const c = active()
-    return `<div class="v11-kicker">${symbol(Orbit, 20)}3D 互动课堂<i></i>${c.subject}<span>·</span>${c.scenes.length} 个场景</div>
-      <h1>${esc(c.title)}</h1><p>${featured[slide][2]}</p>
+    return `<div class="v11-kicker">${symbol(Orbit, 19)}${c.subject}课堂<i></i>${c.scenes.length} 个互动场景</div>
+      <h1>${esc(c.title)}</h1><p data-sky-caption>${featured[slide][2]}</p>
       <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">${symbol(Play, 17)}进入课堂</button>${star(c, true)}</div>`
   }
   function shortcuts() {
@@ -182,24 +182,21 @@ export function createDesktop11({
   }
   function home() {
     const history = recent()
-    const sky = window.textures?.['sky.webp'] || './assets/sky.webp'
-    return `<section class="v11-hero" aria-label="互动课程预览">
-      <div class="v11-sky" style="background-image:url('${sky}')"></div><div class="v11-light"></div>
+    return `<section class="v11-hero" data-sky="${active().id}" aria-label="互动课程预览">
       <div class="v11-bound v11-wide">
         <div class="v11-view" tabindex="0" role="group" aria-label="拖动或用方向键旋转三维模型"></div>
         <div class="v11-copy" aria-live="polite">${heroCopy()}</div>
         <div class="v11-slider">${shortcut('prev', ChevronLeft, '上一个模型')}
-          <div>${featured.map(([id], i) => `<button type="button" aria-label="预览${byID.get(id).title}" data-slide="${i}" aria-pressed="${slide === i}"></button>`).join('')}</div>
+          <div>${featured.map(([id,,,label], i) => `<button type="button" aria-label="预览${byID.get(id).title}" data-slide="${i}" aria-pressed="${slide === i}">${label}</button>`).join('')}</div>
           ${shortcut('next', ChevronRight, '下一个模型')}</div>
-        <div class="v11-pad"><span>${symbol(Rotate3D, 17)}拖动旋转</span>
+        <div class="v11-pad"><button type="button" class="sky-inspect" aria-pressed="false" data-op="inspect">${symbol(ScanLine,17)}<span>${featured[slide][4]}</span></button>
           <div class="v11-zoom">${shortcut('minus', ZoomOut, '缩小')}${shortcut('plus', ZoomIn, '放大')}${shortcut('reset', RotateCcw, '复位')}</div>
           ${shortcut('pause', Pause, '暂停旋转')}${shortcut('expand', Maximize2, '放大预览')}
         </div>
       </div>
     </section>
     <div class="v11-bound v11-feed">
-      ${shortcuts()}
-      ${hub.featureBlock()}
+      ${hub.featureBlock(shortcuts())}
       <div class="v11-band"><h2>精选课程</h2>
         <div class="v11-band-tools"><button class="v11-more" data-d10-page="courses">全部课程 ${symbol(ArrowRight, 16)}</button>
           ${shortcut('earlier', ChevronLeft, '上一组课程')}${shortcut('later', ChevronRight, '下一组课程')}</div>
@@ -284,15 +281,31 @@ export function createDesktop11({
     b.innerHTML = symbol(showcase.playing ? Pause : Play)
     b.setAttribute('aria-label', (b.title = showcase.playing ? '暂停旋转' : '播放旋转'))
   }
+  function setInspection(active) {
+    const button = q('.sky-inspect')
+    button.setAttribute('aria-pressed', String(active))
+    button.querySelector('span').textContent = active ? '还原模型' : featured[slide][4]
+    q('[data-sky-caption]').textContent = featured[slide][active ? 5 : 2]
+    showcase?.inspect(active)
+  }
   function setSlide(i) {
     slide = (i + featured.length) % featured.length
+    q('.v11-hero').dataset.sky = active().id
     const copy = q('.v11-copy')
     copy.innerHTML = heroCopy()
     root
       .querySelectorAll('[data-slide]')
       .forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.slide === slide)))
-    if (showcase) showcase.select(active().id)
-    else q('.v11-view').style.backgroundImage = 'url("' + cover(active()) + '")'
+    if (showcase) {
+      showcase.select(active().id)
+      setInspection(false)
+    } else {
+      const view = q('.v11-view')
+      view.style.backgroundImage = 'url("' + cover(active()) + '")'
+      view.removeAttribute('tabindex')
+      view.setAttribute('aria-label', active().title + '静态预览')
+      q('[data-sky-caption]').textContent = '打开课堂，查看' + active().scenes.length + '个教学场景。'
+    }
   }
   function expand() {
     const on = q('.v11-hero').classList.toggle('expanded')
@@ -397,6 +410,9 @@ export function createDesktop11({
       case 'next':
         setSlide(slide + 1)
         break
+      case 'inspect':
+        setInspection(b.getAttribute('aria-pressed') !== 'true')
+        break
       case 'pause':
         showcase?.toggle()
         syncPlay()
@@ -411,6 +427,7 @@ export function createDesktop11({
         showcase?.adjust(0.2)
         break
       case 'reset':
+        setInspection(false)
         showcase?.adjust(0)
         break
       case 'earlier':

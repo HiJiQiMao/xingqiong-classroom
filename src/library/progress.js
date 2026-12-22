@@ -11,9 +11,18 @@ export function progressMap(read) {
 export function restoreRecord(saved) {
   const record = { ...(object(saved) ? saved : {}), date: Date.now() }
   const list = value => Array.isArray(value) ? value : []
+  function cleanTime(item){
+    if (item.time !== undefined && (!Number.isFinite(item.time) || item.time < 0)) {
+      const copy = {...item}
+      delete copy.time
+      return copy
+    }
+    return item
+  }
+  if (!Number.isFinite(record.time) || record.time < 0) delete record.time
   record.samples = list(record.samples).filter(sample =>
     Number.isFinite(sample?.value) && typeof sample.reading === 'string'
-  ).slice(-6)
+  ).slice(-6).map(cleanTime)
   record.readings = list(record.readings)
   if (typeof record.note !== 'string') record.note = ''
   if (!count(record.attempts)) record.attempts = 0

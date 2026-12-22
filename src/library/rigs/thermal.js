@@ -4,7 +4,11 @@ import {dial,particles} from './instruments.js'
 
 export function gases(l){
  const {platform,box,brushed,cylinder,callout,glass,light}=l
- platform(-1.69,8.36,3.3);box([0,-.05,0],[7.48,3.08,2.45],glass(C.sky,.09))
+ platform(-1.69,8.36,3.3)
+ const chamber=box([0,-.05,0],[7.48,3.08,2.45],glass(C.sky,.09))
+ l.drag(chamber,'左右拖动观察混合进程',(d,t)=>t+d.x/6.2,'screen')
+ const grip=l.marker([-3.1,-1.61,1.32],.088,C.gold)
+ l.drag(grip,'拖动底部光点观察两侧的粒子数量',(d,t)=>t+d.x/6.2)
  for(const a of [-1,1])for(const b of [-1,1]){
   const x=a*3.76,z=b*1.24;cylinder([x,-1.7,z],[x,1.56,z],.056,brushed())
   cylinder([x,1.48,z],[x,1.61,z],.105,brushed(C.gold))
@@ -14,7 +18,7 @@ export function gases(l){
  for(const z of [-1.25,1.25])l.line([[0,1.5,z],[0,-1.61,z]],C.pearl,undefined,true,.65)
  const tags=[],clouds=[particles(l,80,.087,C.blue),particles(l,80,.087,C.gold)]
  for(const s of [-1,1]){tags.push(callout([s*1.92,1.5,1.2],'',s<0?C.sky:C.yellow,undefined,[s*.22,.58]));box([s*1.86,-1.61,1.259],[3.68,.04,.08],light(s<0?C.sky:C.yellow))}
- return {size:[9.3,5.9],pose:[.28,.25,1],update(t,p){let count=0
+ return {size:[9.3,5.9],pose:[.28,.25,1],update(t,p){grip.position.x=6.2*t-3.1;let count=0
   for(let j=0;j<80;j++){
    const u=(j*.618034+.117)%1,h=(j*.27639+.17)%1,z=(j*.38128+.31)%1
    const tx=reflect((.02+.47*u)+t*(2*((j*.754877666+.172)%1)-1)+.01*sin(p+j))

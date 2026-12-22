@@ -2,7 +2,7 @@
 #lesson12.m12-scale .l12-kind .mg-tools{display:flex;align-items:center;gap:5px}
 #lesson12.m12-scale .mg-tools button{background:#fff;color:#145baa;border:1px solid #d9e6f6;white-space:nowrap;padding:0 12px;min-height:40px;font-size:14px}
 #lesson12.m12-scale button[data-gauge=practice],#lesson12.m12-scale button[data-gauge=check]{color:white;background:#1067f2;border:0}
-#lesson12.m12-scale .l12-view[data-view=flat] .mg-tools,#lesson12.m12-scale .l12-view.paired .mg-tools,#lesson12.w12.mg-detail .l12-model-tools,#lesson12.w12.mg-detail .l12-touch{display:none}
+#lesson12.m12-scale .l12-view[data-view=flat] [data-gauge=lens],#lesson12.m12-scale .l12-view.paired .mg-tools,#lesson12.w12.mg-detail .l12-model-tools,#lesson12.w12.mg-detail .l12-touch{display:none}
 #lesson12.w12.mg-detail .l12-playground{margin-left:var(--frame)}
 .mg-range>span{font-size:13px;color:#466383}
 .mg-range>div{display:flex;align-items:center;gap:2px;background:#e8eff9;border-radius:11px;padding:3px;margin-top:8px}
@@ -71,3 +71,9 @@
  #lesson12.w12 .mg-inspect{font-size:13px;min-height:30px;padding:0 6px;justify-content:center}
 }
 @media(min-width:681px) and (max-height:540px){#lesson12.w12 .mg-inspect{min-height:32px;padding-inline:8px;font-size:13px}}
+/* Reading practice, printed directly at the display scale in the portrait margins. */
+.mg-crop{position:absolute;left:50%;transform:translateX(-50%);margin:0;overflow:hidden;border-radius:14px;box-shadow:0 5px 20px #203a5711,0 0 0 1px #cbdbea91;background:white;pointer-events:none}
+.mg-crop.mg-top{top:10px}.mg-crop.mg-bottom{bottom:10px}
+.mg-crop figcaption{display:flex;align-items:center;gap:7px;padding-inline:12px;height:28px;color:#244667;font-weight:600;font-size:13px;white-space:nowrap}
+.mg-crop figcaption:before{content:'';width:6px;height:6px;background:#0978f3;border-radius:50%}
+.mg-crop canvas{display:block;width:100%;height:auto}

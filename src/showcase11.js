@@ -13,20 +13,23 @@ void main() {
 }`
 const earthShader = `
 uniform sampler2D land, clouds, lights;
+uniform float shift;
+uniform bool guides;
 varying vec2 st;
 varying vec3 normalEye;
 void main() {
   vec3 N = normalize(normalEye);
   vec3 L = normalize(vec3(-.92,.64,.24));
   float sun=dot(N,L);
-  float day=smoothstep(-.12,.16,sun);
+  float day=smoothstep(-.125,.19,sun);
   vec3 soil=texture2D(land,st).rgb;
   float sea=smoothstep(.00,.125,soil.b-soil.r);
   float glint=pow(max(0.,dot(N,normalize(L+vec3(0.,0.,1.)))),22.);
   vec3 ocean=vec3(.009,.054,.17)+soil*vec3(.19,.58,.98)+vec3(.91,.80,.66)*glint*.66;
   vec3 d=mix(soil*vec3(1.00,1.,1.),ocean,sea);
-  float shadow=texture2D(clouds,st+vec2(.001,.001)).r;
-  float c=texture2D(clouds,st).r;
+  vec2 cloudUV = vec2(fract(st.x + shift), st.y);
+  float shadow=texture2D(clouds,cloudUV+vec2(.001,.001)).r;
+  float c=texture2D(clouds,cloudUV).r;
   d=mix(d*(1.-.40*shadow),vec3(1.),smoothstep(.012,.87,c)*.98);
   vec3 dayLit=d*(.22+.96*pow(max(0.,sun),.70))+vec3(0.,.026,.082);
   vec3 night=vec3(.006,.013,.042)+d*vec3(.035,.054,.12);
@@ -35,9 +38,17 @@ void main() {
   float limb=max(0.,1.-N.z);
   float glow=smoothstep(-.7,.85,sun);
   vec3 color=mix(night,dayLit,day);
-  color+=vec3(.052,.22,.58)*pow(limb,2.1)*(.32+glow);
+  color+=vec3(.074,.26,.58)*pow(limb,2.1)*(.32+glow);
   color+=vec3(.32,.68,.99)*pow(limb,7.)*(.16+glow);
   color+=vec3(.67,.84,1.)*pow(limb,23.)*(.23+glow);
+  if (guides) {
+    // The boundary is computed in eye space just like the illumination. A texture
+    // painted on the globe would incorrectly rotate the terminator with the land.
+    float border=1.-smoothstep(.002,.002+fwidth(sun)*1.3,abs(sun));
+    float equator=1.-smoothstep(.001,.001+fwidth(st.y)*1.35,abs(st.y-.5));
+    color=mix(color,vec3(1.),border*.93);
+    color=mix(color,vec3(1.,.76,.23),equator);
+  }
   gl_FragColor=vec4(color,1.);
 }`
 const haloShader = `
@@ -46,8 +57,8 @@ void main() {
   vec3 n = normalize(normalEye);
   float h=max(0.,1.38*length(n.xy)-.998);
   float lit=smoothstep(-.66,.84,dot(n.xy,vec2(-.90,.74)));
-  vec3 air=vec3(.045,.33,.99)*exp(-h*14.)*.68+
-    vec3(.16,.49,1.)*exp(-h*42.)+vec3(.81,.92,1.)*exp(-h*140.);
+  vec3 air=vec3(.10,.48,.98)*exp(-h*16.)*.48+
+    vec3(.43,.72,1.)*exp(-h*56.)+vec3(.89,.97,1.)*exp(-h*145.);
   vec3 glow=air*(.13+.84*lit);
   float alpha=min(1.,max(max(glow.r,glow.g),glow.b));
   gl_FragColor=vec4(glow/max(alpha,.001),alpha);
@@ -90,9 +101,9 @@ function makeDNA(root) {
   const b = new T.MeshStandardMaterial({ color: 0x9477ff, roughness: 0.18, metalness: 0.34 })
   const node = new T.SphereGeometry(0.046, 20, 12)
   const bar = new T.CylinderGeometry(0.018, 0.018, 0.39, 12)
-  // Preserve each strand's metalness and roughness. Only the transforms differ within a batch.
+  // Keep four instance batches. Colouring a rung should never desaturate the backbone.
   const atoms = [a, b].map(material => new T.InstancedMesh(node, material, 37))
-  const links = [b, a].map(material => new T.InstancedMesh(bar, material, 37))
+  const links = [b, a].map(material => new T.InstancedMesh(bar, material.clone(), 37))
   const transform = new T.Object3D()
   const up = new T.Vector3(0, 1, 0)
   const chains = [[], []]
@@ -111,6 +122,22 @@ function makeDNA(root) {
     }
   }
   strand.add(...atoms, ...links)
+  // Split each rung into two independently coloured bases, without a mesh per base.
+  const pairs = [[0xff8629, 0x2681ff], [0x1db782, 0xab63fd]]
+  const sequence = 'ATCGGCTTCGCTACCTGATCCGATTGTACCTTAGGCA'
+  const natural = links.map((mesh) => mesh.material.color.clone())
+  strand.userData.inspect = (show) => {
+    links.forEach((mesh,k) => {
+      mesh.material.color.copy(show ? new T.Color(0xffffff) : natural[k])
+      for (let j=0;j<mesh.count;j++) {
+        const letter = sequence[j]
+        const pair = pairs[Number('CG'.includes(letter))]
+        const first = Number('TC'.includes(letter))
+        mesh.setColorAt(j, new T.Color(show ? pair[(k+first)%2] : 0xffffff))
+      }
+      mesh.instanceColor.needsUpdate = true
+    })
+  }
   chains.forEach((points, i) =>
     strand.add(
       new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 220, 0.028, 12, false), i ? b : a),
@@ -205,6 +232,7 @@ export function createShowcase(el, initial) {
   const pointers = new Map()
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let playing = !motion.matches
+  let inspection = false
   let pendingPointer = null
   let blocked = !!document.querySelector('dialog[open]')
   let pointerX = 0,
@@ -217,8 +245,18 @@ export function createShowcase(el, initial) {
     let spin, ring, moon
     if (id === 'earth') {
       const world = new T.Group()
-      world.rotation.set(0.34, 0, -0.32)
+      world.rotation.order = 'ZXY'
+      world.rotation.set(.31, 0, -23.44 * Math.PI / 180)
       model.add(world)
+      const axis = new T.Group()
+      const rod = new T.Mesh(new T.CylinderGeometry(.006, .006, 2.36, 12), new T.MeshBasicMaterial({color:0x17376a}))
+      axis.add(rod)
+      for (const y of [-1.18, 1.18]) {
+        mark(axis, new T.Vector3(0, y, 0), .023, 0x10478a)
+        mark(axis, new T.Vector3(0, y, 0), .053, 0x5984cc, .2)
+      }
+      axis.visible = false
+      world.add(axis)
       spin = new T.Mesh(
         new T.SphereGeometry(1, 144, 96),
         new T.ShaderMaterial({
@@ -226,6 +264,8 @@ export function createShowcase(el, initial) {
             land: { value: load('earth.jpg') },
             clouds: { value: load('2k_earth_clouds.jpg') },
             lights: { value: load('2k_earth_nightmap.jpg') },
+            shift: { value: 0 },
+            guides: { value: false },
           },
           vertexShader: vertex,
           fragmentShader: earthShader,
@@ -245,6 +285,11 @@ export function createShowcase(el, initial) {
       )
       model.add(glow)
       ring = orbit(model)
+      spin.userData.inspect = (show) => {
+        axis.visible = show
+        ring.frame.visible = !show
+        spin.material.uniforms.guides.value = show
+      }
       moon = new T.Mesh(
         new T.SphereGeometry(0.1, 48, 36),
         new T.MeshStandardMaterial({ map: load('2k_moon.jpg', true), roughness: 1 }),
@@ -254,8 +299,22 @@ export function createShowcase(el, initial) {
     else spin = saturn(model, load('2k_saturn.jpg', true))
     return { id, model, spin, ring, moon, phase: 0, base: spin.rotation.y }
   }
+  function inspect(on) {
+    if (!current || disposed) return
+    inspection = on
+    current.spin.userData.inspect?.(on)
+    if (current.id === 'planets') {
+      // Rotate the entire system so the ring plane is almost parallel to the eye.
+      tilt = on ? -.37 + .025 : 0
+    }
+    if (current.id === 'earth') tilt = 0
+    request()
+  }
   function select(id) {
-    if (current) current.model.visible = false
+    if (current) {
+      if (inspection) inspect(false)
+      current.model.visible = false
+    }
     if (!groups.has(id)) groups.set(id, build(id))
     current = groups.get(id)
     current.model.visible = true
@@ -294,13 +353,13 @@ export function createShowcase(el, initial) {
     if (playing && !pointers.size) current.phase += dt
     driftX += (pointerX - driftX) * 0.075
     driftY += (pointerY - driftY) * 0.075
-    model.rotation.x = tilt + driftY * 0.045
+    model.rotation.x = tilt + (inspection ? 0 : driftY * 0.045)
     model.position.set(driftX * 0.034, driftY * -0.021, 0)
     // Fit the projected vertical radius of tilted orbits before applying manual zoom.
     const pitch = model.rotation.x
     let radius = 1
     if (id === 'earth')
-      radius =
+      radius = inspection ? 1.19 :
         1.72 * Math.hypot(0.286 * Math.cos(pitch), 0.287 * Math.cos(pitch) + 0.954 * Math.sin(pitch)) +
         0.1
     if (id === 'planets')
@@ -308,7 +367,8 @@ export function createShowcase(el, initial) {
     model.scale.setScalar(zoom * Math.min(1, (camera.top - 0.055) / radius))
     spin.rotation.y = base + angle + current.phase * (id === 'dna' ? 0.38 : 0.048)
     if (moon) {
-      moon.position.copy(ring.point(0.33 + current.phase * 0.045))
+      spin.material.uniforms.shift.value = current.phase * .00074
+      moon.position.copy(ring.point(0.055 + current.phase * 0.045))
       moon.rotation.y = current.phase * 0.06
     }
     renderer.render(scene, camera)
@@ -402,6 +462,7 @@ export function createShowcase(el, initial) {
   return {
     select,
     adjust,
+    inspect,
     get playing() {
       return playing
     },

@@ -16,3 +16,15 @@ export function rainBudget(t){
  const flow=Math.round(20+70*t)
  return {flow,soak:100-flow}
 }
+
+// Teaching section. Centimetres avoid floating point ambiguity at the two
+// threshold elevations. The surge is held fixed; this is not a local forecast.
+export function shoreLevel(t){
+ const rise=Math.max(0,Math.min(100,Math.round(t*100))),level=80+rise
+ return {rise,level,road:level>=110,homes:level>=170,deck:level>=280,
+  warning:level<110?'水面低于道路':level<170?'水位达到道路':'水位达到住宅地基'}
+}
+export function meanderState(t){
+ const bend=Math.min(1,Math.max(0,t)),mid=x=>-1.19*bend*Math.cos(.84*x)
+ return {mid,bank:x=>mid(x)+.696,fast:x=>mid(x)-.388*bend*Math.cos(.84*x),bar:x=>mid(x)+.696-.414*bend*Math.exp(-(x*x)/.94)}
+}

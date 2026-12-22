@@ -121,3 +121,14 @@
 #lesson12 .m12-example{font-size:clamp(16px,1.15vw,20px);color:#415c79}
 #lesson12 .m12-current{font-size:clamp(18px,1.42vw,24px);color:#065ed6}
 @media(max-width:500px){#lesson12 .m12-equation{gap:4px}#lesson12 .m12-equation>div{gap:9px}#lesson12 .m12-example{font-size:15px}#lesson12 .m12-current{font-size:17px}}
+#lesson12.w12 .l12-summary .l12-transform{order:1;flex:none;min-height:37px;border:0;background:#e8f3ff;color:#075fce;font-weight:560;padding:6px 13px;margin-left:0}
+#lesson12.w12 .l12-transform[hidden]{display:none}
+#lesson12.w12 .l12-summary:has(.l12-transform:not([hidden])) [data-act=compare]{order:2}
+@media(max-width:680px){#lesson12.w12 .l12-summary:has(.l12-transform:not([hidden])){display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center}#lesson12.w12 .l12-summary .l12-transform{min-height:32px;padding-block:4px}#lesson12.w12 .l12-transform:not([hidden])~.l12-readout{flex-basis:100%}#lesson12.w12 .l12-transform:not([hidden])~[data-act=compare]{margin-left:0}}
+#lesson12 .m12-equation>.m12-example[hidden]{display:none}
+#lesson12 .m12-goal [data-goal-status][data-state=preview]{color:#35516d}
+#lesson12 .m12-goal [data-goal-status] small{display:block;margin:6px 0 2px;color:#607996;font-size:13px}
+#lesson12 .m12-nav [data-ok=true][aria-current=step] i{background:linear-gradient(90deg,#13a88d 20%,#076df4 20%)}
+#lesson12 .m12-nav button[data-ok=true]{color:#077a69}
+#lesson12 .m12-nav button[data-ok=true][aria-current=step]{color:#095edb}
+@media(max-width:950px) and (min-height:675px){#lesson12.w12.w12-open .l12-summary:has(.l12-transform:not([hidden])){flex-wrap:nowrap}#lesson12.w12.w12-open .l12-transform:not([hidden])~.l12-readout{flex-basis:auto}}

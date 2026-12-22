@@ -24,10 +24,13 @@ export function select(entries,filter,fav,history){
  else if(terms.length)result.sort((a,b)=>score(b)-score(a))
  return result
 }
-export function describe(entry,models){
+export function describe(entry,models,alias=''){
  const mode=kindFor(entry,models), keyTitle=normalize(entry.title), keyTopic=normalize(entry.topic)
- const keyFull=normalize([entry.subject,entry.level,entry.book,entry.title,entry.topic,entry.question,entry.search,modes[mode]].join(' '))
- return {...entry,mode,keyTitle,keyTopic,keyFull,keyPractice:normalize(entry.practice?.title)}
+ // Long explanations are only needed when searching. Keep first paint and
+ // unfiltered navigation independent of their parsing and normalization.
+ let full
+ return {...entry,mode,keyTitle,keyTopic,keyPractice:normalize(entry.practice?.title),
+  get keyFull(){return full??=normalize([entry.subject,entry.level,entry.book,entry.title,entry.topic,entry.question,entry.search,modes[mode],alias].join(' '))}}
 }
 export function orderFor(id,attempt=0){
  // Stable when a pupil returns. Vary the order on another attempt.
@@ -37,9 +40,9 @@ export function orderFor(id,attempt=0){
  return permutations[(seed+attempt)%6]
 }
 export const presets=[0,.25,.5,.75,1]
-export function takeReading(records,value,reading,caption,span){
- const sample={value,reading,caption,...(span?{span}:{})}
- return [...records.filter(r=>r.value!==value||(span&&(r.span||10)!==span)),sample].slice(-6)
+export function takeReading(records,value,reading,caption,span,time){
+ const sample={value,reading,caption,...(span?{span}:{}),...(Number.isFinite(time)?{time}:{})}
+ return [...records.filter(r=>r.value!==value||sample.time!==r.time||(span&&(r.span||10)!==span)),sample].slice(-6)
 }
 export function nextToReview(records,entries){
  return entries.filter(c=>records[c.id]?.correct===false).sort((a,b)=>records[b.id].date-records[a.id].date)

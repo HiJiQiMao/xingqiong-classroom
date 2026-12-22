@@ -23,21 +23,38 @@ function loadSource(key){
   return pending.get(key)
 }
 
-// Overlay local Cycles renders on the exact geometry. Images are decoded before the first frame
-// so saved PNGs, thumbnails and the lesson itself always use the same scene, also on file URLs.
-const artSets={math:'tower boat cabin blue green purple gold diver bike greenhouse'}
-const illustrations=new Map()
-function preloadArt(key){
- if(typeof Image==='undefined'||!artSets[key])return Promise.resolve({})
- if(!illustrations.has(key))illustrations.set(key,Promise.all(artSets[key].split(' ').map(async name=>{
-   const im=new Image(),file=`mini-${name}.webp`
-   im.src=window.media?.[file]||new URL('./covers/'+file,document.baseURI).href
-   try{await im.decode();return [name,im]}catch{return [name,null]}
- })).then(pairs=>Object.fromEntries(pairs)))
- return illustrations.get(key)
+// Resolve just the teaching objects used by this view. An in-flight decode can be shared
+// between a thumbnail and an opening lesson. Other image references are bounded by an LRU.
+const images=new Map(),decoding=new Map()
+function imageFor(key){
+ const image=images.get(key)
+ if(image){images.delete(key);images.set(key,image);return image}
+ if(decoding.has(key))return decoding.get(key)
+ const file=key+'.webp',im=new Image()
+ im.src=window.media?.[file]||new URL('./covers/'+file,document.baseURI).href
+ const request=im.decode().then(()=>{
+  images.set(key,im)
+  while(images.size>40)images.delete(images.keys().next().value)
+  return im
+ }).catch(()=>null).finally(()=>decoding.delete(key))
+ decoding.set(key,request)
+ return request
+}
+export function plateNames(key,draw,index){
+ const names=[]
+ if(Number.isInteger(index)&&draw.assets)names.push(...draw.assets(index))
+ return [...new Set(names)]
+}
+async function preloadArt(key,draw,index){
+ if(typeof Image==='undefined')return {}
+ const keys=plateNames(key,draw,index)
+ const pairs=await Promise.all(keys.map(async name=>[name.replace(/^mini-/u,''),await imageFor(name)]))
+ return Object.fromEntries(pairs)
 }
 export async function loadGroup(key,index){
- const [course,art]=await Promise.all([loadSource(key),key==='english'?album(index):preloadArt(key)])
+ const source=loadSource(key)
+ const [course,art]=await Promise.all([source,key==='english'?album(index):source.then(({draw})=>preloadArt(key,draw,index))])
+ for(const key of ['trial','forceBench'])if(course.draw[key])art[key]=course.draw[key]
  return {...course,art}
 }
 

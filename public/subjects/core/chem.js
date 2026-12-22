@@ -12,7 +12,7 @@ const rows = [
   ["雨滴为何略带酸性", "二氧化碳进入水后，紫色石蕊为何偏红？", "在示意图中增加溶入的二氧化碳，看指示剂的颜色趋势。", "少量二氧化碳与水生成碳酸，碳酸部分电离。溶液中氢离子浓度增大，石蕊变红。", "直接引起指示剂变色的是哪种性质？", "溶液呈酸性", "二氧化碳有颜色", "水的体积增加", "溶入的 CO₂", "很少", "较多", "v", "石蕊与水", "溶液酸性增强", "7859cf", "e44573", "gas"],
   ["气味越过房间", "没有吹风，气味也能传到另一边吗？", "拖动时间轴，观察两类粒子的混合区域。", "气体分子不断做无规则运动，分布逐渐均匀。即使宏观浓度不再变化，分子仍在运动。", "分布均匀以后，分子会怎样？", "继续无规则运动", "停止运动", "只向同一个方向移动", "扩散时间", "局部集中", "趋于均匀", "diff", "挥发分子", "空气"],
   ["终点相同的两条赛道", "催化剂会让同量过氧化氢生成更多氧气吗？", "沿时间轴比较两条产气曲线的斜率和平台。", "催化剂提供另一条反应途径，使分解加快。原料量相同且完全分解时，理论产氧总量相同。", "两条曲线最终为何接近同一高度？", "可分解的原料等量", "初始速率相同", "催化剂变成了氧气", "反应时间", "刚开始", "接近完成", "curve", "产氧量", "有催化剂", "无催化剂"],
-  ["黑色粉末里的红色金属", "氧化铜失去氧时，碳扮演什么角色？", "把观察点从氧化铜移到碳，再移到生成的气体。", "碳夺得氧，氧化铜失氧变成铜。以二氧化碳为含碳产物的简化模型中，铜元素的化合价从 +2 降为 0。", "发生还原的是哪一种物质？", "氧化铜", "碳", "二氧化碳", "氧的去向", "氧化铜", "二氧化碳", "f", "CuO~含氧的黑色固体", "Cu~铜失氧后呈红色", "CO₂~氧随碳进入气相"],
+  ["黑色粉末里的红色金属", "氧化铜失去氧时，碳扮演什么角色？", "对照黑色氧化铜和红色铜，再找到碳结合氧形成的气体。", "碳夺得氧，氧化铜失氧变成铜。以二氧化碳为含碳产物的简化模型中，铜元素的化合价从 +2 降为 0。", "发生还原的是哪一种物质？", "氧化铜", "碳", "二氧化碳", "氧的去向", "氧化铜", "二氧化碳", "f", "CuO~含氧的黑色固体", "Cu~铜失氧后呈红色", "CO₂~氧随碳进入气相"],
   ["火焰的三把钥匙", "有氧气、有燃料，为什么仍可能没有火焰？", "切换缺少的条件，再与三个条件齐全时比较。", "常见燃烧需要可燃物、与氧气接触、温度达到着火点。破坏其中一项即可阻止这种燃烧持续。", "降温灭火改变了什么？", "可燃物的实际温度", "物质本身的着火点", "氧元素的种类", "燃烧情境", "缺燃料", "条件齐全", "b", "缺燃料~无可燃物", "缺氧气~不能维持", "温度低~未到着火点", "条件齐~可以燃烧"],
   ["一滴颜色如何铺满水杯", "为什么静置时，杯底的颜色也会慢慢散开？", "比较最初的局部色团和后来分散的色点。", "溶质微粒与水分子不停运动，浓度差逐渐减小。示意图忽略温差造成的对流。", "若暂不考虑对流，颜色扩散说明什么？", "微粒在运动", "色素凭空增多", "水被染成新元素", "扩散时间", "一团色素", "充分扩散", "diff", "品红微粒", "水分子"],
   ["混合气体的安全边界", "为什么不能凭透明无色判断气体是否安全？", "只在屏幕上比较单一气体与混合气体的粒子组成。", "氢气与空气混合可能形成可燃混合物。颜色不能证明纯度，未知气体不得自行点燃或试验。", "仅凭无色能否确定气体纯净？", "不能确定", "一定是纯氢", "一定不含氧气", "组成对比", "单一气体", "混合气体", "mix", "H₂", "空气"],
@@ -102,11 +102,162 @@ const rows = [
   ["从母液中挑出晶体", "联碱法如何利用不同盐的溶解度差异？", "沿晶体分离过程观察溶液和固体的去向。", "在相应混合体系中，碳酸氢钠可先结晶析出。其后可转为碳酸钠，母液还可用于回收氯化铵。", "直接析出的关键中间晶体是什么？", "NaHCO₃", "Na₂CO₃", "NaOH", "结晶进度", "混合液", "分离晶体", "v", "混合液", "碳酸氢钠", "73bed3", "7bcada", "crystal"],
 ]
 // All graphics are drawn from chemical concepts. Particle counts are illustrative unless a ratio is specified.
-function draw(c, i, t, p=0) {
+// A plate pairs each observation with the material or molecular model that supports it.
+// Prefixes separate rendered specimens (@) from projected models and live apparatus.
+const plates={
+ 2:['2KMnO₄  →  K₂MnO₄ + MnO₂ + O₂↑','@permanganate @oxide-mix O2','total'],
+ 6:['同一颗碳原子，从固体进入气相','@marble H2CO3 CO2','path'],
+ 12:['2CuO + C  →  2Cu + CO₂↑','@cupric @red-copper CO2','total'],
+ 13:['燃料  ·  氧气  ·  达到着火点','empty @unlit @unlit @lit'],
+ 16:['液态水  →  水蒸气  →  液态水','@water steam @clear','path'],
+ 17:['蜡烛燃烧留下两条独立的线索','@lit droplets @milk','total'],
+ 20:['金属活动性      Mg  >  Zn  >  Fe  >  H  >  Cu','@magnesium @zinc @iron @copper'],
+ 22:['把水分和氧气分开考察','@iron @iron @iron-rust'],
+ 23:['溶解时，吸收和放出的热量不同','@nitrate @salt @pellets'],
+ 28:['相同的酸性溶液，不同的指示剂','@scarlet @clear'],
+ 30:['观察溶质在不同溶剂中的颜色','@straw @indigo @amethyst'],
+ 34:['每次接受一个 H⁺，碳原子始终保留','CO3 HCO3 CO2','path'],
+ 37:['金属钠的焰色与氧化产物','@sodium emission @pale-peroxide'],
+ 39:['比较两种白色粉末的热稳定性','@soda @bicarbonate'],
+ 42:['过氧化物中的氧，分成两条路径','O2 peroxide OH','split'],
+ 47:['最外层各有一个电子','shell3 shell4'],
+ 52:['3NO₂ + H₂O  →  2HNO₃ + NO','HNO3 NO2 NO','split'],
+ 54:['硝酸中的氮，从 +5 价降到哪里？','NO2 NO'],
+ 57:['CH₃COOH + C₂H₅OH  ⇌  CH₃COOC₂H₅ + H₂O','acid ethanol ester','join'],
+ 60:['CH₂=CH₂ + Br₂  →  BrCH₂CH₂Br','ethylene Br2 dibromo','join'],
+ 61:['比较两端结构，找出发生变化的基团','ethanol Hpair aldehyde','path'],
+ 74:['C₂H₅OH  →  H₂O + C₂H₄','ethanol H2O ethylene','total'],
+ 75:['N₂ + 3H₂  ⇌  2NH₃','ammonia separator recycle','loop'],
+ 79:['跟踪氯元素的三种化合价','chloride Cl2 HClO'],
+ 81:['用不同方式提供电子','@cell @red-copper'],
+ 82:['C + H₂O  →  CO + H₂','@coal shift syngas','path'],
+ 83:['追踪硫元素，判断哪一步发生氧化','SO2 SO3 H2SO4','path'],
+ 84:['盐溶液本身无色，试纸帮助判断酸碱性','@clear @water @clear'],
+ 85:['石灰石等原料  →  熟料  →  硬化体','@marble @clinker @concrete','path'],
+ 86:['Fe  →  Fe²⁺  →  Fe³⁺','@iron @ferrous @ferric','path'],
+ 87:['相同的阴极，溶液中的候选者不同','@chloride @water'],
+ 94:['从离子到分子，再观察气液分离','bromide Br2 vapor','path'],
+ 95:['同样含钠，存在形式决定性质','@sodium @salt'],
+ 96:['+4 价的硫能升价，也能降价','@sulfur SO2 sulfate','split'],
+ 98:['阳离子交换膜控制离子迁移','anode @membrane cathode','membrane']
+}
+// One follow-up per specimen. A learner can make a prediction before revealing the reason.
+const questions={
+ 2:[['为什么数到八个氧？','式子开头的 2 表示两份高锰酸钾。每份有 4 个氧，所以算作 2 × 4。'],['黑色固体里还有氧吗？','锰酸钾含 4 个氧，二氧化锰含 2 个氧，合计 6 个。'],['还有两个氧原子，能组成几个氧分子？','只组成 1 个 O₂。核对反应前后的氧原子数，8 = 6 + 2。']],
+ 6:[['哪一部分带着碳？','碳酸钙里的碳酸根含有一个碳原子。下一步盯住模型里灰黑色的碳。'],['碳酸还能分成什么？','碳酸不稳定，分解得到水和二氧化碳。碳只进入其中一种产物。'],['气泡里的碳会消失吗？','气体逸出时，碳随二氧化碳离开原来的容器。']],
+ 12:[['黑色粉末里的铜是什么价态？','氧通常显 −2 价。CuO 整体不带电，铜就显 +2 价。'],['红色金属和原来的铜元素有什么不同？','铜元素依旧存在，化合价由 +2 降为 0，形成单质铜。'],['为什么每两份 CuO 形成一份 CO₂？','两份 CuO 共提供两个氧原子。在这个简化模型中，它们与一个碳原子结合。']],
+ 13:[['只有充足的空气与热量够吗？','缺少可燃物就没有能持续燃烧的燃料。'],['灯芯和蜡都在，什么条件缺了？','普通蜡烛需要接触氧气。隔绝氧气后，即使仍有燃料，火焰也不能维持。'],['蜡烛放在空气中为何不会自己点着？','常温下没有达到着火点。缺少这一条件，普通蜡烛不会自行燃烧。'],['任意拿掉一个条件会怎样？','对这里的蜡烛而言，缺少燃料、氧气或足够的温度，燃烧就无法维持。']],
+ 16:[['盐跟着水一起蒸发了吗？','盐难挥发，水越来越少时，原液中盐的质量分数会增大。'],['看不见的蒸气里还有 H₂O 吗？','水分子变得分散，分子本身仍是 H₂O。'],['冷凝液一定是纯水吗？','蒸馏可以把难挥发的盐留在原液中，其他易挥发物质仍可能一起进入冷凝液。']],
+ 17:[['观察到火焰就能写出所有产物吗？','火焰只表明有燃烧现象。产物的判断还需要分别寻找证据。'],['水珠能证明生成了二氧化碳吗？','水珠提供水的线索，还要考虑周围空气中的水蒸气。二氧化碳需要另一条证据。'],['为什么石灰水里出现白色？','二氧化碳与石灰水反应，产生难溶的碳酸钙。判断时还要排除空气中原有二氧化碳的影响。']],
+ 20:[['镁在氢的哪一边？','镁位于氢之前。在适宜条件下，镁可以把稀盐酸里的氢离子还原成氢气。'],['锌变成锌离子时，电子去了哪里？','一个锌原子失去两个电子，两个氢离子得到电子形成一个氢分子。'],['铁比锌靠后，也能冒气泡吗？','铁仍在氢之前，能与稀盐酸反应放出氢气。反应快慢还受表面积等因素影响。'],['把铜换成铁，现象可能怎样改变？','铜排在氢之后，通常不能把稀盐酸中的氢置换出来。铁排在氢之前，可以放出氢气。']],
+ 22:[['有氧气，为什么锈迹仍不明显？','干燥使铁表面难以形成连续水膜。与潮湿空气组比较，缺少的条件是水。'],['水里没有氧气会怎样？','简化条件下，隔绝氧气的水中锈蚀很慢。真实水中还可能溶有氧气。'],['怎样排除单一条件的影响？','把这一组分别与干燥空气组、隔氧水组比较。两次对照各改变一个条件。']],
+ 23:[['温度降低，热量去了哪里？','溶解过程从周围吸收热量。此时拆开粒子吸收的能量超过水合释放的能量。'],['温度几乎不变，就没有能量变化吗？','吸热和放热可以同时发生，二者接近时测到的温度变化很小。'],['为什么温度向上走？','溶解时水合释放的能量更多，溶液升温。图中只比较方向。']],
+ 28:[['酸性使石蕊呈什么颜色？','在足够酸的溶液里，紫色石蕊转为红色。'],['酚酞无色，能断定溶液呈酸性吗？','不能。中性和部分弱碱性溶液中的酚酞也可能无色。']],
+ 30:[['浅色就代表完全没有溶解吗？','碘在水中微溶，少量溶解也能形成浅色溶液。'],['两杯碘溶液，为什么颜色不同？','溶剂会影响碘的溶解量和显色。跨溶剂比较，不能只用色深判断浓度。'],['同样是水，换个溶质会怎样？','高锰酸钾可以溶于水并显紫色。判断溶解性，要把溶质和溶剂一起考虑。']],
+ 34:[['碳酸根最初带几个负电荷？','每个碳酸根带两个单位的负电荷。接受一个 H⁺ 后，电荷变为 −1。'],['再加一个 H⁺ 会得到什么？','可形成不稳定的碳酸，再分解为二氧化碳和水。'],['气体中还带着负电荷吗？','二氧化碳分子呈电中性。两个 H⁺ 已抵消一个 CO₃²⁻ 的负电荷。']],
+ 37:[['钠单质的化合价是多少？','钠原子组成金属单质，此时钠元素为 0 价。'],['凭黄色火焰能认定是哪种氧化物吗？','焰色提供钠元素的线索。不同含钠物质也可能出现相似的黄色。'],['淡黄色固体里的氧是什么价态？','过氧化钠含有过氧根，氧为 −1 价。两个钠离子的正电荷与之抵消。']],
+ 39:[['外观相似就有相同性质吗？','两种物质都可以是白色粉末。在可比较的条件下，碳酸钠的热稳定性较高。'],['分解后，钠原子去了哪里？','两份碳酸氢钠分解成一份碳酸钠、一份水和一份二氧化碳。钠都留在固体中。']],
+ 42:[['从 −1 价到 0 价，是得还是失？','每个氧的化合价升高 1，对应失去一个电子。'],['为什么从中间开始看？','过氧化物中的氧为 −1 价。它既能升到 0 价，也能降到 −2 价。'],['氢氧根中的氧为什么是 −2 价？','氢通常为 +1 价，氢氧根整体带一个负电荷，氧为 −2 价。']],
+ 47:[['钠的最外层有几个电子？','依次是 2、8、1，最外层只有 1 个电子。'],['与钠相比，钾多了什么？','多了一个电子层。最外层电子离核更远，内层电子还有屏蔽作用。']],
+ 52:[['两个氮一共失去几个电子？','每个氮由 +4 升到 +5。两个氮合计失去两个电子。'],['三个氮都降到 +2 价行吗？','在这个反应里，氮既失电子又得电子。两端的电子总数必须相等。'],['一个氮为什么能配平另外两个？','一个氮由 +4 降到 +2，得到两个电子，正好等于另两个氮各失去一个电子的总和。']],
+ 54:[['氮的化合价降了多少？','从硝酸中的 +5 降到二氧化氮中的 +4，下降 1。'],['无色能否说明没有气体？','一氧化氮本身无色。它含 +2 价的氮，与空气接触还可能进一步变化。']],
+ 57:[['在羧基里找到两个氧。','一个氧与碳形成双键，另一个氧连接氢。注意它们在结构中的不同位置。'],['乙醇的羟基连着谁？','羟基连着饱和碳原子，旁边没有碳氧双键。'],['哪个氧把两个碳片段接起来？','与两个碳都形成单键的氧是连接点。它旁边紧挨着羰基，这部分合起来叫酯基。']],
+ 60:[['双键的两个碳接着什么？','两个碳之间为双键，每个碳还各接两个氢。'],['两个溴原子最后连在一起吗？','加成后，原来的溴溴键断开，两个溴原子分别连接两个碳。'],['产物的碳骨架变了吗？','碳原子仍然相连。碳碳双键变成单键，每个碳各多了一根碳溴键。']],
+ 61:[['关注与氧相连的碳。','这个碳原子与氧形成单键，还连着两个氢。'],['少掉的两个氢原本在哪？','一个来自羟基，另一个来自与羟基相连的碳。图里只追踪少掉的原子。'],['乙醛中新出现的键在哪里？','原来碳和氧之间的单键变为双键。碳原子总数仍然是两个。']],
+ 74:[['乙醇分子里有多少个氢？','乙醇的分子式是 C₂H₆O，一共有六个氢。'],['移走一分子水，还剩多少氢？','移走两个氢和一个氧，还剩两个碳与四个氢。'],['两个碳的连接方式有什么变化？','乙醇中两个碳用单键相连，乙烯中两个碳用双键相连。']],
+ 75:[['为什么出口还有原料？','反应可逆。达到平衡时，正逆反应仍在进行，氮气与氢气没有耗尽。'],['先分离哪种分子？','把产物氨从混合物中分离。画面只表示分离方向。'],['把哪两种气体送回去？','氮气和氢气可以返回反应环节。循环提高原料的总体利用率。']],
+ 79:[['氯离子带什么电荷？','氯离子带一个单位的负电荷，氯显 −1 价。'],['分子有两个氯，所以价态加倍吗？','两个氯原子组成单质，单质里氯的化合价是 0。'],['如何算出次氯酸里氯的价态？','H 为 +1，O 为 −2，HClO 整体不带电，所以 Cl 为 +1。']],
+ 81:[['外电源把电子送到哪个电极？','电源负极连接阴极。能在该处放电的金属离子得到电子，形成金属。'],['这里的电子由谁提供？','还原剂失去电子，金属离子得到电子。两种方法中的金属元素都被还原。']],
+ 82:[['固体碳能转到气体里吗？','可以。碳在化学变化中重新组合，进入含碳的气体分子。'],['水蒸气还提供了哪些原子？','一个水分子提供两个氢和一个氧。核对产物里它们分别去了哪里。'],['哪种分子保留了碳？','一氧化碳含一个碳和一个氧，氢气分子由两个氢原子组成。']],
+ 83:[['SO₂ 中硫显几价？','两个氧的化合价合计为 −4，所以硫显 +4 价。'],['多出一个氧，硫的价态如何变化？','SO₃ 中三个氧合计 −6，硫显 +6 价。这一步硫被氧化。'],['从 SO₃ 到 H₂SO₄，硫又升价了吗？','没有。两个氢合计 +2，四个氧合计 −8，硫依旧为 +6。']],
+ 84:[['氯化铵溶液为什么偏酸？','铵根与水作用可生成少量水合氢离子，溶液呈酸性。'],['为什么选氯化钠作比较？','常温下，钠离子和氯离子对水的酸碱平衡影响很小，溶液接近中性。'],['醋酸根怎样影响水中的离子？','醋酸根与水作用可生成少量氢氧根，使溶液偏碱性。']],
+ 85:[['原料中要找哪些元素？','石灰石提供钙，黏土等原料还可提供硅、铝等元素。'],['熟料是原料简单混合得到的吗？','原料经过化学变化形成以硅酸盐为主的熟料，物质组成发生改变。'],['硬化时，水只是在蒸发吗？','水参与水化反应。形成的水化产物把原有颗粒连接起来。']],
+ 86:[['从几价开始计数？','单质铁中，铁的化合价是 0。'],['Fe²⁺ 带几个单位的正电荷？','一个 Fe²⁺ 带两个单位正电荷。与铁原子相比，它少了两个电子。'],['从亚铁到三价铁还差几个电子？','Fe²⁺ 再失去一个电子成为 Fe³⁺，从单质铁算起共失去三个电子。']],
+ 87:[['观察阴极表面，红色金属从哪里来？','溶液中的铜离子到达阴极，得到电子后沉积为铜。'],['盐水里的钠离子也会变成金属吗？','在这里的水溶液模型中，水在阴极得到电子生成氢气，钠离子仍在溶液里。']],
+ 94:[['离子周围的水分子怎么排？','带负电的溴离子吸引水分子带部分正电的氢端。图中为局部水合示意。'],['一个溴分子包含几个原子？','两个溴原子组成一个电中性的 Br₂ 分子。由溴离子转为溴分子时发生氧化。'],['进入气相后，溴的价态变了吗？','没有。分子间距增大，溴仍然以单质分子的形式存在。']],
+ 95:[['为什么看到银白色金属不能擅自处置？','金属钠遇水会剧烈反应并产生可燃气体。遇到不明金属火情应远离现场并求助专业人员。'],['食盐中的钠还具有金属钠的性质吗？','氯化钠中的钠以离子形式存在。不能把单质钠的性质直接套用到钠离子上。']],
+ 96:[['如果从 +4 变成 0 呢？','硫的化合价降低 4，对应一个硫得到四个电子。'],['为什么两侧都有可能？','+4 在常见化合价的中间。合适的氧化剂或还原剂可以让它沿不同方向变化。'],['硫酸根为什么整体带负电荷？','一个 +6 价的硫和四个 −2 价的氧，代数和为 −2。']],
+ 98:[['哪种离子在阳极失去电子？','氯离子在阳极被氧化，生成氯气。此处只看电子与离子的去向。'],['钠离子能够穿过，氯离子也能吗？','阳离子交换膜允许钠离子迁移，限制氯离子和氢氧根穿过。'],['阴极区的氢氧根来自哪里？','水在阴极得到电子，生成氢气和氢氧根。钠离子迁入，帮助维持电荷平衡。']]
+}
+function probe(i,t){
+ const group=questions[i];if(!group)return null
+ const j=Math.round((group.length-1)*t),[question,answer]=group[j]
+ return {key:j,title:rows[i][12+j].split('~')[0],question,answer}
+}
+
+const observations={
+ 2:['8 个氧全部在原料中','4 + 2 个氧留在固体中','2 个氧组成 1 个氧分子'],
+ 6:['碳酸钙晶体','碳酸不稳定','1 个碳 · 2 个氧'],
+ 12:['黑色的氧化铜','Cu²⁺ → Cu','碳结合了氧'],
+ 13:['燃料缺失','缺少氧气','温度偏低','火焰持续'],
+ 16:['难挥发的盐留下','水分子彼此远离','水蒸气放热液化'],
+ 17:['火焰','冷凝的水滴','碳酸钙悬浊液'],
+ 20:['Mg · 可放出氢气','Zn · 可放出氢气','Fe · 可放出氢气','Cu · 通常不反应'],
+ 22:['氧气 ✓   水 –','氧气 –   水 ✓','氧气 ✓   水 ✓'],
+ 23:['NH₄NO₃   ↓','NaCl   ↘','NaOH   ↑'],28:['石蕊显红色','酚酞无色'],30:['浅黄褐色','紫色','紫红色'],
+ 34:['尚未结合 H⁺','结合 1 个 H⁺','同时形成 H₂O'],37:['银白色','特征发射','淡黄色固体'],
+ 39:['同样条件下较稳定','分解可放出 CO₂'],42:['O₂','O₂²⁻','OH⁻'],47:['2  ·  8  ·  1','2  ·  8  ·  8  ·  1'],
+ 52:['N   +5','N   +4','N   +2'],54:['红棕色','无色'],57:['羧基  —COOH','羟基  —OH','酯基  —COO—'],60:['乙烯','溴分子','1,2-二溴乙烷'],61:['乙醇','两个氢原子','乙醛'],
+ 74:['乙醇','水','乙烯'],75:['生成氨','移出氨','氮气和氢气'],79:['氯离子','氯气','次氯酸'],81:['外加电源','还原剂供电子'],
+ 82:['固体碳','与水蒸气反应','CO 和 H₂'],83:['二氧化硫','三氧化硫','硫酸'],84:['NH₄Cl','NaCl','CH₃COONa'],85:['矿物颗粒','熟料颗粒','水化后的材料'],
+ 86:['单质铁','浅绿色溶液','黄褐色溶液'],87:['Cu²⁺ → Cu','水得电子生成 H₂'],94:['水合离子','中性分子','分子间距变大'],95:['金属钠','氯化钠晶体'],96:['单质硫','二氧化硫','硫酸根'],98:['Cl⁻ 失电子','Na⁺ 可以通过','水得电子生成 H₂']
+}
+// Each model specifies a projected centre, radius and optional depth, then a bond list.
+// The colour key is constant across the entire set, including the moving ion overlays.
+const elements={C:['#374863',29],H:['#eef6ff',18],O:['#ec4344',27],Br:['#ab3622',37],N:['#1667d9',26],Cl:['#68b932',33],S:['#ffbb1b',32],Na:['#9369cf',33]}
+const models={
+ O2:['OO',[[-25,0],[25,0]],['01d']],CO2:['OCO',[[-58,0],[0,0],[58,0]],['01d','12d']],
+ H2O:['OHH',[[0,12],[-35,-15],[35,-15]],['01','02']],
+ CO3:['COOO',[[0,0],[0,-54],[-51,29],[51,29]],['01','02','03']],HCO3:['COOOH',[[0,0],[0,-54],[-51,29],[51,29],[88,6]],['01','02','03','34']],
+ H2CO3:['COOOHH',[[0,0],[0,-54],[-51,29],[51,29],[88,6],[-88,6]],['01d','02','03','34','25']],
+ peroxide:['OO',[[-26,8],[26,-8]],['01']],OH:['OH',[[-15,10],[21,-15]],['01']],
+ HNO3:['NOOOH',[[0,0],[-15,-53],[-38,41],[53,14],[84,-15]],['01','02','03','34']],NO2:['NOO',[[0,10],[-52,-13],[52,-13]],['01','02']],NO:['NO',[[-26,0],[26,0]],['01']],
+ acid:['CCOOHHHH',[[-38,6],[27,6],[42,-52],[66,46],[-64,-38],[-76,31,-2],[-15,37,2],[106,28]],['01','12d','13','04','05','06','37']],
+ ethanol:['CCOHHHHHH',[[-52,7],[0,-19],[54,7],[-80,-34],[-88,29,-2],[-26,46,2],[1,-63,-1],[10,20,2],[84,-20]],['01','12','03','04','05','16','17','28']],
+ ester:['CCOOCCHHHHHHHH',[[-121,6],[-62,-14],[-51,-72],[-17,21],[38,-8],[96,16],[-155,-30],[-157,33,-2],[-97,46,2],[37,-55,-1],[47,28,2],[120,-21],[131,46,-1],[73,56,2]],['01','12d','13','34','45','06','07','08','49','4a','5b','5c','5d']],
+ Hpair:['HH',[[-39,18],[39,-18]],[]],aldehyde:['CCOHHHH',[[-37,9],[26,-7],[46,-62],[-71,-24],[-76,36,-1],[-18,51,1],[61,26]],['01','12d','03','04','05','16']],
+ ethylene:['CCHHHH',[[-30,0],[30,0],[-59,-41],[-59,41],[59,-41],[59,41]],['01d','02','03','14','15']],Br2:[['Br','Br'],[[-33,4],[33,-4]],['01']],
+ dibromo:[['C','C','Br','Br','H','H','H','H'],[[-30,7],[30,-7],[-92,-24],[92,24],[-43,51,-1],[-18,-31,2],[40,-52,-1],[22,38,2]],['01','02','13','04','05','16','17']],
+ ammonia:['NHHH',[[0,-20],[41,16],[-42,16],[0,31,2]],['01','02','03']],N2:['NN',[[-25,0],[25,0]],['01t']],H2:['HH',[[-16,0],[16,0]],['01']],CO:['CO',[[-27,0],[27,0]],['01t']],
+ Cl2:[['Cl','Cl'],[[-31,0],[31,0]],['01']],HClO:[['H','O','Cl'],[[-50,-18],[-16,11],[43,-14]],['01','12']],
+ SO2:['SOO',[[0,18],[-55,-15],[55,-15]],['01','02']],SO3:['SOOO',[[0,0],[0,-64],[-55,33],[55,33]],['01','02','03']],
+ sulfate:['SOOOO',[[0,0],[0,-64],[-55,33],[55,33],[0,34,3]],['01','02','03','04']],
+ H2SO4:['SOOOOHH',[[0,0],[0,-64],[-55,33],[55,33],[0,34,3],[-91,8],[91,8]],['01d','02','03','04d','25','36']]
+}
+const additionalPlates={3:'coal',5:'copper cupric',7:'unlit',9:'litmus scarlet',18:'lime',21:'red-copper copper-water',25:'salt',31:'nitrate',32:'litmus alkaline scarlet',35:'blue-gel sulfate',36:'milk',38:'sodium',46:'rust',50:'wine',51:'copper',66:'copper-water zinc',80:'rust',93:'tea',99:'bicarbonate'}
+const sampleKeys=i=>[...(plates[i]?.[1].split(' ').filter(k=>k.startsWith('@')).map(k=>k.slice(1))||[]),...(additionalPlates[i]?.split(' ')||[])]
+const stations=(n,j)=>450+(j-(n-1)/2)*(n===2?370:n===3?285:214)
+const limit=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
+function surface(i){
+ const row=rows[i],kind=row[11]
+ const scale=(description,fn,increment)=>({description,increment,at:(x,y,t,start)=>start&&(y<18||y>502)?undefined:fn(x,y,t,start)})
+ const select=(n,desc,f=j=>stations(n,j))=>scale(desc,(x,y,t,start)=>{
+  if(start&&(y<85||y>427))return
+  return limit(Math.round((x-f(0))/(f(1)-f(0))),0,n-1)/(n-1)
+ },1/(n-1))
+ if(plates[i])return select(row.length-12,'点选图中的样品或结构')
+ if(i===70)return scale('沿铁表面拖动电子，比较缺氧区和富氧区',x=>(x-216)/468)
+ if(kind==='ph')return scale('沿比色带选择 pH 值',x=>Math.round((x-107)/49)/14,1/14)
+ if(kind==='period')return scale('点选底部元素，对照核外电子排布',(x,y,t,start)=>start&&y<396?undefined:Math.round((x-172)/93)/6,1/6)
+ if(kind==='spectrum')return select(3,'点选火焰观察焰色',j=>236+214*j)
+ if(['bridge','ions'].includes(kind)||i===67)return select(2,'点左侧或右侧切换观察对象')
+ if(kind==='ball')return i===59?select(2,'点画面左侧或右侧切换取代前后'):scale('左右转动分子，观察空间构型',x=>(x-190)/520)
+ if(kind==='v')return scale('沿烧杯下方的刻度拖动，观察状态变化',(x,y,t,start)=>start&&y<88?undefined:(x-122)/656)
+ if(kind==='air')return scale(i?'拖动蓝色标记，对比估计值':'上下拖动水面，改变耗氧比例',(x,y)=>Math.round(10*(i&&x>426?(396-y)/268:(381-y)/53))/10,.1)
+ if(kind==='water')return scale('沿任一量管拖动液面',(x,y)=>(y-119)/(x<450?222:111))
+ if(kind==='flame')return scale('上下拖动富含二氧化碳的气层',(x,y)=>(401-y)/298)
+ if(kind==='filter')return scale('向下拖动混合物通过滤纸',(x,y)=>(y-133)/188)
+ if(kind==='salt')return scale('上下拖动液面改变水的质量',(x,y)=>(343.56-y)/196.84)
+ if(['collision','balance'].includes(kind))return scale('向内拖动活塞，改变空间大小',x=>(325-Math.abs(x-450))/164)
+ if(kind==='hotspot')return scale('在发热区域向外拖动，使热量分散',(x,y)=>(Math.hypot(x-310,y-259)-46)/114)
+ if(['diff','mix','gascolor','methane','neutral','counter','fountain','mass','heat','cal','bias','flask'].includes(kind))return scale('在图中左右拖动，调节'+row[8],x=>(x-130)/640)
+}
+
+function draw(c,i,t,p=0,art={},step=4,cover=false) {
  const [kind,...a]=rows[i].slice(11), blue='#1268ee', mint='#008675', gold='#c66208', red='#d83254', white='#122d4b', pale='#506985', violet='#7547dd', ink='#12263e', tau=Math.PI*2
  const round=Math.round, sin=Math.sin, cos=Math.cos, clamp=x=>Math.max(0,Math.min(1,x)), fract=x=>x-Math.floor(x)
  const mix=(from,to,x)=>'#'+[1,3,5].map(n=>round(parseInt(from.slice(n,n+2),16)*(1-x)+parseInt(to.slice(n,n+2),16)*x).toString(16).padStart(2,'0')).join('')
- const text=(s,x,y,sz=24,col=white,w=750)=>{c.font=`600 ${sz}px -apple-system,"PingFang SC",sans-serif`; c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y,w)}
+ const text=(s,x,y,sz=24,col=white,w=750)=>{if(cover)return;c.font=`600 ${sz}px -apple-system,"PingFang SC",sans-serif`; c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y,w)}
  const path=(pts,col,width=2)=>{c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);c.strokeStyle=col;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()}
  const rect=(x,y,w,h,fill,border,r=14)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(border){c.lineWidth=2;c.strokeStyle=border;c.stroke()}}
  const oval=(x,y,r,h,col,line)=>{c.beginPath();c.ellipse(x,y,r,h,0,0,tau);c.fillStyle=col;c.fill();if(line){c.lineWidth=2;c.strokeStyle=line;c.stroke()}}
@@ -115,50 +266,227 @@ function draw(c, i, t, p=0) {
  const arrow=(x,y,x2,y2,col=blue,w=3)=>{path([[x,y],[x2,y2]],col,w);const b=Math.atan2(y2-y,x2-x);for(let k of [-.54,.54])path([[x2,y2],[x2-16*cos(b+k),y2-16*sin(b+k)]],col,w)}
  const note=(s,col=pale)=>text(s,450,466,24,col,822)
  const head=(s)=>text(s,450,54,29,white,818)
- const glass=(x,top,w,h,level,col)=>{const left=x-w/2, y=top+h*(1-level),g=c.createLinearGradient(left,0,left+w,0);g.addColorStop(0,'#b3deff38');g.addColorStop(.15,'#b3deff0e');g.addColorStop(.9,'#b3deff17');g.addColorStop(1,'#b3deff44');rect(left,y,w,Math.max(1,h*level),col+'a0',null,[0,0,14,14]);oval(x,y,w/2,10,col+'af',col);rect(left,top,w,h,g,'#80accf');oval(x,top,w/2,10,'#accbff22','#78accf');path([[left+10,top+18],[left+10,top+h-20]],'#f8faff5e',4)}
  const bar=(x,y,u,col,w=520)=>{rect(x,y,w,16,'#dce8f5');if(u>0)rect(x,y,w*clamp(u),16,col);dot(x+w*clamp(u),y+8,10,white)}
- const bead=(x,y,col,n)=>{ball(x,y,37,col,n)}
- if(kind==='b'||kind==='f') {
-  const k=round((a.length-1)*t), step=800/a.length,active=a[k].split('~')
-  head(active[1]); const colors=[blue,mint,gold,violet]
-  for(let j=0;j<a.length;j++){
-   const [title,cap]=a[j].split('~'),x=50+(j+.5)*step,col=colors[j],on=k===j
-   if(kind==='f'&&j<a.length-1)arrow(x+74,241,x+step-74,241,on?col:'#6386a7')
-   if(kind==='b')rect(x-step/2+8,113,step-16,282,on?col+'17':'#f7faff',on?col:'#d8e6f3',24)
-   const tone=({20:['#d9e6f0','#8cb0cc','#8f9fb8','#e28558'],23:[blue,pale,red],28:['#ff4466','#d9edff'],84:['#ff7092',violet,'#43b6ff'],47:[gold,violet]})[i]?.[j]||col
-   const numeric=title.length<=5
-   oval(x,242,67,67,tone+(on?'21':'09'),on?tone:'#bcd1ed')
-   if(on)for(let n=0;n<3;n++)dot(x+67*cos(n*tau/3+p*.6),242+67*sin(n*tau/3+p*.6),5,tone)
-   if(i===47){for(let n=0;n<3+j;n++)oval(x,242,19+n*12,19+n*12,'#ffffff00','#88dfff8e');ball(x,242,12,tone);dot(x+(43+j*12)*cos(p),242+(43+j*12)*sin(p),6,white)}
-   else if(i===28||i===84||i===20||i===23||i===13){ball(x,242,44,tone,i===13&&j===3?'燃':i===23?['↓','↘','↑'][j]:i===20?['Mg','Zn','Fe','Cu'][j]:'')}
-   else if(numeric)text(title,x,242,31,tone,114)
-   else ball(x,242,43,tone,String(j+1))
-   if(kind==='b'||!numeric)text(title,x,151,23,on?white:pale,step-32)
-   text(cap,x,351,22,on?col:pale,step-28)
+ // Gradient stops describe materials, not a page theme. Keep the projection surface white.
+ const noise=n=>fract(sin(n*38.873+5.43)*8461.257)
+ const gradient=(x,y,x2,y2,stops)=>{const gr=c.createLinearGradient(x,y,x2,y2);stops.forEach(([where,col])=>gr.addColorStop(where,col));return gr}
+ const bloom=(x,y,rx,ry,tint)=>{
+  c.save();c.translate(x,y);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,tint);g.addColorStop(1,tint.slice(0,7)+'00');dot(0,0,1,g);c.restore()
+ }
+ const stamp=(key,x,y,w,h)=>{
+  const im=art?.['sample-'+key];if(!im?.width)return false
+  const q=Math.min(w/im.width,h/im.height),W=q*im.width,H=q*im.height
+  bloom(x,y+.47*H,.53*W,.095*H+4,'#13457348');c.drawImage(im,x-W/2,y-H/2,W,H);return true
+ }
+ const bond=(A,B,width,col='#8aa5bc')=>{
+  const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*width/2,ny=dx/d*width/2,x=A[0],y=A[1]
+  path([A,B],gradient(x+nx,y+ny,x-nx,y-ny,[[0,'#395369'],[.46,col],[.8,'#f6fbff'],[1,'#8ca2b5']]),width)
+ }
+ const model=(id,x,y,w,h,phase=0)=>{
+  const [atoms,centres,edges]=models[id],points=centres.map(([a,b,z=0],j)=>[a+.1*z*sin(phase),b+.45*z*cos(phase),z,elements[atoms[j]]])
+  const lo=Math.min(...points.map(q=>q[0]-q[3][1])),hi=Math.max(...points.map(q=>q[0]+q[3][1])),up=Math.min(...points.map(q=>q[1]-q[3][1])),dn=Math.max(...points.map(q=>q[1]+q[3][1]))
+  const s=Math.min(w/(hi-lo),h/(dn-up))
+  c.save();c.translate(x,y);c.rotate(.06*sin(phase*.74));c.scale(s,s);c.translate(-(lo+hi)/2,-(up+dn)/2)
+  for(const line of edges){const A=points[parseInt(line[0],16)],B=points[parseInt(line[1],16)],v=Math.atan2(B[1]-A[1],B[0]-A[0]);for(const k of line[2]==='d'?[-7,7]:line[2]==='t'?[-10,0,10]:[0]){
+   const shift=([a,b])=>[a-k*sin(v),b+k*cos(v)];bond(shift(A),shift(B),line.length>2?8:13)
+  }}
+  points.sort((a,b)=>a[2]-b[2]).forEach(([a,b,z,[tone,r]])=>ball(a,b,r*(1+z*.024),tone));c.restore()
+ }
+ const fire=(x,y,w,h,color,phase)=>{
+  c.save();c.translate(x,y);c.scale(w/100,h/170);bloom(0,-72,91,113,color+'52')
+  for(let k=0;k<3;k++){
+   const H=155-k*41+5*sin(phase*4+k),u=11*sin(phase*5+1.8*k),r=40-11*k
+   c.beginPath();c.moveTo(0,1);c.bezierCurveTo(-r*1.7,-11,-r*.62,-H*.53,u,-H);c.bezierCurveTo(u+3,-H*.6,r*2,-27,r*.51,-7);c.quadraticCurveTo(r*.28,0,0,1)
+   c.fillStyle=gradient(0,-H,0,0,[[0,color+'5d'],[.33,k===0?color:'#fff8c2'],[.76,k===0?color:'#fffce7'],[1,k===2?'#4781ff':color+'aa']]);c.fill()
+  }c.restore()
+ }
+ const object=(key,x,y,w,h,j=0,animated=true)=>{
+  const phase=animated?p:0
+  if(key.startsWith('@')){
+   if(!stamp(key.slice(1),x,y,w,h)){
+    const main=rows[i][12+j]?.split('~')[0]||rows[i][0]
+    bloom(x,y,w*.7,h*.6,'#69b2ed42');text(main,x,y,30,ink,w)
+   }
+   return
   }
-  bar(210,438,t,mint,480);return `${active[0]} · ${active[1]}`
+  if(models[key]){bloom(x,y+.42*h,w*.53,11,'#36537833');model(key,x,y,w*.91,h*.8,phase);return}
+  if(key==='empty'){
+   oval(x,y+h*.28,w*.35,11,'#f6faff','#b3c7d6');c.setLineDash([5,7]);rect(x-34,y-34,68,87,'#ffffff80','#90a3b8',8);c.setLineDash([]);path([[x-7,y-34],[x-3,y-50]],pale);path([[x-53,y+51],[x+53,y-53]],red,4)
+  }else if(key==='emission'){bloom(x,y,109,115,'#1b283ef0');fire(x,y+82,135,185,'#ffab02',phase)}
+  else if(key==='steam'||key==='vapor'){
+   for(let m=0;m<5;m++)model(key==='steam'?'H2O':'Br2',x+cos(2.4*m)*w*.31,y+sin(2.4*m)*h*.31-6*sin(m+phase),w*.24,h*.22,phase+m)
+  }else if(key==='droplets'){
+   for(const [X,Y,R] of [[-.24,-.15,.12],[.22,-.21,.085],[.04,.1,.21],[-.26,.29,.055],[.28,.22,.06]]){
+    const a=x+X*w,b=y+Y*h,r=R*w;bloom(a+4,b+r*.9,r*1.3,r*.4,'#1369b454');const g=c.createRadialGradient(a+r*.15,b+r*.34,.3,a,b,r);g.addColorStop(0,'#fbffff');g.addColorStop(.7,'#b3e6fa');g.addColorStop(1,'#5d92c5');dot(a,b,r,g);oval(a-r*.34,b-r*.46,r*.26,r*.13,'#fff')
+   }
+  }else if(key.startsWith('shell')){
+   const counts=key==='shell3'?[2,8,1]:[2,8,8,1]
+   ball(x,y,19,'#ef9736',j?'19⁺':'11⁺')
+   counts.forEach((n,a)=>{const r=34+a*22;oval(x,y,r,r,'#ffffff00',n===1?'#4791f3':'#ccdaea');for(let l=0;l<n;l++)ball(x+r*cos(tau*l/n+.2*phase),y+r*sin(tau*l/n+.2*phase),n===1?10:6,n===1?blue:'#5d7997')})
+  }else if(key==='chloride'||key==='bromide'){
+   const R=Math.min(w,h);ball(x,y,R*.225,key==='chloride'?'#6cbb36':'#ac4731',key==='chloride'?'Cl⁻':'Br⁻')
+   if(key==='bromide')for(let l=0;l<6;l++){const a=l*tau/6+.07*phase;c.save();c.translate(x+cos(a)*R*.38,y+sin(a)*R*.38);c.rotate(a-Math.PI/2);model('H2O',0,0,R*.24,R*.2);c.restore()}
+  }else if(key==='separator'){
+   for(let l=0;l<3;l++)model(['H2','N2','H2'][l],x+(l-1)*67,y-55,59,45)
+   c.setLineDash([5,6]);path([[x-89,y-13],[x+89,y-13]],mint);c.setLineDash([]);model('ammonia',x,y+49,91,89,phase)
+  }else if(key==='recycle'||key==='syngas'){
+   model(key==='syngas'?'CO':'N2',x-w*.15,y-h*.17,w*.58,h*.47,phase);model('H2',x+w*.16,y+h*.21,w*.41,h*.36,phase)
+  }else if(key==='shift'){model('H2O',x,y-34,w*.55,h*.46,phase);ball(x,y+48,36,elements.C[0],'C')}
+  else if(key==='anode'||key==='cathode'){
+   const left=key==='anode';rect(x+(left?-83:67),y-87,16,174,gradient(x-83,0,x+83,0,[[0,'#335476'],[.5,'#e1eff8'],[1,'#425971']]),null,4)
+   model(left?'Cl2':'H2',x,y-48,w*.4,h*.37);for(const sign of [-1,1])ball(x+sign*34,y+40,26,left?'#72b82a':'#1e8ed2',left?'Cl⁻':'OH⁻')
+  }
+ }
+ if(cover){
+  const still={9:['litmus','scarlet'],18:['lime'],21:['copper-water','red-copper'],25:['salt'],32:['scarlet','litmus','alkaline'],35:['sulfate','blue-gel'],66:['zinc','copper-water'],93:['tea']}[i]
+  if(still&&still.every(key=>art['sample-'+key])){
+   const w=still.length===3?252:still.length===2?383:579
+   still.forEach((key,j)=>stamp(key,450+(j-(still.length-1)/2)*w,257+13*sin(p+j*3.2),w*.94,388));return true
+  }
+  if(!plates[i]&&!['v','curve','conduct','titrate'].includes(kind)){
+   const factor=({mass:1.04,counter:1.15,water:1.19,air:1.15,spectrum:1.21,collision:1.06,flame:1.19,ball:1.32,methane:1.16})[kind]||1.06
+   c.translate(450,263);c.scale(factor,factor);c.translate(-450,-254)
+  }
+ }
+ if(plates[i]){
+  const [title,keys,route]=plates[i],objects=keys.split(' '),n=objects.length,k=round((n-1)*t),step=stations(n,1)-stations(n,0),active=a[k].split('~'),x0=stations(n,k)
+  if(cover){
+   const j=i===13?3:k
+   for(let q=0;q<n;q++)if(q!==j){const side=(q-j+n)%n,direction=side%2?1:-1;c.save();c.globalAlpha=side>2?.44:.78;object(objects[q],450+direction*(side>2?152:280),side>2?125:268,215,251,q,false);c.restore()}
+   bloom(450,247,248,251,'#ffffff');object(objects[j],450,262+8*sin(p),n===2?415:365,386,j);return true
+  }
+  head(title)
+  const primary=route==='split'?[gold,blue,mint][k]:i===23?[blue,pale,red][k]:blue
+  bloom(x0,221,step*.55,174,primary+'16')
+  for(let j=0;j<n;j++){
+   const x=stations(n,j),on=j===k,token=objects[j],factor=on?1:.89,tone=on?primary:pale
+   const w=(n===4?184:n===3?213:267)*factor,h=(n===4?176:n===3?205:212)*factor
+   const y=221+(on?-3:4)
+   if(i===54&&!j)bloom(x,y,172,104,'#a351185f')
+   if(i===22&&j>0){oval(x,y+12,116,49,'#1e98d51a','#96d1e0');if(j===1)oval(x,y,116,46,'#ffddae3f','#dfca9e')}
+   if(i===23){const top=141,Y=217+[54,12,-49][j];rect(x+82,top,15,160,'#e0ebf5','#a8bbce',8);rect(x+85,Y,9,304-Y,[blue,pale,red][j],null,5);dot(x+89.5,301,12,[blue,pale,red][j]);path([[x+77,217],[x+102,217]],ink,2)}
+   const modified=i===23||i===87
+   object(token,x-(modified?27:0),y,modified?w*.75:w,h,j,on)
+   if(i===84){const col=['#ef9244','#5aae66','#249dc3'][j];c.save();c.translate(x+65,205);c.rotate(.29);rect(-10,-87,20,158,'#fffae8','#d2c8a9',3);rect(-10,9,20,62,col,null,2);c.restore()}
+   if(i===87){rect(x+50,131,23,170,gradient(x+50,0,x+73,0,[[0,'#59758b'],[.63,'#dbeaf5'],[1,'#80919a']]),null,2)
+    for(let m=0;m<24;m++)if(j)oval(x+80+14*sin(m*57),293-fract(m*.416+p*.28)*130,4,4,'#e4fcff94','#80b5c9');else dot(x+55+m%6*3,296-((m*19)%62),4,'#c5602c')}
+   if(i===2){for(let m=0;m<[8,6,2][j];m++)dot(x+(m-([8,6,2][j]-1)/2)*15,116,5,on?red:'#be8793')}
+   if(j<n-1){const mid=x+step/2,cross=(route==='join'&&j===0)||(route==='total'&&j===1&&i!==17)
+    if(cross)text('+',mid,220,40,pale)
+    else if(route==='split'&&j===0)arrow(mid+23,220,mid-23,220,on?primary:pale,3)
+    else if(route==='membrane'){arrow(mid-23,220,mid+23,220,blue,3);text('Na⁺',mid,187,20,blue)}
+    else if(i===17){text(j?'＋':'→',mid,220,33,pale)}
+    else if(route&&i!==61){arrow(mid-23,220,mid+23,220,(k===j||k===j+1)?primary:'#9badbc',3);if(i===57)arrow(mid+23,235,mid-23,235,primary,3)}
+   }
+   text(a[j].split('~')[0],x,353,27,on?ink:pale,step-24)
+   text(observations[i][j],x,390,21,tone,step-21)
+   if(on){rect(x-26,418,52,5,primary,null,3)}
+  }
+  if(route==='loop'){path([[735,112],[735,96],[165,96]],mint,2);arrow(165,96,165,122,mint,2)}
+  const caption=active[0]+' · '+active[1]
+  note(caption,primary);return caption
+ }
+ // Transparent glass is painted in three passes so crystals, bubbles and electrodes sit
+ // behind the rim and the reflections, never on top of a photograph of the experiment.
+ const liquid=(x,top,w,h,level,col,contents)=>{
+  const L=x-w/2,R=x+w/2,b=top+h,Y=b-level*h,ry=Math.min(15,.08*w)
+  const outline=()=>{c.beginPath();c.moveTo(L,top);c.lineTo(L+3,b-15);c.quadraticCurveTo(L+4,b+ry,x,b+ry);c.quadraticCurveTo(R-4,b+ry,R-3,b-15);c.lineTo(R,top);c.closePath()}
+  const pane=stops=>gradient(L,0,R,0,stops)
+  bloom(x,b+ry*.85,w*.73,ry*1.67,'#26456944')
+  outline();c.fillStyle=pane([[0,'#8facbe'],[.04,'#d4e9ef'],[.19,'#f5fcff'],[.55,'#edf7ff'],[.79,'#e0edf3'],[.96,'#b9d3e1'],[1,'#7191aa']]);c.fill()
+  oval(x,top,w/2,ry,'#fbfdff','#aabfd0')
+  c.save();outline();c.clip()
+  c.fillStyle=gradient(0,Y,0,b+ry,[[0,mix(col,'#ffffff',.38)],[.32,col],[1,mix(col,'#1c4675',.23)]])
+  c.fillRect(L,Y,w,h+ry);oval(x,Y,w/2,ry*.83,mix(col,'#ffffff',.57),mix(col,'#436992',.2))
+  if(contents)contents(L,R,Y,b)
+  c.fillStyle=pane([[0,'#274e7996'],[.023,'#6289a0ad'],[.043,'#f1fcffeb'],[.063,'#244c6d41'],[.1,'#13425833'],[.14,'#ffffff22'],[.18,'#ffffff55'],[.21,'#ffffff1a'],[.38,'#ffffff00'],[.66,'#ffffff0b'],[.84,'#21537729'],[.9,'#07335436'],[.94,'#f7ffff80'],[.97,'#ffffff22'],[1,'#135376cf']]);c.fillRect(L,top,w,h+ry)
+  c.fillStyle=gradient(0,b-12,0,b+ry,[[0,'#16517e00'],[.47,'#0d456066'],[.6,'#edfdff9f'],[.9,'#ffffffde'],[1,'#1c435e81']]);c.fillRect(L,b-12,w,ry+12)
+  c.restore();outline();c.strokeStyle='#6788a690';c.lineWidth=1.8;c.stroke()
+  oval(x,top,w/2+3,ry+1,'#c0e3f22e','#7497ad');oval(x,top-1,w/2,ry-1,'#ffffff0a','#eefbff')
+  path([[L+w*.118,top+ry+4],[L+w*.126,b-h*.31]],'#ffffffc2',Math.max(2,w*.018))
+  path([[R-w*.16,top+ry+10],[R-w*.15,top+h*.37]],'#ffffff60',Math.max(2,w*.024))
+  for(let m=0;m<9;m++){const y=top+h*(.24+.07*m);path([[R-w*.29,y+2],[R-w*(m%2?.237:.18),y]],'#ffffffdf',2)}
+ }
+ const bubble=(x,y,r)=>{
+  oval(x,y,r,r,'#ffffff36','#eefbffef');oval(x-r*.23,y-r*.29,r*.35,r*.21,'#ffffffdd');c.beginPath();c.arc(x,y,r*.85,.43,2.3);c.lineWidth=1.1;c.strokeStyle='#0765a27a';c.stroke()
+ }
+ const crystal=(x,y,r,angle,color)=>{
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(r,r)
+  const facet=(q,col)=>{c.beginPath();for(const [a,b]of q)c.lineTo(a,b);c.closePath();c.fillStyle=col;c.fill()}
+  facet([[-.57,-.84],[0,-1.32],[.65,-.64],[.46,.86],[-.55,.78]],mix(color,'#3e608b',.38));facet([[-.57,-.84],[0,-.5],[.04,.82],[-.55,.78]],mix(color,'#9bddf4',.19));facet([[-.57,-.84],[0,-1.32],[.65,-.64],[0,-.5]],mix(color,'#ffffff',.76));facet([[0,-.5],[.1,-.51],[.08,.82],[.04,.82]],'#ffffffdf');c.restore()
+ }
+ const metal=(x,y,w,h,copper=false)=>{
+  rect(x-w/2,y,w,h,gradient(x-w/2,y,x+w/2,y,[[0,copper?'#84310d':'#526779'],[.1,copper?'#c85a24':'#9dadbf'],[.23,copper?'#ffce97':'#f5fcff'],[.74,copper?'#c96332':'#adc4cd'],[.95,copper?'#a94a21':'#8798a8'],[1,copper?'#742704':'#354665']]),null,2)
+ }
+ const micro={
+  8:['CO₂(aq) → CO₂(g)','分压降低','部分二氧化碳逸出'],9:['CO₂ + H₂O ⇌ H₂CO₃','石蕊由紫偏红','水中氢离子浓度升高'],
+  21:['Cu²⁺ + 2e⁻ → Cu','铜在铝表面析出','忽略铝表面的氧化膜'],31:['KNO₃','硝酸钾析出','温度降低，溶解度减小'],35:['Cu²⁺ + 2OH⁻ → Cu(OH)₂↓','蓝色絮状沉淀','每个铜离子结合两个氢氧根'],
+  36:['CaCO₃ + CO₂ + H₂O → Ca²⁺ + 2HCO₃⁻','先浑浊，后澄清','足量二氧化碳使沉淀溶解'],41:['干燥色片 → 湿润色片','色素逐渐褪色','水参与生成有漂白性的物质'],
+  45:['Ag⁺ + Cl⁻ → AgCl↓','白色沉淀','Na⁺ 和 NO₃⁻ 仍在溶液中'],46:['Fe(OH)₂ → Fe(OH)₃','浅色逐渐转为红褐色','铁由 +2 价变成 +3 价'],50:['显色 ⇌ 褪色','颜色可以恢复','部分色素形成不稳定的无色物质'],
+  56:['Ca²⁺ + CO₃²⁻ → CaCO₃↓','白色沉淀','钙离子转入难溶固体'],69:['AgCl + I⁻ → AgI + Cl⁻','白色转为黄色','难溶盐之间发生转化'],
+  73:['Ag(Ⅰ) → Ag','银沉积在玻璃内壁','银元素的化合价降低'],88:['NH₃ + H₂O ⇌ NH₄⁺ + OH⁻','酚酞由无色变粉红','氢氧根离子浓度升高'],99:['NaHCO₃','碳酸氢钠结晶','母液中仍有其他可溶盐']
  }
  if(kind==='v'){
-  const [start,end,A,B,mode]=a,u=mode==='return'?sin(Math.PI*t):t,col=mix('#'+A,'#'+B,u)
-  head(rows[i][8]);glass(450,114,348,286,.74,col)
-  const level=mode==='milky'?sin(Math.PI*t):t
-  for(let n=0;n<66;n++){
-   const x=304+fract(n*.618)*292,y=207+fract(n*.343+p*.035)*151
-   if(mode==='gas'&&n<36*(i===8?t:1-t))oval(x,344-fract(n*.494+p*.27)*204,6,6,'#edfaff22','#aeeaff')
-   if(mode==='fade'||mode==='return')dot(x,y,3,'#'+A+round(145*(1-u)).toString(16).padStart(2,'0'))
-   if(['rust','yellow','milky','white','blue','cu','silver','crystal'].includes(mode)){
-    const tone=({cu:'#df8c59',blue:'#2693ff',rust:mix('#d9ece6','#c6723c',t),yellow:mix('#effaff','#f3dc59',t),silver:'#d7e8fb'})[mode]||'#f5faff'
-    if(mode==='rust'||mode==='yellow'||n<Math.floor(level*66)){
-     const yy=mode==='silver'?202+n*2.75:mode==='milky'?y:384-Math.floor(n/13)*11
-     ball(mode==='silver'?614:x,yy,mode==='silver'?6:9,tone)
-    }
+  const [start,end,,,mode]=a,u=mode==='return'||mode==='milky'?sin(Math.PI*t):t
+  const [equation,phenomenon,reason]=micro[i]
+  const dissolved=({8:'#98daed',9:mix('#7155bd','#e54869',u),21:mix('#1583de','#d3ecfa',u),31:'#cae8f2',35:mix('#349ee4','#cdeef5',u),36:mix('#c7e6f8','#eff6f7',u),50:mix('#dc306b','#dbeaf5',u),88:mix('#deedf4','#f32e93',limit((t-.21)*1.5))})[i]||'#c3e0ee'
+  const artefact=(x,Y,w,h)=>{
+   if(i===41){
+    const tone=mix('#d52962','#f6edf0',u)
+    bloom(x,Y+125,w*.69,25,'#4b385c38');c.save();c.translate(x,Y);c.rotate(-.1)
+    rect(-w*.55,-h*.37,w*1.1,h*.8,gradient(-w*.55,-60,w*.52,h*.4,[[0,mix(tone,'#3d1d54',.18)],[.22,tone],[.76,mix(tone,'#fff8ee',.12)],[1,mix(tone,'#426485',.2)]]),'#b391a532',4)
+    for(let m=0;m<36;m++){path([[-w*.54,h*(m*.022-.35)],[w*.54,h*(m*.022-.35)]],'#ffffff1c',2);path([[w*(m*.03-.53),-h*.36],[w*(m*.03-.53),h*.41]],'#7a315c11')}
+    for(let m=0;m<18*t;m++){const X=w*(fract(m*.618)-.5)*.96,B=h*(noise(m+22)-.5)*.64,r=4+9*fract(m*.444);bloom(X+4,B+6,1.65*r,1.55*r,'#5c20474b');oval(X,B,r,r,'#ffffff50','#ffffff80');dot(X-r*.32,B-r*.37,r*.22,'#fff')}
+    c.restore();return
    }
+   if(mode==='cu')metal(x-30,Y-h*.5,w*.17,h*.96)
+   liquid(x,Y-h*.47,w,h*.93,.735,dissolved,(L,R,T,b)=>{
+    const dh=b-T
+    if(mode==='cu'){
+     c.save();c.globalAlpha=.86;metal(x-30,Y-h*.5,w*.17,h*.85);c.restore()
+     for(let n=0;n<142*t;n++){const X=x-30+w*.18*(noise(n+130)-.5),B=T+8+(dh-42)*noise(n+78);dot(X,B,2+4*fract(n*.74),['#d36733','#914326','#da8451','#eca477'][n%4])}
+    }
+    if(mode==='gas')for(let n=0;n<Math.ceil(38*(i===8?t:1-t));n++){
+     const m=fract(noise(n+30)+p*(.18+.12*noise(n))+t),X=x+w*(noise(n+51)-.5)*.76+4*sin(p*4+n);bubble(X,b-17-m*(dh-22),2.7+4*fract(n*.438)+m*2)
+    }
+    if(mode==='silver'){
+     const film=gradient(L,0,R,0,[[0,'#22364c'],[.12,'#f3faff'],[.17,'#8598ad'],[.29,'#3b4555'],[.41,'#778397'],[.54,'#d3dce2'],[.68,'#ffffff'],[.73,'#d6e7f5'],[.87,'#47596a'],[1,'#c5d3da']]);c.save();c.globalAlpha=limit(t*5);c.fillStyle=film
+     c.beginPath();c.moveTo(L,b+16);for(let j=0;j<=96;j++)c.lineTo(L+w*j/96,b+12-(dh+12)*t+(sin(j*.63)+sin(j*.2))*4*sin(t*Math.PI));c.lineTo(R,b+16);c.closePath();c.fill();c.restore()
+    }
+    if(mode==='crystal'){
+     for(let n=0;n<82;n++){
+      const f=limit(t*2-n/82);if(f<=.01)break
+      const X=L+19+fract(n*.618)*(w-38),B=b-5-49*noise(n+22)*f*(1-n/82);crystal(X,B,(5+16*fract(n*.337))*f,n*1.437,i===99?'#f8f7ef':'#dcf5ff')
+     }
+    }
+    if(['milky','blue','white','rust','yellow'].includes(mode)){
+     const color=mode==='rust'?mix('#e7eee2','#a6411d',t):mode==='yellow'?mix('#fffdf5','#f6cf34',t):mode==='blue'?'#006ed1':'#ffffff'
+     const amount=['rust','yellow'].includes(mode)?1:u
+     c.save();c.globalAlpha=mode==='milky'?amount*.77:.78
+     for(let n=0;n<165*amount;n++){
+      const U=noise(n),V=noise(n+501),R=2+10*noise(n+881),float=mode==='milky'||(n%6===0&&n>50)
+      const X=L+15+U*(w-30),B=float?T+14+V*(dh-25)+4*cos(n+1.2*p):b-6-V*(dh*.34)*(1-n*.0025)
+      oval(X,B,R*1.3,R,color+'ad');dot(X-4,B-R*.4,R*.62,mix(color,'#ffffff',.28)+'cf')
+     }c.restore()
+    }
+   })
+   if(i===8&&t>0)for(let n=0;n<14*t;n++){const m=fract(.37*n+.32*p+t*.17);bubble(x+w*.63*(fract(n*.76)-.5),Y-h*.24-h*.27*m,4+2*fract(n*.459))}
   }
-  text(start,145,252,22,blue,220);text(end,751,252,22,mint,220);arrow(117,299,202,299,blue);arrow(707,299,794,299,mint)
-  const s=mode==='milky'&&t>.22&&t<.78?'碳酸钙使水变浑浊':mode==='return'&&t>.25&&t<.75?'颜色减弱':t<.3?start:t>.7?end:'变化中';note(s);return s
+  if(cover){artefact(450,270,338,397);return true}
+  head(equation);artefact(277,244,251,283)
+  const sample=mode==='milky'?(t<.13?'澄清石灰水':t<.87?'碳酸钙使水变浑浊':'过量后逐渐澄清'):mode==='return'?(t<.15?'色素显色':t>.85?'颜色逐渐恢复':'颜色减弱'):t<.03?start:t>.97?end:phenomenon
+  let tiny=({8:'CO2',9:'H2CO3',21:'@red-copper',31:'@nitrate',35:'@blue-gel',36:'@milk',41:'droplets',45:'@milk',46:'@rust',50:'@wine',56:'@milk',69:'@milk',73:'@clear',88:'ammonia',99:'@bicarbonate'})[i]
+  if(i===36&&u<.2)tiny='CO2'
+  if([45,56,69,73].includes(i)){
+   const colors=i===69?['#bac7dc',mix('#93c865','#bf85dc',t)]:i===56?['#7e86cf','#6dd1c6']:i===73?['#d4dee6','#b1c1d4']:['#c8d1e4','#72c84e']
+   const pos=32+36*(1-t);for(let m=0;m<2;m++)ball(650+(m?pos:-pos),174,36,colors[m],i===73?(m?'Ag':'Ag⁺'):m?i===56?'CO₃²⁻':i===69&&t>.5?'I⁻':'Cl⁻':i===56?'Ca²⁺':'Ag⁺')
+  }else object(tiny,650,174,172,121,0)
+  text(phenomenon,650,284,26,ink,399);text(reason,650,327,21,pale,411)
+  const s=122+656*t;path([[122,427],[778,427]],'#dae8f3',4);path([[122,427],[s,427]],blue,4);dot(s,427,13,blue);dot(s,427,6,'#ffffff')
+  text(rows[i][9],155,468,21,pale,207);text(rows[i][10],745,468,21,pale,207);text(sample,450,468,23,ink,358)
+  return `${sample} · ${rows[i][8]} ${round(t*100)}%`
  }
  if(kind==='curve'||['titrate','conduct'].includes(kind)){
-  const nums=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
   const interpolate=(x,arr)=>{let v=x*(arr.length-1),n=Math.floor(v);return (arr[n]+((arr[n+1]??arr[n])-arr[n])*(v-n))/120}
   const fun=x=>{
    if(i===24)return [interpolate(x,[13.3,20.9,31.6,45.8,63.9,85.5,110]),interpolate(x,[35.7,35.8,36,36.3,36.6,37,37.3])]
@@ -169,16 +497,36 @@ function draw(c, i, t, p=0) {
    return [9,4].map(q=>.87*(1-Math.exp(-q*x))/(1-Math.exp(-q)))
   }
   const name=i===65?'pH':i===92?'相对电导':a[0],v=fun(t),X=x=>135+x*639,Y=y=>395-283*y
-  head(name+(i===24?'（g）':i===65?' · 25 ℃ 等浓度一元强酸强碱模型':' · 趋势示意'))
-  for(let m=0;m<=4;m++){const y=Y(m/4);path([[135,y],[774,y]],'#5679a54f');if(i===24||i===65)text(i===24?m*30:m*3.5,92,y,21,pale)}
-  path([[135,101],[135,395],[793,395]],pale)
-  for(let k=0;k<v.length;k++){
-   const col=k?gold:mint
-   path(Array.from({length:401},(_,m)=>[X(m/400),Y(fun(m/400)[k])]),col,4)
-   if(a.length>1)text(a[k+1],k?593:307,463,24,col)
+  const caption=i===24?'每 100 g 水中溶解的质量（g）':i===65?'等浓度一元强酸强碱 · 25 ℃':i===97?'暖贴 · 累计放热比例':i===11?'过氧化氢 · 累计产氧比例':name+' · 变化趋势'
+  if(!cover)head(caption)
+  const ticks=i===65?[0,3.5,7,10.5,14]:i===24?[0,30,60,90,120]:[0,.25,.5,.75,1]
+  const Xscale=({24:[0,10,20,30,40,50,60],65:['0','0.5','1.0','1.5','2.0'],92:['0','0.5','1.0','1.5','2.0']})[i]
+  const curves=v.map((_,k)=>({tone:k?'#bd5707':'#007f78',values:Array.from({length:401},(_,m)=>[X(m/400),Y(fun(m/400)[k])])}))
+  const yScale=(i===97||i===11) ? .87 : 1
+  if(cover){c.save();c.translate(450,268);c.scale(1.14,1.23);c.translate(-455,-255)}
+  for(let m=0;m<ticks.length;m++){
+   const y=Y(m/(ticks.length-1)*yScale);path([[135,y],[774,y]],'#cddce96f',1.5)
+   if(!cover&&(i===24||i===65||i===97||i===11))text(i===97||i===11?ticks[m]*100+'%':ticks[m],89,y,20,pale)
   }
-  path([[X(t),101],[X(t),395]],'#fff8',2);v.forEach((z,k)=>ball(X(t),Y(z),10,k?gold:mint))
-  text(rows[i][9],152,425,20,pale);text(rows[i][10],760,425,20,pale)
+  for(let j=1;j<6;j++){const x=X(j/6);path([[x,112],[x,395]],'#dde7ef94',1.5)}
+  path([[135,101],[135,395],[793,395]],'#90a7bc',2)
+  for(const {tone,values} of curves){
+   const shade=gradient(0,112,0,395,[[0,tone+'28'],[1,tone+'00']]);c.beginPath();c.moveTo(135,395);for(const [x,y]of values)c.lineTo(x,y);c.lineTo(774,395);c.closePath();c.fillStyle=shade;c.fill();path(values,tone+'82',3.5)
+   const end=round(t*400);if(end>0)path(values.slice(0,end+1),tone,5)
+  }
+  if(i===62||i===65||i===92){const x=X(i===62?.3:.5);c.setLineDash([5,7]);path([[x,99],[x,395]],'#a9783c',2);c.setLineDash([]);if(!cover)text(i===62?'补入 A':'等量点',x,88,18,gold)}
+  const mark=X(t);path([[mark,112],[mark,395]],'#405d7eaa',2);dot(mark,395,6,ink)
+  v.forEach((z,k)=>{const y=Y(z),col=curves[k].tone;dot(mark,y,k?9:12,col);dot(mark,y,k?5:7,'#ffffff');if(!k&&v.length===1)dot(mark,y,3.5,col)})
+  if(cover){c.restore();return true}
+  if(Xscale)Xscale.forEach((label,j)=>text(label+(i===24&&j===6?' ℃':i!==24&&j===4?' 倍':''),X(j/(Xscale.length-1)),421,19,pale))
+  else {text(rows[i][9],152,425,19,pale);text(rows[i][10],760,425,19,pale)}
+  if(a.length>1){
+   for(let k=0;k<2;k++){
+    const show=i===24?(120*v[k]).toFixed(1)+' g':i===97||i===11?round(100*v[k]/.87)+'%':v[k].toFixed(2)
+    const x=k?618:282,tone=curves[k].tone;text(`${a[k+1]}   ${show}`,x,468,23,tone,314)
+   }
+  }
+  if(i===97)return `累计放热示意 · 供氧较足 ${round(100*v[0]/.87)}% · 供氧有限 ${round(100*v[1]/.87)}%`
   if(i===24)return `${round(60*t)} ℃ · ${v.map(x=>(120*x).toFixed(1)+' g').join(' / ')}`
   if(i===65){const msg=`pH ≈ ${(v[0]*14).toFixed(2)}`;note(msg,mint);return msg}
   if(i===92){note('中和后，盐离子仍会导电');return t<.5?'酸过量':t>.5?'碱过量':'恰好中和'}
@@ -186,132 +534,341 @@ function draw(c, i, t, p=0) {
   if(i===76)return `相对能量 · 原途径 ${v[0].toFixed(2)} · 催化途径 ${v[1].toFixed(2)}`
   return `相对产氧量 · 有催化剂 ${round(100*v[0]/.87)}% · 无催化剂 ${round(100*v[1]/.87)}%`
  }
- if(['e','cell','bridge','counter'].includes(kind)){
-  const ends=i===91?['Zn 负极','Cu 正极','Zn²⁺ 增多','Cu²⁺ 减少']:i===89?['反应物','生成物','正反应','逆反应']:a
-  const simple=kind==='e',reverse=i===67,ok=i!==91||t>=.5
-  head(i===89?'平衡中的双向变化':i===91?(ok?'盐桥接通':'盐桥断开'):i===67?'电源驱动的电极反应':'电子转移示意')
+ if(kind==='e'){
+  const [pair,count,formula]=({38:[['@sodium','H2O'],2,'2Na → 2Na⁺      ·      2H₂O → H₂ + 2OH⁻'],40:[['H2','Cl2'],2,'H₂ + Cl₂ → 2HCl'],51:[['@copper','H2SO4'],2,'铜升 2 价，参与还原的硫降 2 价'],80:[['CO','@rust'],6,'3CO + Fe₂O₃ → 3CO₂ + 2Fe']})[i]
+  head(formula)
   for(let j=0;j<2;j++){
-   const x=216+468*j,col=j?mint:gold
-   if(simple){const l=a[j*2],r=a[j*2+1];text(l,x,134,26,pale);arrow(x,176,x,297,col);text(r,x,343,30,col);text(j?'得到电子':'失去电子',x,403,21,pale)}
-   else {glass(x,207,196,176,.74,col);rect(x-21,140,42,190,j?'#cb825c':'#8ca1be',white);text(ends[j],x,411,24,col);text(ends[j+2],x,456,22,pale)}
+   const x=194+j*512,col=j?mint:gold
+   bloom(x,231,154,148,col+'14');object(pair[j],x,224,190,144,j)
+   text(a[2*j],x,117,24,t<.5?ink:pale);text(a[2*j+1],x,352,27,t>.5?col:pale)
+   const detail=i===80?j?'2 个铁各得 3e⁻':'3 个碳各失 2e⁻':i===40?j?'2 个氯各得 1e⁻':'2 个氢各失 1e⁻':i===38?j?'2 个氢各得 1e⁻':'2 个钠各失 1e⁻':j?'1 个硫得 2e⁻':'1 个铜失 2e⁻'
+   text(detail,x,405,22,col)
   }
-  if(i===89){for(let k=0;k<2;k++){const y=210+k*73;arrow(k?571:329,y,k?329:571,y,k?gold:mint,3);for(let m=0;m<5;m++){const u=fract(p*(.16+t*.6)+m/5);dot(335+230*(k?1-u:u),y,6,k?gold:mint)}}text('正逆速率相同',450,355,20,white);return `正、逆相对速率均为 ${(1+3.75*t).toFixed(2)} · 组成保持稳定`}
-  if(simple){arrow(304,234,591,234,blue,4);ball(310+t*274,234,24,blue,'e⁻');note(`${a[0]} → ${a[1]}     ·     ${a[2]} → ${a[3]}`);return t<.28 ? `${a[0]} · ${a[2]}` : t>.72 ? `${a[1]} · ${a[3]}` : `失电子与得电子总数相等 · 示意进程 ${round(100*t)}%`}
-  if(i===91&&ok){path([[281,304],[281,223],[619,223],[619,304]],'#96c6d4',15);text('阴离子 ←     → 阳离子',450,271,20,mint,240)}
-  path([[216,140],[216,115],[684,115],[684,140]],blue,4)
-  if(reverse){rect(355,88,190,54,'#ffffff',blue);text('＋  电源  −',450,115,26,blue);text(t<.5?'阳极氧化':'阴极还原',450,244,25,t<.5?gold:mint);return t<.5?'阳极失电子':'阴极得电子'}
-  if(ok){const k=i===91?fract(p*.35):t;ball(216+468*k,115,21,blue,'e⁻');arrow(365,163,535,163,blue);if(i!==91)text('外电路',450,195,24,blue)} else text('缺少离子通路',450,252,22,pale)
-  if(!ok)return '不能持续供电'
+  text(`共转移 ${count}e⁻`,450,162,24,blue);arrow(304,234,591,234,blue,3)
+  ball(310+t*274,234,24,blue,'e⁻');text('失去',348,292,21,gold);text('得到',549,292,21,mint)
+  note('图中追踪电子转移方向，两侧得失电子总数相同')
+  return t<.28?`${a[0]} · ${a[2]}`:t>.72?`${a[1]} · ${a[3]}`:`转移 ${count}e⁻ · 路径位置 ${round(100*t)}%`
+ }
+ if(kind==='counter'){
+  head('动态平衡 · 两个方向的反应仍在继续')
+  for(let j=0;j<2;j++){
+   const x=205+j*490,mintSide=j?mint:blue
+   liquid(x,139,188,213,.73,j?'#b2e9dc':'#b4d9f7',(L,R,Y,b)=>{
+    for(let k=0;k<12;k++){const X=L+37+(k%4)*38+5*sin(p+k),y=Y+26+Math.floor(k/4)*47+3*cos(2*p+k);ball(X,y,12,mintSide)}
+   });text(j?'生成物':'反应物',x,405,23,mintSide)
+  }
+  for(let k=0;k<2;k++){
+   const y=194+k*89,tone=k?mint:blue;arrow(k?573:327,y,k?327:573,y,tone,3)
+   for(let m=0;m<5;m++){const u=fract(p*(.16+t*.6)+m/5+t);ball(332+236*(k?1-u:u),y,7,tone)}
+   text((k?'逆反应  ':'正反应  ')+(1+3.75*t).toFixed(2),450,y+(k?45:-45),21,tone)
+  }
+  note('两条路径的相对速率始终相同，平衡组成不变');return `正、逆相对速率均为 ${(1+3.75*t).toFixed(2)} · 组成保持稳定`
+ }
+ if(i===70){
+  head('水膜下的铁 · 电子沿金属内部移动')
+  const fluid=gradient(0,139,0,313,[[0,'#e7f7fd'],[.5,'#bcdfef'],[1,'#75c6ed']]);c.beginPath();c.moveTo(89,318);c.bezierCurveTo(207,86,538,56,811,318);c.closePath();c.fillStyle=fluid;c.fill();c.strokeStyle='#83bfda';c.lineWidth=2;c.stroke()
+  rect(65,316,770,88,gradient(0,316,0,404,[[0,'#91aab9'],[.06,'#f5f8fa'],[.13,'#cbd6de'],[.88,'#a3b3bf'],[1,'#667589']]),null,8)
+  for(let n=0;n<70;n++){const x=78+noise(n)*715,y=329+noise(n+81)*63;path([[x,y],[x+noise(n+21)*37,y]],'#ffffff68',1)}
+  for(let n=0;n<3;n++){model('O2',560+85*n,120+n*21,58,51,p*.2+n);arrow(565+n*79,155+n*21,592+n*66,203+n*19,blue,2)}
+  for(let j=0;j<4;j++){
+   const X=250+46*j,B=270+19*sin(j+p);ball(X,B,20,'#91d5c2','Fe²⁺');ball(X+220,276+15*cos(j+p),19,'#387cd4','OH⁻')
+  }
+  text('水膜',420,191,23,ink);text('缺氧区',183,193,21,pale);text('富氧区',756,113,21,pale)
+  arrow(216,358,684,358,ink,3);ball(216+468*t,358,21,blue,'e⁻');text('铁',120,360,23,ink)
+  text('Fe → Fe²⁺ + 2e⁻',245,462,23,gold);text('O₂ + 2H₂O + 4e⁻ → 4OH⁻',651,462,23,mint)
+  return t<.23?'铁溶解区 · Fe 失电子':t>.77?'富氧区 · O₂ 得电子':`铁内部的电子位置 ${round(t*100)}% · 电子移向富氧区`
+ }
+ if(kind==='cell'||kind==='bridge'){
+  const reverse=i===67,ok=i!==91||t>=.5,ends=i===91?['Zn 负极','Cu 正极','Zn²⁺ 增多','Cu²⁺ 减少']:a
+  head(i===91?(ok?'盐桥接通 · 离子可以迁移':'盐桥断开 · 无法形成持续电流'):reverse?'电源驱动的电极反应':'原电池 · 电子沿外电路移动')
+  const cable=[[216,184],[216,115],[684,115],[684,184]];path(cable,'#233a54',8);path(cable.map(([x,y])=>[x-1,y-1]),'#5881a5',3)
+  const electrode=(x,side)=>{
+   if(reverse)rect(x-18,157,36,190,gradient(x-18,0,x+18,0,[[0,'#101f35'],[.43,'#506175'],[1,'#0e2334']]),null,3)
+   else metal(x,154,39,188,!!side)
+   rect(x-13,141,26,27,side?'#c35230':'#41546c',null,6)
+  }
+  if(reverse){
+   const right=t>=.5;rect(364,91,172,49,gradient(0,91,0,140,[[0,'#355471'],[1,'#0c2335']]),null,10);text('＋  电源  −',450,116,24,'#ffffff')
+   electrode(216,0);electrode(684,1)
+   liquid(450,210,599,162,.75,'#73c5db',(L,R,Y,B)=>{
+    electrode(216,0);electrode(684,1)
+    for(let m=0;m<25;m++){const x=690+noise(m)*28,y=258+noise(m+60)*87;dot(x-21,y,5,['#d35e26','#e8945c','#b84d21'][m%3]);bubble(183+noise(m+132)*64,335-fract(m*.56+p*.3)*86,2+noise(m)*4)}
+    ball(307,294,21,'#8bc54e','Cl⁻');arrow(283,294,249,294,mint,2);ball(591,294,22,blue,'Cu²⁺');arrow(615,294,649,294,blue,2)
+   });text('CuCl₂ 溶液',450,327,20,ink)
+   for(let j=0;j<2;j++){const x=216+j*468,col=j?mint:gold;const active=right===!!j;text(ends[j],x,408,23,active?col:pale);if(active)rect(x-31,428,62,4,col,null,2);text(j?'Cu²⁺ + 2e⁻ → Cu':'2Cl⁻ → Cl₂ + 2e⁻',x,466,22,col)}
+   return right?'阴极 · 铜离子得电子':'阳极 · 氯离子失电子'
+  }
+  for(let j=0;j<2;j++){
+   const x=216+468*j,col=j?mint:gold;electrode(x,j)
+   liquid(x,212,227,165,.74,j?'#59b8ec':'#daecf6',()=>{
+    c.save();c.globalAlpha=.87;electrode(x,j);c.restore()
+    for(let m=0;m<5;m++){const y=276+(m%3)*34,X=x+(m%2?1:-1)*(44+19*noise(m));ball(X,y+3*sin(m+p),9,j?blue:'#758dae')}
+   })
+   text(ends[j],x,416,24,col);text(i===66?(j?'Cu²⁺ + 2e⁻ → Cu':'Zn → Zn²⁺ + 2e⁻'):ends[j+2],x,461,21,pale)
+  }
+  if(ok){
+   const u=i===91?fract(p*.35):t
+   ball(216+468*u,115,21,blue,'e⁻');arrow(372,158,528,158,blue);if(i!==91)text('外电路',450,190,20,blue)
+  }
+  const offset=ok?0:-66
+  const arch=[[292,297+offset],[292,231+offset],[608,231+offset],[608,297+offset]]
+  for(const [w,tint]of [[19,'#668ea3'],[15,'#c7f3ec'],[9,'#8bc6bc'],[4,'#d5fffb']])path(arch,tint,w)
+  if(ok){text('盐桥',450,268,21,ink);text('阴离子 ←    → 阳离子',450,311,19,mint,220)}else{text('缺少离子通路',450,304,22,pale);return '不能持续供电'}
   if(i===91)return '盐桥接通 · 电子经外电路从锌极移向铜极'
   return t<.23?`${ends[0]} · ${ends[2]}`:t>.77?`${ends[1]} · ${ends[3]}`:`外电路位置 ${round(t*100)}% · 电子由负极移向正极`
  }
-
  const arc=(x,y,r,color,w=2,start=0,end=tau)=>{c.beginPath();c.arc(x,y,r,start,end);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
  const outline=(ps,col,lineColor)=>{c.beginPath();ps.forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill();if(lineColor){c.strokeStyle=lineColor;c.lineWidth=2;c.stroke()}}
  const n2=x=>String(+x.toFixed(2)).replace('-','−')
  if(kind==='air'){
-  const consumed=round(t*10),remaining=10-consumed,level=356-5*consumed
-  head('钟罩里的空气 · 50 份粒子示意');rect(103,105,454,301,'#eff7ff','#a9daff88',45)
-  rect(104,level,452,405-level,'#369ccc88',null,[0,0,42,42]);oval(330,level,225,11,'#59d6e588',blue)
-  for(let j=0;j<50;j++){
-   if(j%5===0&&j/5>=remaining)continue
-   let x=145+(j%10)*41+5*sin(2*p+17*j),y=131+Math.floor(j/10)*(level-160)/4+5*cos(1.4*p+11*j)
-   const tone=j%5===0?blue:'#b9acdc';ball(x,y,9,tone);ball(x+9,y+5,8,tone)
+  const consumed=round(t*10),remaining=10-consumed,q=consumed/10,Y=381-53*q,X=i===0?322:268
+  head(i===0?'空气中的氧去了哪里？':'耗氧不完全，会少测多少？')
+  const bell=(mid,top,w,b,y,particles)=>{
+   const a=mid-w/2,d=mid+w/2
+   bloom(mid,b+19,w*.76,18,'#2038554e')
+   rect(a-43,b-33,w+86,58,gradient(0,b-33,0,b+25,[[0,'#d8f3fa'],[.78,'#5bb2d7'],[.96,'#a3e6ff'],[1,'#5194b2']]),'#96bbd3',9)
+   oval(mid,b-33,w/2+43,10,'#aee3f6','#7ac7e7')
+   c.beginPath();c.moveTo(a,b);c.lineTo(a,top+67);c.bezierCurveTo(a,top-22,d,top-22,d,top+67);c.lineTo(d,b)
+   c.strokeStyle='#6c91aa';c.lineWidth=2;c.stroke();c.fillStyle=gradient(a,0,d,0,[[0,'#617e9faa'],[.04,'#eaffff'],[.09,'#c1d8e6ad'],[.24,'#cde8fc6a'],[.56,'#ffffffb2'],[.94,'#b5d0e561'],[.98,'#efffff96'],[1,'#7191aa95']]);c.fill()
+   rect(mid-18,top-21,36,22,gradient(mid-18,0,mid+18,0,[[0,'#91afbf'],[.26,'#edf9fc'],[.75,'#bbdae9'],[1,'#87aabc']]),'#8fb3ca',5)
+   rect(a+1,y,w-2,Math.max(1,b-y),gradient(0,y,0,b,[[0,'#91d9f4'],[1,'#1f96d6a8']]),null,2);oval(mid,y,w/2-1,8,'#b6eff6','#3c9dc3')
+   if(particles)for(let j=0;j<50;j++){
+    if(j%5===0&&j/5>=remaining)continue
+    const X=a+37+(j%10)*(w-82)/9+4*sin(2*p+17*j),B=top+52+Math.floor(j/10)*(y-top-82)/4+4*cos(1.4*p+11*j)
+    const tone=j%5===0?blue:'#91a2bd';ball(X,B,8.6,tone);ball(X+10,B+7*sin(j*7.2+p),7.7,tone)
+   }
+   path([[a+14,top+70],[a+14,b-26]],'#ffffffae',6);path([[d-21,top+59],[d-21,top+130]],'#ffffff8c',9)
+   oval(mid,b,w/2,8,'#61aada6a','#609aba')
   }
-  c.setLineDash([7,8]);path([[84,306],[572,306]],gold,2);c.setLineDash([])
-  text('1/5 目标线',680,306,23,gold);text(`氧气剩余 ${remaining} 份`,712,156,25,blue);text(`其他气体 40 份`,712,211,23,'#b9acdc');text('蓝色 · 氧气',689,382,22,blue)
-  note(`补入液体占原气体体积的 ${consumed*2}%`,mint);return `耗氧 ${consumed*10}% · 液体补入 ${consumed*2}%`
+  bell(X,116,i?240:446,415,Y,!i)
+  c.setLineDash([6,7]);path([[X-(i?117:220),328],[i?428:583,328]],gold,2);c.setLineDash([])
+  if(!i){
+   text('气体组成示意',716,123,23,pale);text(`${remaining} / 10`,715,187,43,blue);text('蓝色 · 剩余氧气',716,228,21,blue);text('其他气体 40 份',715,276,23,pale)
+   text('约 1/5 目标线',706,328,23,gold);text(`补入液体 ${consumed*2}%`,716,385,25,mint)
+   note('相同温度和压强下，消耗的氧气体积由液体补入');return `耗氧 ${consumed*10}% · 液体补入 ${consumed*2}%`
+  }
+  for(let j=0;j<6;j++){
+   const y=116+53*j;path([[361,y],[387,y]],ink,2.4);text(j+'',408,y,19,pale)
+  }
+  const pos=396-q*268
+  text('测得的占比',655,110,22,pale);text(`${consumed*2}%`,655,170,47,blue);text(q===1?'达到模型目标值':`低估 ${20-consumed*2} 个百分点`,655,228,23,q===1?mint:gold)
+  for(let j=0;j<5;j++)rect(498+64*j,281,59,56,j?'#eaeff5':'#fbedda',null,6)
+  if(q>0)rect(498,281,59*q,56,'#188edc',null,6)
+  text('原空气体积 · 5 等份',655,385,22,pale);path([[461,128],[461,396]],'#d4e6f5',5);path([[461,pos],[461,396]],blue,5);dot(461,pos,12,blue);dot(461,pos,5,'#fff')
+  note('金色虚线是氧气完全消耗后的理想液面');return `耗氧 ${consumed*10}% · 测得 ${consumed*2}% · 低估 ${20-consumed*2} 个百分点`
  }
  if(kind==='mix'||kind==='diff'||kind==='collision'||kind==='balance'){
   const shrink=kind==='collision'||kind==='balance',w=shrink?650-328*t:664,x=450-w/2
   let A=blue,B=gold,left=a[0],right=a[1],num=48,n=0,label=''
-  if(kind==='diff'){n=16;label=t<.25?'浓度差较大':t<.93?'持续扩散':'分布接近均匀';if(i===14)A='#ff7398'}
+  if(kind==='diff'){n=16;label=t<.25?'浓度差较大':t<.93?'持续扩散':'分布接近均匀';A=i===14?'#db145f':'#7743b7';B='#669ab9'}
   if(kind==='mix'){n=i===3?round(10+t*38):i===15?48-round(t*23):round(13+24*t);label=i===3?`氧气占比约 ${round(n/48*100)}%`:i===15?(n===48?'只有一种粒子':'两类粒子混合'):`反应物占比约 ${round(n/48*100)}%`}
   if(kind==='collision'){n=24;left='粒子 A';right='粒子 B';label=`粒子数密度为初始的 ${n2(650/w)} 倍`}
   if(kind==='balance'){n=2+round(8*t);num=30-n;left='二聚体 B';right='单体 A';label=`A ${30-2*n} 个 · B ${n} 个 · A 单元共 30 个`}
-  head(label);rect(x,107,w,252,'#f4f8fd','#739fce',20)
-  if(shrink){for(const side of [-1,1]){let X=450+side*(w/2+15);rect(X-8,103,16,258,'#8bbada');arrow(X+side*67,233,X+side*17,233,white,3)}}
-  for(let j=0;j<num;j++){
-    const active=kind==='mix'||kind==='diff'?j*19%48<n:j<n
-    let X=x+32+((j*5)%8+.26*sin(p*1.6+j*35))*(w-64)/7,Y=136+(Math.floor(j/8)+.27*cos(p*1.3+j*71))*(194/(Math.ceil(num/8)-1))
-    if(kind==='diff'&&active){
-      const u=i===14?440:216,v=i===14?162:225
-      X=X*t+(1-t)*(u+53*sin(j*9))+sin(t*Math.PI)*53*sin(j*4+t*7)
-      Y=Y*t+(1-t)*(v+(i===14?34:68)*cos(j*1.4))+sin(t*Math.PI)*24*cos(j*4+t*8)
-    }
-    if(kind==='balance'&&active)ball(X-12,Y-7,10,A)
-    ball(X,Y,kind==='collision'&&w<450?8:10,active?A:B)
+  head(label)
+  if(i===3){
+   stamp('coal',196,267,254,170);bloom(196,222,140,113,'#fd5e016c')
+   for(let j=0;j<17;j++){const X=137+noise(j+1)*118,Y=219+noise(j+15)*32;dot(X,Y,2+4*t,mix('#bd5027','#ffcf4f',t));bloom(X,Y,12+t*17,17+t*15,'#fb591640')}
+   for(let j=0;j<3;j++)fire(158+j*38,224+12*cos(j),40+t*25,25+60*t+11*sin(j*1.28+p),'#ff8219',p+j*3)
+   text('同一份炭',194,368,21,pale)
+   oval(593,235,187,142,'#eefdff','#95b8d2');path([[309,202],[398,155],[452,143]],'#8eacc5',2)
+   for(let j=0;j<48;j++){
+    const r=Math.sqrt((j+.4)/48),a=j*2.4+sin(p+j)*.054,X=593+159*r*cos(a),Y=235+121*r*sin(a)
+    if(j*19%48<n)model('O2',X,Y,34,24,p+j);else ball(X,Y,11,'#8499af')
+   }
+   text('红色 · 氧分子',489,408,21,red);text('灰色 · 其他气体',689,408,21,pale);note('放大处比较分子组成，火光只表示变化趋势');return label
   }
-  for(const [x0,col,desc] of [[305,A,left],[592,B,right]]){dot(x0-98,407,10,col);text(desc,x0,407,23,col,166)}
-  note(kind==='balance'?'2A ⇌ B  ·  定温压缩，粒子组合改变':kind==='diff'?'分子运动始终在继续':i===15?'仅作粒子组成示意，请勿自行试验':'示意模型 · 比较相对变化',pale)
-  return `${label}${kind==='diff'?' · 时间轴 '+round(t*100)+'%':''}`
+  if(i===14){
+   const particles=(L,R,Y,b)=>{
+    const s=1-(1-t)**1.55
+    bloom(432,Y+34,40+287*s,42+233*s,mix('#9a125d','#f788ad',s)+'af')
+    for(let j=0;j<232;j++){
+     const x=432+(noise(j)*2-1)*(18+(R-476)*s)+7*sin(1.65*p+j),y=Y+33+noise(j+372)*(18+(b-Y-73)*s)+8*cos(p+j)
+     dot(x,y,1.5+noise(j+33)*2.4,'#be1869bb')
+    }
+   }
+   liquid(440,108,464,273,.83,mix('#d2eff7','#f5bddb',t),particles)
+   for(const X of [174,707]){const Y=X===174?163:342;path([[X-67,Y],[X+59,Y]],'#9badbe',2);text(X===174?'液面':'杯底',X,Y-24,21,pale)}
+   note('无对流的简化模型 · 颜色均匀后，微粒仍在运动');return `${label} · 时间轴 ${round(t*100)}%`
+  }
+  if(i===10){
+   // A room with a source at the left, rendered in section with no forced air flow.
+   rect(109,105,684,257,gradient(0,107,0,360,[[0,'#edf3fb'],[1,'#f8fcff']]),'#b3c9da',5)
+   path([[109,343],[793,343]],'#bbcbd9',3);rect(104,360,693,12,'#d0b49c',null,3)
+   rect(703,134,63,207,'#b3c7d4','#8ca6b7',3);rect(710,142,48,121,'#e2f6fb',null,2);dot(716,274,4,ink)
+   rect(148,276,71,69,'#d9b6df','#9871af',15);rect(167,254,31,23,'#81678c','#705380',5);rect(173,243,33,11,'#413b4b',null,4)
+   for(let j=0;j<96;j++){
+    const isVapor=j%3!==2,q=isVapor?t:1
+    const X=197+(129+noise(j+42)*558-197)*q+sin(p*2+j*1.32)*(22-10*q),Y=211+(-84+noise(j+138)*193)*q+cos(p*2+j*2.13)*(24-11*q)
+    ball(X,Y,isVapor?6:5,isVapor?A:'#c0d1da')
+   }
+   text('气味来源',183,406,22,pale);text('房间另一端',714,406,22,pale);note('紫色为挥发分子 · 不考虑气流与温度差');return `${label} · 时间轴 ${round(t*100)}%`
+  }
+  const wall=gradient(x,100,x+w,100,[[0,'#a6b7c7'],[.075,'#f4fbff'],[.56,'#ffffff'],[.94,'#e4eff6'],[1,'#9db6cd']])
+  rect(x,107,w,252,wall,'#94aabe',20)
+  if(shrink){for(const side of [-1,1]){
+   const X=450+side*(w/2+11);rect(Math.min(X,X+side*86),221,86,23,gradient(X,221,X,244,[[0,'#527393'],[.34,'#dbe5ee'],[1,'#7590a7']]),null,3)
+   metal(X,103,28,258);arrow(X+side*71,182,X+side*27,182,blue,3)
+  }}
+  for(let j=0;j<num;j++){
+   const active=kind==='mix'?j*19%48<n:j<n
+   const angle=j*2.199+sin(.73*p+j),speed=kind==='collision'?1.35:1
+   const X=x+32+((j*5)%8+.19*sin(p*speed*1.6+j*35))*(w-64)/7,Y=139+(Math.floor(j/8)+.28*cos(p*speed*1.3+j*71))*(188/(Math.ceil(num/8)-1))
+   if(i===15&&active){model('H2',X,Y,31,22,angle);continue}
+   if(kind==='balance'&&active){const d=10;bond([X-d*cos(angle),Y-d*sin(angle)],[X+d*cos(angle),Y+d*sin(angle)],7);ball(X-d*cos(angle),Y-d*sin(angle),10,A);ball(X+d*cos(angle),Y+d*sin(angle),10,A);continue}
+   ball(X,Y,kind==='collision'&&w<450?8:10,active?A:B)
+  }
+  if(i===63){
+   const length=90+400*t;rect(206,344,493,9,'#e1e8ee',null,6);rect(206,344,length,9,gradient(206,0,699,0,[[0,'#2288df'],[1,'#ed6829']]),null,6);dot(206+length,348,9,mix('#2288df','#ed6829',t))
+  }
+  for(const [x0,col,desc] of [[305,A,left],[592,B,right]]){dot(x0-98,407,10,i===15&&col===A?'#a7bed5':col);text(desc,x0,407,23,col,166)}
+  note(kind==='balance'?'2A ⇌ B  ·  定温压缩，粒子组合改变':i===15?'仅作粒子组成示意，请勿自行试验':i===63?'正反应放热 · 升温时平衡向反应物方向移动':'压缩时温度不变 · 碰撞未必有效',pale)
+  return label
  }
  if(kind==='water'){
-  const h=6*t;head('同温同压下的气体体积');rect(141,350,618,62,'#6ec5ee42','#89dbf0aa',12)
+  const h=6*t;head('相同温度和压强下，两侧气体的体积')
+  liquid(450,350,621,61,.84,'#9dd6ef')
   for(let j=0;j<2;j++){
    const x=298+304*j,v=h/(j+1),y=119+v*37,col=j?gold:blue
-   rect(x-63,107,126,279,col+'15','#c1edffcc',17);rect(x-60,y,120,386-y,'#4ab2e575',null,9);oval(x,y,60,8,'#7dddedaa',blue)
-   for(let m=0;m<=6;m++){path([[x+45,119+37*m],[x+64,119+37*m]],white,2);text(String(m),x+87,119+37*m,19,pale)}
-   for(let m=0;m<round(3*v);m++)ball(x-37+(m%4)*23,129+Math.floor(m/4)*30,7,col)
-   text(`${j?'O₂':'H₂'}   ${n2(v)} 格`,x,459,26,col)
+   rect(x-61,89,122,301,gradient(x-60,0,x+60,0,[[0,'#b4d2de'],[.1,'#ecfafc'],[.52,'#f2f9fd'],[.92,'#d0e6ef'],[1,'#7a97b2']]),'#7293ac',[54,54,7,7]);rect(x-59,y,118,387-y,gradient(x-61,0,x+61,0,[[0,'#4f99b6'],[.16,'#b7e7f7'],[.48,'#80cae9'],[.86,'#79bbdd'],[1,'#408dad']]),null,[0,0,6,6]);oval(x,y,59,7,'#cde8f5','#3f84a7')
+   for(let m=0;m<=6;m++){path([[x+39,119+37*m],[x+59,119+37*m]],white,2);text(String(m),x+84,119+37*m,18,pale)}
+   for(let m=0;m<Math.floor(2*v);m++)model(j?'O2':'H2',x-28+(m%2)*46,134+Math.floor(m/2)*37,32,21,m+p)
+   for(let m=0;m<round(2*v);m++)bubble(x+noise(m)*51-30,y+12+fract(.77*m+p*.24)*(345-y),3+3*noise(m+2))
+   path([[x-45,124],[x-45,356]],'#ffffff9a',7);oval(x,389,61,7,'#8bbdd93d','#56869b')
+   metal(x,358,15,53);text(`${j?'O₂':'H₂'}   ${n2(v)} 格`,x,459,26,col)
+   text(j?'＋':'−',x-35,387,23,ink)
   }
+  text(h?'2 ∶ 1':'—',451,245,31,ink);text('体积比',451,285,20,pale)
   return `氢气 ${n2(h)} 格 · 氧气 ${n2(h/2)} 格`
  }
- if(kind==='mass'||kind==='heat'||kind==='cal'||kind==='bias'){
-  const mass=kind==='mass',heat=kind==='heat',bias=kind==='bias',v=mass?8*t:heat?60*t:bias?19+2*t:10-5*t
-  const vals=mass?[32+v,16-v,48]:heat?[100-v,v,100]:bias?[20,v,0]:[10,v,10-v]
-  const labels=mass?['固体质量','气体质量','系统总质量']:heat?['体系相对能量','传向环境','两项之和']:bias?['理论体积','报告体积']:['理想温升','实际温升','少测温升']
-  const unit=mass?' g':heat?' 份':bias?' mL':' ℃',max=mass?48:heat?100:bias?22:10
-  head(mass?'固体增加的质量来自气体':heat?'能量转移 · 以 100 份为例':bias?'等量点附近的读数误差':'同一份热量，两种测量结果')
-  labels.forEach((label,j)=>{let y=135+98*j,col=[blue,mint,gold][j];text(label,154,y+7,23,col);bar(265,y,vals[j]/max,col,412);text(n2(vals[j])+unit,763,y+7,25,col)})
-  if(bias){bar(210,344,t,gold,480);path([[450,326],[450,378]],white,3);text('准确读数',450,409,19,pale)}
-  const ans=mass?`固体增加 ${n2(v)} g · 系统为 48 g`:heat?`向环境传出 ${round(v)} 份能量`:bias?`相对误差 ${v>20?'+':''}${n2((v/20-1)*100)}%`:`散热 ${round(t*50)}% · 记录温升 ${n2(v)} ℃`
-  note(ans);return ans
+ if(kind==='mass'){
+  const v=8*t
+  head('密闭系统 · 反应前后总质量不变')
+  bloom(280,280,211,171,'#6da5cc21');rect(111,108,338,253,gradient(109,0,450,0,[[0,'#adc2d9'],[.033,'#f2fdff'],[.56,'#ffffff49'],[.91,'#d2e9f849'],[1,'#8ba8bc']]),'#87a3b8',20)
+  for(let j=0;j<16-round(8*t);j++)model('O2',144+(j%6)*52,149+34*Math.floor(j/6)+6*cos(p+4*j),31,21,p+8*j)
+  stamp('copper',273,285,144,118);c.save();c.globalAlpha=t;stamp('cupric',284,295,199,113);c.restore();rect(95,357,370,12,'#92a6b3',null,5);rect(106,369,348,48,gradient(102,0,454,0,[[0,'#6787a0'],[.23,'#dfeef7'],[.86,'#b5c3cc'],[1,'#537081']]),null,8);rect(211,376,138,32,'#173f50',null,6);text('48.00 g',280,392,22,'#ceffc9')
+  for(let j=0;j<2;j++){
+   const y=159+117*j,m=j?16-v:32+v;const tone=j?blue:gold
+   text(j?'剩余气体质量':'固体质量',666,y,21,pale);text(n2(m)+' g',666,y+49,36,tone);rect(555,y+79,222,7,'#dbe7ec',null,4);rect(555,y+79,222*m/48,7,tone,null,4)
+  }
+  const s=`固体增加 ${n2(v)} g · 气体减少 ${n2(v)} g · 合计 48 g`;note(s);return s
+ }
+ if(kind==='heat'||kind==='cal'){
+  const heat=kind==='heat',v=heat?60*t:10-5*t
+  head(heat?'生石灰与水反应 · 热量向外传递':'量热杯 · 观察散热造成的偏差')
+  const color=mix('#157ec2','#f27625',heat?t:1-t*.5)
+  const x=282
+  if(!heat){for(const s of [-1,1])rect(x+s*142-8,159,16,226,'#bbc6d1','#7894a9',7);rect(134,144,296,22,'#7a97ad',null,6)}
+  liquid(x,165,250,214,.67,heat?mix('#e7f3fb','#e9e8dc',t):'#aed7ed',(l,r,top,b)=>{
+   if(heat)for(let j=0;j<73;j++){
+    const q=fract(noise(j+63)+p*.03),y=b-6-(b-top-23)*q*(.22+.78*t)
+    dot(l+14+noise(j)*220,y,5+noise(j+3)*4,'#fffef7cb')
+   }
+  });rect(x-13,93,26,234,'#f3fbffe1','#93b2ca',12);const Y=heat?265-130*t:292-16*v;rect(x-6,Y,12,336-Y,color,null,5);dot(x,335,13,color);for(let j=0;j<10;j++)path([[x+2,117+18*j],[x+12,117+18*j]],'#395979',1.5)
+  for(let j=0;j<3;j++)for(const a of [-1,1]){const len=(heat?t:t*.76)*66;if(len>8)arrow(x+151*a,217+j*56,x+(151+len)*a,217+j*56,red,2+2*t)}
+  const vals=heat?[100-v,v,100]:[10,v,10-v],labels=heat?['体系相对能量','传给环境','能量总和']:['理想温升','记录温升','少测温升']
+  for(let j=0;j<3;j++){
+   const y=155+j*92,col=[blue,red,mint][j];text(labels[j],608,y,22,pale);text(n2(vals[j])+(heat?' 份':' ℃'),769,y,29,col);rect(536,y+33,274,8,'#dce6ed',null,4);if(vals[j]>0)rect(536,y+33,274*vals[j]/(heat?100:10),8,col,null,4)
+  }
+  const ans=heat?`向环境传出 ${n2(v)} 份能量`:`散热 ${round(t*50)}% · 记录温升 ${n2(v)} ℃`;note(ans);return ans
+ }
+ if(kind==='bias'){
+  const v=19+2*t,x=130+640*t
+  head('理论值 20.00 mL · 读数与相对误差')
+  const side=Math.abs(v-20)>.0001?v>20?'偏高':'偏低':'等于理论值'
+  text(v.toFixed(2)+' mL',450,139,39,ink)
+  rect(85,200,730,101,gradient(0,199,0,301,[[0,'#97acbe'],[.08,'#e0f3ff'],[.25,'#faffff'],[.78,'#dbe9f6'],[1,'#88a5bf']]),'#83a3b8',35)
+  c.save();c.beginPath();c.roundRect(88,202,724,97,35);c.clip();rect(86,204,x-87,94,gradient(0,202,0,300,[[0,'#3b8ebb'],[.34,'#ade8f6'],[.9,'#298acc'],[1,'#0768aa']]),null,5);c.restore()
+  for(let j=0;j<=20;j++){
+   const X=130+32*j;path([[X,301],[X,j%5?275:256]],ink,2);if(j%5===0)text((19+.1*j).toFixed(1),X,335,21,ink)
+  }
+  c.setLineDash([6,6]);path([[450,179],[450,307]],gold,2);c.setLineDash([]);dot(x,225,13,blue);dot(x,225,6,'#faffff');path([[x,223],[x,299]],blue,2)
+  text('报告值'+side,450,398,24,v>20?gold:mint)
+  const ans=`相对误差 ${v>20?'+':''}${n2((v/20-1)*100)}%`;note(ans);return ans
  }
  if(kind==='flame'){
-  head('短时间内的气体分层 · 理想示意');const y=401-298*t
-  rect(160,97,580,320,'#edf5ff','#91caee',25);rect(162,y,576,415-y,'#51c4df51',null,14);path([[161,y],[739,y]],blue)
-  for(let j=0;j<2;j++){const x=320+260*j,top=306-119*j;rect(x-39,top,78,404-top,'#dbe4f6',null,8);path([[x,top],[x,top-21]],ink,5);if(y>top-16){oval(x,top-39,17,30+sin(p*7)*3,'#ffb84a');oval(x,top-28,9,17,'#ffedbd')}}
-  const s=y>290?'两处仍有火焰':y>171?'低处先熄灭':'高处也熄灭';note(s);return s
+  head('富含二氧化碳的气层 · 短时分层示意')
+  const y=401-298*t,L=140,R=760,b=405
+  bloom(450,414,387,28,'#35527552');rect(L,114,R-L,291,gradient(L,0,R,0,[[0,'#bcd6e3'],[.08,'#e5f1fa'],[.24,'#eff7fb'],[.48,'#ffffff'],[.85,'#f1f8fa'],[1,'#b8d1e4']]),'#83aabf',14)
+  oval(450,115,310,16,'#f7fbfd','#87a8ba')
+  for(let j=0;j<2;j++){
+   const x=313+280*j,wick=289-119*j,lit=y>wick
+   if(j)rect(x-65,277,130,127,gradient(x-65,0,x+65,0,[[0,'#6790a9'],[.2,'#dee9f0'],[.76,'#bdd2de'],[1,'#7591a6']]),null,5)
+   if(!stamp('unlit',x,wick+54,86,112)){rect(x-36,wick+12,72,98,'#eadcba',null,6);path([[x,wick+14],[x,wick]],ink,4)}
+   if(lit)fire(x,wick+7,47,73,'#fa751b',p+j*2)
+   if(!lit&&wick-y<30){for(let m=0;m<10;m++)bloom(x+sin(m*.61+p)*5,wick-m*5,8+m,9+m,'#7894a83c')}
+  }
+  rect(L,y,R-L,b-y,gradient(0,y,0,b,[[0,'#37b4d729'],[1,'#147ca453']]),null,5);oval(450,y,310,12,'#65b7d52c','#3d9fc3');path([[156,144],[156,382]],'#ffffffdd',9);path([[726,157],[726,362]],'#ffffff78',14)
+  for(let m=0;m<Math.floor(t*12);m++){const X=185+noise(m*11)*500,Y=y+20+noise(m+3)*(b-y-46);if(Y<b-8&&Y>y+8&&Math.abs(X-315)>52&&Math.abs(X-593)>73)model('CO2',X,Y,44,20,.3*p+m)}
+  dot(790,y,12,blue);dot(790,y,6,'#fff');text('CO₂',835,y,22,blue)
+  const s=y>289?'两处仍有火焰':y>170?'低处先熄灭':'高处也熄灭';note(s);return s
  }
  if(kind==='methane'||kind==='ball'){
-  const carbon='#8babd7',oxygen='#ff7979',hydrogen='#eff9ff',chlorine='#58d498'
+  const carbon=elements.C[0],oxygen=elements.O[0],hydrogen=elements.H[0],chlorine=elements.Cl[0]
   if(kind==='methane'){
    head('CH₄ + 2O₂  →  CO₂ + 2H₂O');const before=[[220,240],[157,240],[220,177],[283,240],[220,303],[538,176],[619,176],[538,315],[619,315]],after=[[214,240],[533,197],[645,197],[533,349],[645,349],[135,240],[293,240],[589,152],[589,304]]
    const u=clamp((t-.14)/.72),points=before.map(([x,y],j)=>[x+(after[j][0]-x)*u,y+(after[j][1]-y)*u+42*sin(u*Math.PI)*cos(j*1.3)])
    const bonds=u<.15?[[0,1],[0,2],[0,3],[0,4],[5,6],[7,8]]:u>.85?[[0,5],[0,6],[1,7],[2,7],[3,8],[4,8]]:[]
-   for(const [a,b]of bonds)path([points[a],points[b]],pale,8)
+   for(const [a,b]of bonds)bond(points[a],points[b],11)
    points.forEach(([x,y],j)=>ball(x,y,!j?36:j<5?21:32,!j?carbon:j<5?hydrogen:oxygen,!j?'C':j<5?'H':'O'))
    note('碳 1 · 氢 4 · 氧 4  |  仅示原子去向，不表示反应路径');return `${u<.15?'反应物':u>.85?'生成物':'原子重排示意'} · 原子总数 9`
   }
   const eth=i===77,water=i===72,sub=i===59&&t>=.5,angle=i===59?.43:t*tau
   const pts=eth?[[-.72,0,0],[.72,0,0],[-1.32,1.04,0],[-1.32,-1.04,0],[1.32,1.04,0],[1.32,-1.04,0]]:water?[[0,.46,0],[-1.18,-.456,0],[1.18,-.456,0]]:[[0,0,0],[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]]
   const coords=pts.map(([x,y,z],j)=>{const X=eth?x:x*cos(angle)+z*sin(angle),Y=eth?y*cos(angle):y,Z=eth?y*sin(angle):-x*sin(angle)+z*cos(angle),carbonAtom=eth?j<=1:!water&&!j,oxygenAtom=water&&!j;return {xy:[450+X*101,253-Y*101],Z,r:oxygenAtom?51:carbonAtom?47:sub&&j===1?45:29,color:oxygenAtom?oxygen:carbonAtom?carbon:sub&&j===1?chlorine:hydrogen,name:oxygenAtom?'O':carbonAtom?'C':sub&&j===1?'Cl':'H'}})
-  const edges=eth?[[0,1],[0,2],[0,3],[1,4],[1,5]]:coords.slice(1).map((_,j)=>[0,j+1]);for(const [A,B]of edges){for(const v of eth&&B===1?[-8,8]:[0])path([coords[A].xy,coords[B].xy].map(([x,y])=>[x,y+v]),'#a9c3db',11)}
+  const edges=eth?[[0,1],[0,2],[0,3],[1,4],[1,5]]:coords.slice(1).map((_,j)=>[0,j+1]);for(const [A,B]of edges){for(const v of eth&&B===1?[-8,8]:[0])bond(...[coords[A].xy,coords[B].xy].map(([x,y])=>[x,y+v]),13)}
   coords.sort((a,b)=>a.Z-b.Z).forEach(q=>ball(...q.xy,q.r*(1+q.Z*.075),q.color,q.name));const tip=eth?'乙烯 · 六个原子共面':water?'水 · 键角约 104.5°':sub?'一氯甲烷 · 一个氢被氯替代':'甲烷 · 键角约 109.5°';head(tip);note(i===59?(sub?'CH₃Cl':'CH₄'):`投影视角 ${round(t*360)}°`);return tip+(i===59?'':` · ${round(t*360)}°`)
  }
  if(kind==='salt'||kind==='flask'){
-  const salt=kind==='salt',m=40+round(100*t),v=salt?10/(m+10):1-.2*t,col=mix('#159cce','#7ec7d9',salt?t:t*.42)
-  head(salt?'溶质固定为 10 g · 忽略混合时的体积变化':'相同体积 · 以目标浓度为 100%')
-  glass(280,126,281,259,salt?.16+.76*t:.74,col);const y=384-259*(salt?.16+.76*t:.74)
-  for(let j=0;j<50*v/(salt?v:1);j++)dot(161+fract(j*.617)*235,y+13+fract(j*.342+.01*p)*(352-y),3,white)
-  text(salt?'盐的质量分数':'实际浓度 / 目标浓度',655,159,24,pale)
-  text(n2(100*v)+'%',655,240,47,mint)
-  text(salt?`10 ÷ (${m} + 10)`:`损失 ${n2(t*20)}%`,655,326,25,gold)
+  const salt=kind==='salt',m=40+round(100*t),v=salt?10/(m+10):1-.2*t,col=mix('#459ac7','#94d5ed',salt?t:t*.42)
+  head(salt?'盐固定为 10 g · 只改变加水量':'最终体积相同 · 对比转移前后的溶质')
+  if(salt){
+   liquid(280,126,281,259,.16+.76*t,col,(L,R,Y,b)=>{
+    for(let j=0;j<36;j++){const h=b-Y-24;dot(L+25+noise(j)*226,Y+12+(.5+.5*sin(j*2.61+p*.36))*h,2.5,'#185376a8')}
+   });stamp('salt',654,152,138,79)
+  }else{
+   const outline=()=>{
+    c.beginPath();c.moveTo(254,110);c.lineTo(254,206);c.bezierCurveTo(254,243,171,239,171,335);c.quadraticCurveTo(171,397,280,397);c.quadraticCurveTo(389,397,389,335);c.bezierCurveTo(389,239,306,243,306,206);c.lineTo(306,110);c.closePath()
+   }
+   bloom(280,398,128,17,'#1a598352');c.save();outline();c.clip();c.fillStyle='#e1f1f7';c.fillRect(145,80,270,328);c.fillStyle=gradient(172,0,389,0,[[0,'#5a8a9a'],[.17,'#caf6fe'],[.33,col],[.7,mix(col,'#fffefe',.23)],[1,'#4782a4']]);c.fillRect(149,168,270,239)
+   for(let j=0;j<Math.round(50*v);j++){
+    const a=j*2.4+p*.13,r=Math.sqrt((j+1)/50);dot(280+cos(a)*r*98,322+sin(a)*r*67,3,blue)
+   }
+   c.restore();outline();c.strokeStyle='#7fa3b8';c.lineWidth=2;c.stroke();oval(280,111,30,6,'#e6f4fb','#85a6ba');oval(280,168,25,4,'#b5effa',blue);path([[248,170],[312,170]],red,2);path([[314,170],[359,170]],pale,1.4);text('刻度线',407,170,19,pale);text('溶质损失率',653,153,23,pale)
+   for(let j=0;j<round(t*10);j++)ball(573+j%5*41,200+Math.floor(j/5)*27,7,'#7d9fca')
+  }
+  text(salt?'盐的质量分数':'实际浓度与目标浓度之比',655,salt?230:277,23,pale)
+  text(n2(100*v)+'%',655,salt?282:331,45,mint)
+  text(salt?`10 ÷ (${m} + 10)`:`损失 ${n2(t*20)}%`,655,salt?351:389,23,gold)
   const msg=salt?`总质量 ${m+10} g · 盐占 ${n2(v*100)}%`:`实际浓度为目标值的 ${n2(v*100)}%`;note(msg);return msg
  }
  if(kind==='filter'){
-  head('粒径与滤纸孔隙 · 非真实比例');rect(159,101,584,289,'#eff8ff','#6386a7',16)
-  for(let j=0;j<13;j++)rect(160+45*j,242,31,13,'#d8bb8d',null,3)
-  for(let j=0;j<10;j++)ball(202+j*55,131+89*t+8*cos(p+j)*(1-t),17,gold)
-  for(let j=0;j<36;j++){let y=117+Math.floor(j/12)*37+172*t;dot(198+45*(j%12),y,5,j%2?blue:mint)}
-  text('滤纸',812,246,21,pale);text('不溶物',808,150,21,gold);text('滤液',808,335,21,blue);note('蓝绿小粒代表溶解的离子，黄色大粒代表不溶物');return `分离进度 ${round(t*100)}% · 不溶物被截留`
+  head('哪些微粒穿过了滤纸？')
+  // Five large grains remain in the conical filter. The magnified pores resolve ion paths.
+  const tip=234
+  liquid(tip,326,190,99,.19+t*.67,'#c1e8f6')
+  outline([[95,114],[373,114],[251,242],[251,313],[218,313],[218,242]],'#d1ebfb66','#87aac0')
+  outline([[111,124],[357,124],[234,245]],'#f4ead5','#b6a58a')
+  oval(tip,124,123,19,'#f7f1df','#ccb684');oval(tip,113,141,20,'#bde5f646','#85b5cf')
+  for(let j=0;j<21;j++)crystal(182+103*noise(j+18),150+37*noise(j),10,j,'#bd834d')
+  if(t>.01&&t<.99)for(let j=0;j<3;j++)bubble(tip,315+fract(p*.45+j/3+t)*17,4)
+  const cx=624,cy=253,r=156
+  path([[284,200],[391,137],[510,137]],'#8bacc3',2);oval(cx,cy,r,r,'#ecf7ff','#8cb4d7');c.save();c.beginPath();c.arc(cx,cy,r,0,tau);c.clip()
+  for(let j=0;j<8;j++)rect(459+45*j,242,30,18,gradient(0,242,0,260,[[0,'#b98754'],[.3,'#edddbc'],[1,'#c9ad7e']]),null,5)
+  for(let j=0;j<6;j++)ball(520+j*42,172+50*t+7*cos(p+j)*(1-t),17,gold)
+  for(let j=0;j<18;j++){const y=127+Math.floor(j/6)*36+166*t;dot(496+45*(j%6),y,5,j%2?blue:mint)}
+  c.restore();text('滤纸',829,248,20,pale);text('不溶物',806,151,20,gold);text('滤液',801,349,20,mint)
+  note('蓝绿小粒代表溶解的离子，黄色大粒代表不溶物 · 孔隙放大示意');return `分离进度 ${round(t*100)}% · 不溶物被截留`
  }
  if(kind==='hotspot'){
   const radius=46+t*114,value=(46/radius)**2
-  head('总热量相同 · 平面分布示意');rect(134,98,632,311,'#eef6ff','#96cee599',24)
-  const g=c.createRadialGradient(450,254,0,450,254,radius);g.addColorStop(0,mix('#73c0e6','#ff7551',Math.sqrt(value)));g.addColorStop(.6,mix('#54aec7','#ffaf55',Math.sqrt(value)));g.addColorStop(1,'#147fcc00');dot(450,254,radius,g)
-  arc(450,254,radius*.93,white,2);text('集中',222,254,23,gold);text('分散',677,254,23,blue);note('仅示意能量密度，不表示实际温度');return `相对峰值约 ${round(value*100)}% · 面积扩大，峰值降低`
+  head('相同热量 · 从上方观察热量分布')
+  const X=310,Y=259;for(const [r,tone] of [[179,'#82a5b9'],[176,'#deeef8'],[171,'#ffffff'],[167,'#e2f1f8']])dot(X,Y,r,tone)
+  const g=c.createRadialGradient(X,Y,0,X,Y,radius);g.addColorStop(0,mix('#3babe7','#f5432d',Math.sqrt(value)));g.addColorStop(.41,mix('#54aec7','#ff9c42',Math.sqrt(value)));g.addColorStop(.84,'#36a5d651');g.addColorStop(1,'#147fcc00');dot(X,Y,radius,g)
+  for(let j=1;j<5;j++)arc(X,Y,radius*j/4,'#ffffff9d',1.6)
+  c.setLineDash([5,7]);arc(X,Y,radius,ink,1.6);c.setLineDash([]);path([[X,Y],[X+radius,Y]],ink,2);dot(X+radius,Y,10,blue);dot(X+radius,Y,5,'#fff')
+  text('相对峰值',677,168,22,pale);text(`${round(value*100)}%`,677,230,52,gold);text(`覆盖面积约为初始的 ${n2(1/value)} 倍`,677,310,21,ink,351)
+  rect(542,351,262,11,gradient(542,0,804,0,[[0,'#3babe7'],[.5,'#f1c64e'],[1,'#e33324']]),null,7);dot(542+262*value,356,9,ink)
+  note('颜色只表示能量密度，与实际温度没有直接对应关系');return `相对峰值约 ${round(value*100)}% · 面积扩大，峰值降低`
  }
  if(kind==='neutral'||kind==='ions'){
   const acid=round(t*12),neutral=kind==='neutral',strong=t>=.5,title=neutral?'H⁺ + OH⁻  →  H₂O':a[+strong]
@@ -324,40 +881,85 @@ function draw(c, i, t, p=0) {
   note(neutral?'只画新增的水分子，省略原有溶剂':i===68?'用 HA 代表醋酸分子，数量只作示意':'粒子数只作示意');return msg+(neutral?` · 加入 ${acid} 份酸`:'')
  }
  if(kind==='ph'){
-  const ph=round(14*t),colors=['#cb3d61','#ee4a52','#fb7148','#fa993d','#ffcb42','#e6d341','#b9d34a','#49bd65','#38a98c','#2fadb2','#3282ce','#6761d6','#6851b8','#834097','#6a3085']
-  const col=i===33?colors[ph]:ph<5?'#e64d6e':ph<9?'#aa68cc':'#5983f3';head(i===33?'广泛 pH 试纸 · 比色示意':'石蕊溶液 · 颜色示意')
-  if(i===32)glass(450,104,223,169,.74,col);else{rect(405,100,90,178,'#fffbdf',null,6);rect(405,191,90,87,col,null,6)}
-  for(let j=0;j<15;j++){const x=107+49*j;rect(x-21,341,42,31,i===33?colors[j]:j<5?'#e64d6e':j<9?'#aa68cc':'#5983f3',null,4);text(j,x,398,19,white)}
-  const x=107+49*ph;outline([[x,333],[x-11,313],[x+11,313]],white)
+  const ph=round(14*t),colors=['#bf2852','#df3c43','#f46234','#fb8827','#fbad14','#e3cc16','#a8b915','#48a954','#099c83','#1b9ea2','#2179bf','#4f50ae','#57439c','#7b3e89','#67267f']
+  const litmus=k=>k<5?'#d73451':k<9?'#9f5bb7':'#2e63cd'
+  const col=i===33?colors[ph]:litmus(ph);head(i===33?'广泛 pH 试纸 · 示意比色带':'石蕊溶液 · 变色范围示意')
+  if(i===32)liquid(286,108,158,165,.74,col)
+  else{
+   c.save();c.translate(287,175);c.rotate(-.24);bloom(4,12,67,166,'#3b5c823d');rect(-38,-94,76,194,gradient(-37,0,39,0,[[0,'#e2d6aa'],[.22,'#fff7d9'],[.93,'#fcf1c7'],[1,'#dcbf93']]),null,2);rect(-38,5,76,95,col,null,1)
+   for(let m=0;m<200;m++)dot(-36+noise(m)*72,6+noise(m+417)*91,1.23,'#ffffff29');c.restore()
+  }
+  text('pH '+ph,593,152,49,ink);text(ph===7?'中性':ph<7?'酸性':'碱性',593,214,26,i===32&&ph>4&&ph<9?violet:ph===7?mint:ph<7?red:blue)
+  text(i===32?'相近的颜色可对应多个 pH':'就近比色，读作整数',593,261,20,pale)
+  for(let j=0;j<15;j++){
+   const x=107+49*j;rect(x-21,333,42,42,i===33?colors[j]:litmus(j),null,5)
+   if(j===ph)rect(x-24,329,48,50,'#ffffff00',ink,7)
+   text(j,x,407,20,j===ph?ink:pale)
+  }
+  const x=107+49*ph;outline([[x,322],[x-10,309],[x+10,309]],ink)
   const msg=`pH ${ph} · ${ph===7?'中性':ph<7?'酸性':'碱性'}（25 ℃）`;note(msg);return msg
  }
  if(kind==='period'){
-  const k=round(6*t),names=['Na','Mg','Al','Si','P','S','Cl'],r=149-7*k
-  head('第三周期 · 排布与半径趋势');ball(313,255,28,gold,String(11+k)+'⁺')
-  for(let j=0;j<3;j++){const n=[2,8,k+1][j],R=[48,79,r][j];arc(313,255,R,'#82c2e382');for(let m=0;m<n;m++)ball(313+R*cos(m*tau/n+.2*p),255+R*sin(m*tau/n+.2*p),8,j===2?mint:blue)}
-  text(names[k],632,184,49,white);text('最外层 '+(k+1)+' 个电子',632,263,24,mint);text('电子层数 3',632,321,22,pale)
+  const k=round(6*t),names=['Na','Mg','Al','Si','P','S','Cl'],namesCn=['钠','镁','铝','硅','磷','硫','氯'],r=149-7*k
+  head('第三周期 · 电子排布与半径趋势')
+  bloom(288,248,188,181,'#65a9ea28');ball(288,248,29,'#ee8431',String(11+k)+'⁺')
+  for(let j=0;j<3;j++){
+   const n=[2,8,k+1][j],R=[49,80,r][j];arc(288,248,R,j===2?'#65acaf':'#b7c9e0',2)
+   for(let m=0;m<n;m++)ball(288+R*cos(m*tau/n+.2*p),248+R*sin(m*tau/n+.2*p),j===2?11:7,j===2?mint:blue)
+  }
+  text(names[k]+'   '+namesCn[k],644,132,37,ink);text(`核电荷数  ${11+k}    ·    电子层  3`,644,194,22,pale)
+  for(let j=0;j<7;j++){
+   const x=529+j*38,ht=92-j*9;rect(x-10,331-ht,20,ht,j===k?mint:'#d6e6ec',null,[5,5,1,1]);if(k===j)text(names[j],x,331-ht-17,18,mint)
+  }
+  text('原子半径变化趋势',644,367,21,pale)
   names.forEach((s,j)=>{let x=172+j*93;rect(x-39,425,78,54,k===j?'#e1f6f2':'#f0f4fb',k===j?mint:null);text(s,x,453,22,k===j?mint:pale)})
   return `${names[k]} · 核电荷数 ${11+k} · 最外层 ${k+1} 个电子`
  }
  if(kind==='fountain'){
-  head('容器内外的压强差 · 原理示意');const h=t*122
-  oval(335,209,128,126,'#5187b833','#9ac7ef');rect(318,255,34,135,'#5085a4aa','#9ac7ef',4);rect(156,353,358,73,'#2884b099',blue,7)
-  for(let j=0;j<64*(1-t);j++){const a1=j*2.4,R=104*Math.sqrt((j+1)/65);ball(335+R*cos(a1),209+R*sin(a1),6,mint)}
-  path([[335,385],[335,354-t*142]],blue,10)
-  if(t>.7)for(let j=-4;j<=4;j++)for(let v=0;v<8;v++){const q=fract(p*.6+v/8),x=335+17*j*q,y=255-h*(3*q*(1-q))+(q-.5)*50;dot(x,y,4,blue)}
-  text('外界气压',670,142,23,pale);bar(563,177,1,gold,210);text('容器内气压',670,244,23,pale);bar(563,277,1-.73*t,mint,210);arrow(222,300,222,373,gold,5);note('示意溶解初期的压差，未计入液体进入后的反馈');return `溶解程度 ${round(t*100)}% · ${t===0?'压强接近相等':'外部气压较大'}`
+  head('易溶气体进入水中 · 形成压强差')
+  const x=286,y=207,r=118,tip=367-186*limit(t/.71)
+  liquid(x,358,271,65,.78,'#86c6ef')
+  const shade=c.createRadialGradient(x-35,y-34,9,x,y,r);shade.addColorStop(0,'#ffffff');shade.addColorStop(.76,'#d8f3fcbc');shade.addColorStop(.96,'#a2c7dc');shade.addColorStop(1,'#759fba');dot(x,y,r,shade)
+  c.save();c.beginPath();c.arc(x,y,r-3,0,tau);c.clip();if(t>.72)rect(x-r,y+105-42*limit((t-.72)/.28),2*r,70,'#94d5f2',null,0)
+  for(let j=0;j<64*(1-t);j++){const a1=j*2.4,R=104*Math.sqrt((j+1)/65);ball(x+R*cos(a1+p*.1),y+R*sin(a1+p*.1),5,mint)}
+  c.restore();rect(x-25,311,50,31,gradient(x-25,0,x+25,0,[[0,'#274865'],[.33,'#71879a'],[1,'#2c4c5c']]),null,6)
+  rect(x-9,178,18,225,'#c6e7f5b7','#5a9bb9',4);rect(x-5,tip,10,403-tip,'#2989ce',null,4)
+  if(t>.71)for(let j=-4;j<=4;j++)for(let v=0;v<13;v++){
+   const q=fract(p*.58+v/13),X=x+18*j*q,Y=181-58*limit((t-.71)/.23)*4*q*(1-q)+100*q*q;dot(X,Y,2.8-1.35*q,'#1587cecd')
+  }
+  arc(x,y,r-12,'#ffffffd6',6,3.57,4.45);arc(x,y,r-6,'#ffffffd9',3,.34,1.27);arrow(207,328,207,369,gold,4);arrow(360,328,360,369,gold,4)
+  text('外界气压',648,136,23,pale);bar(521,172,1,gold,254);text('容器内气压',648,240,23,pale);bar(521,276,1-.73*t,mint,254)
+  text(t>.71?'液体进入容器':t===0?'气压接近相等':'液体被压入导管',648,365,25,ink)
+  note('只比较溶解初期的压差，忽略进水后气体体积的变化');return `溶解程度 ${round(t*100)}% · ${t===0?'压强接近相等':'外部气压较大'}`
  }
  if(kind==='spectrum'){
-  const k=round(2*t),name=['锂','钠','钾'][k],color=['#ff5578','#ffcc43','#ba94ff'][k]
-  head('不同元素的焰色 · 颜色示意');for(let j=0;j<3;j++){let x=236+j*214,main=['#ff5578','#ffcc43','#ba94ff'][j];c.globalAlpha=k===j?1:.34;rect(x-89,99,178,291,'#111d34',k===j?main:'#304568');for(let m=0;m<12;m++){let y=290-m*9+sin(p*4+j)*4;oval(x+sin(m*.4+p*4)*7,y,46-3*m,59,main+'25')}oval(x,297,25,41,'#fffefbb8');text(['锂','钠','钾'][j],x,348,23,main);c.globalAlpha=1}
+  const k=round(2*t),name=['锂','钠','钾'][k]
+  head('不同元素的焰色 · 颜色示意')
+  rect(116,99,668,274,gradient(0,99,0,375,[[0,'#061121'],[.7,'#0e1b33'],[1,'#20334a']]),null,20)
+  for(let j=0;j<3;j++){
+   const x=236+j*214,color=['#ff2757','#ffbd12','#bf8cff'][j];c.save();c.globalAlpha=j===k?1:.58
+   bloom(x,254,107,132,color+'4f');fire(x,304,j===k?120:93,j===k?193:151,color,p+j*1.47)
+   metal(x,303,48,69);oval(x,304,24,6,'#395775','#d0deed');oval(x,301,20,4,color);c.restore()
+   text(['锂  Li','钠  Na','钾  K'][j],x,408,23,j===k?ink:pale);if(j===k)rect(x-28,433,56,4,blue,null,2)
+  }
   const msg=name+' · '+['红色','黄色','浅紫色'][k];note(msg,[red,gold,violet][k]);return msg
  }
  if(kind==='gascolor'){
-  head('氮元素的化合价变化');rect(152,102,596,301,mix('#f5fafe','#b76b43',t),'#9db9e5',25)
-  for(let j=0;j<24;j++){let x=218+92*(j%6)+sin(j*7+p)*12,y=149+71*Math.floor(j/6)+cos(j+p)*8;ball(x,y,16,blue,'N');ball(x+21,y-10,11,red);if(j*11%24<round(24*t))ball(x-21,y-10,11,red)}
-  note('NO   氮为 +2 价       →       NO₂   氮为 +4 价');return `NO₂ 图示占比约 ${round(24*t)/24*100<1?0:round(round(24*t)/24*100)}%`
+  head('2NO + O₂  →  2NO₂')
+  const n=round(24*t),tone=mix('#eff9fd','#a54b24',n/24)
+  oval(247,390,126,17,'#2748632e');rect(130,154,234,237,gradient(130,0,364,0,[[0,mix(tone,'#476882',.6)],[.11,mix(tone,'#f6feff',.42)],[.33,tone],[.88,mix(tone,'#623730',.21)],[1,mix(tone,'#607784',.7)]]),'#88a1ab',19);oval(247,156,115,11,tone,'#90a8b7');rect(163,119,168,36,'#aabac7','#6f8fa2',7);oval(247,120,84,10,'#e6eff7','#6f909f');path([[158,178],[158,354]],'#ffffffa8',9);path([[346,266],[346,359]],'#ffffff64',5)
+  const x=620,y=250;path([[343,206],[429,147],[489,147]],'#9bafbf');oval(x,y,171,156,'#eaf5fa','#80a5b3')
+  for(let j=0;j<24;j++){
+   const r=Math.sqrt((j+.5)/24),a=j*2.4+p*.08,X=x+145*r*cos(a),Y=y+127*r*sin(a)
+   model(j*11%24<n?'NO2':'NO',X,Y,47,28,j+p)
+  }
+  note('NO   氮为 +2 价       →       NO₂   氮为 +4 价');return `NO₂ 图示占比约 ${round(n/24*100)}%`
  }
  throw Error(`未实现的示意图 ${kind}`)
 }
+draw.assets=i=>[...new Set(sampleKeys(i))].map(k=>'sample-'+k)
+draw.surface=surface
+draw.probe=probe
+draw.cover=(c,i,t,p,art)=>{draw(c,i,t,p,art,4,true);return true}
 window.OrbitSubject('chem',rows,draw)
 })()
