@@ -1,0 +1,432 @@
+import { createRenderer } from './webgl.js'
+import * as T from 'three'
+
+// The cover has its own camera. Turning it never changes a saved lesson or experiment.
+const TAU = Math.PI * 2
+const vertex = `
+varying vec2 st;
+varying vec3 normalEye;
+void main() {
+  st = uv;
+  normalEye = normalMatrix * normal;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+}`
+const earthShader = `
+uniform sampler2D land, clouds, lights;
+varying vec2 st;
+varying vec3 normalEye;
+void main() {
+  vec3 N = normalize(normalEye);
+  vec3 L = normalize(vec3(-.92,.64,.24));
+  float sun=dot(N,L);
+  float day=smoothstep(-.12,.16,sun);
+  vec3 soil=texture2D(land,st).rgb;
+  float sea=smoothstep(.00,.125,soil.b-soil.r);
+  float glint=pow(max(0.,dot(N,normalize(L+vec3(0.,0.,1.)))),22.);
+  vec3 ocean=vec3(.009,.054,.17)+soil*vec3(.19,.58,.98)+vec3(.91,.80,.66)*glint*.66;
+  vec3 d=mix(soil*vec3(1.00,1.,1.),ocean,sea);
+  float shadow=texture2D(clouds,st+vec2(.001,.001)).r;
+  float c=texture2D(clouds,st).r;
+  d=mix(d*(1.-.40*shadow),vec3(1.),smoothstep(.012,.87,c)*.98);
+  vec3 dayLit=d*(.22+.96*pow(max(0.,sun),.70))+vec3(0.,.026,.082);
+  vec3 night=vec3(.006,.013,.042)+d*vec3(.035,.054,.12);
+  vec3 city=texture2D(lights,st).rgb;
+  night+=pow(city,vec3(1.16))*vec3(2.41,1.6,.74)*(1.-c*.48);
+  float limb=max(0.,1.-N.z);
+  float glow=smoothstep(-.7,.85,sun);
+  vec3 color=mix(night,dayLit,day);
+  color+=vec3(.052,.22,.58)*pow(limb,2.1)*(.32+glow);
+  color+=vec3(.32,.68,.99)*pow(limb,7.)*(.16+glow);
+  color+=vec3(.67,.84,1.)*pow(limb,23.)*(.23+glow);
+  gl_FragColor=vec4(color,1.);
+}`
+const haloShader = `
+varying vec3 normalEye;
+void main() {
+  vec3 n = normalize(normalEye);
+  float h=max(0.,1.38*length(n.xy)-.998);
+  float lit=smoothstep(-.66,.84,dot(n.xy,vec2(-.90,.74)));
+  vec3 air=vec3(.045,.33,.99)*exp(-h*14.)*.68+
+    vec3(.16,.49,1.)*exp(-h*42.)+vec3(.81,.92,1.)*exp(-h*140.);
+  vec3 glow=air*(.13+.84*lit);
+  float alpha=min(1.,max(max(glow.r,glow.g),glow.b));
+  gl_FragColor=vec4(glow/max(alpha,.001),alpha);
+}`
+function mark(parent, pos, radius, color, opacity = 1) {
+  const m = new T.Mesh(
+    new T.SphereGeometry(radius, 20, 14),
+    new T.MeshBasicMaterial({ color, transparent: opacity < 1, opacity }),
+  )
+  m.position.copy(pos)
+  parent.add(m)
+  return m
+}
+function orbit(group) {
+  // A fine guide ellipse, with a separate textured moon. Sizes and distances are illustrative.
+  const frame = new T.Group()
+  frame.rotation.z = 0.29
+  group.add(frame)
+  const point = (a, r = 1.72) =>
+    new T.Vector3(Math.cos(a) * r, Math.sin(a) * r * 0.3, -Math.sin(a) * r * 0.954)
+  const line = new T.LineLoop(
+    new T.BufferGeometry().setFromPoints(Array.from({ length: 320 }, (_, i) => point((i * TAU) / 320))),
+    new T.LineBasicMaterial({ color: 0x5894dc, transparent: true, opacity: 0.61, depthWrite: false }),
+  )
+  frame.add(line)
+  for (const a of [0.78, 3.52, 5.24]) {
+    mark(frame, point(a), 0.012, 0x1469f7)
+    mark(frame, point(a), 0.029, 0x87bcff, 0.22)
+  }
+  return { frame, point }
+}
+function makeDNA(root) {
+  const strand = new T.Group()
+  root.add(strand)
+  // Spin around the molecular axis while keeping its diagonal composition.
+  strand.rotation.order = 'ZXY'
+  strand.rotation.z = -1.04
+  strand.scale.setScalar(0.925)
+  const a = new T.MeshStandardMaterial({ color: 0x49dffa, roughness: 0.26, metalness: 0.36 })
+  const b = new T.MeshStandardMaterial({ color: 0x9477ff, roughness: 0.18, metalness: 0.34 })
+  const node = new T.SphereGeometry(0.046, 20, 12)
+  const bar = new T.CylinderGeometry(0.018, 0.018, 0.39, 12)
+  // Preserve each strand's metalness and roughness. Only the transforms differ within a batch.
+  const atoms = [a, b].map(material => new T.InstancedMesh(node, material, 37))
+  const links = [b, a].map(material => new T.InstancedMesh(bar, material, 37))
+  const transform = new T.Object3D()
+  const up = new T.Vector3(0, 1, 0)
+  const chains = [[], []]
+  for (let j = 0; j <= 36; j++) {
+    const t = (j * TAU) / 10.5, y = (j - 18) * 0.079
+    for (let k = 0; k < 2; k++) {
+      const v = t + k * Math.PI
+      const offset = new T.Vector3(0.394 * Math.cos(v), 0, 0.394 * Math.sin(v))
+      const point = new T.Vector3(offset.x, y, offset.z)
+      chains[k].push(point)
+      atoms[k].setMatrixAt(j, transform.matrix.makeTranslation(point))
+      transform.position.set(offset.x / 2, y, offset.z / 2)
+      transform.quaternion.setFromUnitVectors(up, offset.normalize())
+      transform.updateMatrix()
+      links[k].setMatrixAt(j, transform.matrix)
+    }
+  }
+  strand.add(...atoms, ...links)
+  chains.forEach((points, i) =>
+    strand.add(
+      new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 220, 0.028, 12, false), i ? b : a),
+    ),
+  )
+  return strand
+}
+function saturn(root, map) {
+  const world = new T.Group()
+  root.add(world)
+  world.rotation.z = 0.32
+  world.rotation.x = 0.37
+  const planet = new T.Mesh(
+    new T.SphereGeometry(0.78, 96, 60),
+    new T.MeshStandardMaterial({ map, roughness: 1 }),
+  )
+  planet.scale.y = 0.9
+  world.add(planet)
+  const bands = new Uint8Array(512 * 4)
+  for (let i = 0; i < 512; i++) {
+    const r = i / 512
+    const c = 0.87 + 0.08 * Math.cos(66 * r) + 0.045 * Math.sin(152 * r) + 0.04 * Math.sin(1502 * r)
+    const alpha =
+      r < 0.21
+        ? 0.27
+        : r > 0.66 && r < 0.711
+          ? 0.045
+          : r > 0.92 && r < 0.938
+            ? 0.26
+            : r > 0.71
+              ? 0.7
+              : 0.995
+    bands.set([247 * c, 224 * c, 193 * c, alpha * 250], i * 4)
+  }
+  const ringTexture = new T.DataTexture(bands, 512, 1)
+  ringTexture.needsUpdate = true
+  const ring = new T.RingGeometry(0.88, 1.68, 240, 1)
+  const p = ring.attributes.position
+  for (let i = 0; i < p.count; i++)
+    ring.attributes.uv.setXY(i, (Math.hypot(p.getX(i), p.getY(i)) - 0.88) / 0.8, 0.5)
+  const disk = new T.Mesh(
+    ring,
+    new T.MeshStandardMaterial({
+      map: ringTexture,
+      side: T.DoubleSide,
+      transparent: true,
+      roughness: 1,
+    }),
+  )
+  disk.rotation.x = -Math.PI / 2
+  world.add(disk)
+  return planet
+}
+
+export function createShowcase(el, initial) {
+  let renderer
+  try {
+    renderer = createRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
+  } catch {
+    el.classList.add('gl-unavailable')
+    return null
+  }
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-2, 2, 1, -1, 0.1, 24)
+  camera.position.z = 7
+  const canvas = renderer.domElement
+  canvas.setAttribute('aria-hidden', 'true')
+  el.append(canvas)
+  const materialMaps = new Set(),
+    groups = new Map()
+  const loader = new T.TextureLoader()
+  function load(file, color = false) {
+    const map = loader.load(window.textures?.[file] || './assets/' + file, request)
+    if (color) map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 4
+    materialMaps.add(map)
+    return map
+  }
+  const key = new T.DirectionalLight(0xfff4e7, 3.4)
+  key.position.set(-4, 3, 1.8)
+  const rim = new T.DirectionalLight(0x899bff, 3.8)
+  rim.position.set(2, 1, -3)
+  scene.add(key, rim, new T.HemisphereLight(0xb5ccff, 0x8078ae, 0.48))
+  let frame = 0,
+    visible = true,
+    disposed = false,
+    current,
+    last = 0,
+    angle = 0,
+    tilt = 0,
+    zoom = 1
+  const pointers = new Map()
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let playing = !motion.matches
+  let pendingPointer = null
+  let blocked = !!document.querySelector('dialog[open]')
+  let pointerX = 0,
+    pointerY = 0,
+    driftX = 0,
+    driftY = 0
+  function build(id) {
+    const model = new T.Group()
+    scene.add(model)
+    let spin, ring, moon
+    if (id === 'earth') {
+      const world = new T.Group()
+      world.rotation.set(0.34, 0, -0.32)
+      model.add(world)
+      spin = new T.Mesh(
+        new T.SphereGeometry(1, 144, 96),
+        new T.ShaderMaterial({
+          uniforms: {
+            land: { value: load('earth.jpg') },
+            clouds: { value: load('2k_earth_clouds.jpg') },
+            lights: { value: load('2k_earth_nightmap.jpg') },
+          },
+          vertexShader: vertex,
+          fragmentShader: earthShader,
+        }),
+      )
+      spin.rotation.y = -3.43
+      world.add(spin)
+      const glow = new T.Mesh(
+        new T.SphereGeometry(1.38, 128, 72),
+        new T.ShaderMaterial({
+          vertexShader: vertex,
+          fragmentShader: haloShader,
+          side: T.BackSide,
+          transparent: true,
+          depthWrite: false,
+        }),
+      )
+      model.add(glow)
+      ring = orbit(model)
+      moon = new T.Mesh(
+        new T.SphereGeometry(0.1, 48, 36),
+        new T.MeshStandardMaterial({ map: load('2k_moon.jpg', true), roughness: 1 }),
+      )
+      ring.frame.add(moon)
+    } else if (id === 'dna') spin = makeDNA(model)
+    else spin = saturn(model, load('2k_saturn.jpg', true))
+    return { id, model, spin, ring, moon, phase: 0, base: spin.rotation.y }
+  }
+  function select(id) {
+    if (current) current.model.visible = false
+    if (!groups.has(id)) groups.set(id, build(id))
+    current = groups.get(id)
+    current.model.visible = true
+    angle = 0
+    tilt = 0
+    zoom = 1
+    resize()
+    canvas.getAnimations?.().forEach((a) => a.cancel())
+    if (playing && !motion.matches)
+      canvas.animate?.(
+        [
+          { opacity: 0.2, transform: 'scale(.94)' },
+          { opacity: 1, transform: 'scale(1)' },
+        ],
+        { duration: 540, easing: 'cubic-bezier(.17,.86,.33,1)' },
+      )
+    request()
+  }
+  function request() {
+    if (!disposed && !blocked && visible && !frame && !document.hidden) frame = requestAnimationFrame(draw)
+  }
+  function draw(t) {
+    frame = 0
+    const dt = last ? Math.min(0.055, (t - last) / 1000) : 0
+    last = t
+    if (!current || disposed || !visible || document.hidden || blocked) return
+    if (pendingPointer) {
+      const rect = hero.getBoundingClientRect()
+      if (rect.width && rect.height) {
+        pointerX = (2 * (pendingPointer.clientX - rect.x)) / rect.width - 1
+        pointerY = (2 * (pendingPointer.clientY - rect.y)) / rect.height - 1
+      }
+      pendingPointer = null
+    }
+    const { model, spin, moon, ring, base, id } = current
+    if (playing && !pointers.size) current.phase += dt
+    driftX += (pointerX - driftX) * 0.075
+    driftY += (pointerY - driftY) * 0.075
+    model.rotation.x = tilt + driftY * 0.045
+    model.position.set(driftX * 0.034, driftY * -0.021, 0)
+    // Fit the projected vertical radius of tilted orbits before applying manual zoom.
+    const pitch = model.rotation.x
+    let radius = 1
+    if (id === 'earth')
+      radius =
+        1.72 * Math.hypot(0.286 * Math.cos(pitch), 0.287 * Math.cos(pitch) + 0.954 * Math.sin(pitch)) +
+        0.1
+    if (id === 'planets')
+      radius = 1.68 * Math.hypot(Math.sin(0.32) * Math.cos(pitch + 0.37), Math.sin(pitch + 0.37))
+    model.scale.setScalar(zoom * Math.min(1, (camera.top - 0.055) / radius))
+    spin.rotation.y = base + angle + current.phase * (id === 'dna' ? 0.38 : 0.048)
+    if (moon) {
+      moon.position.copy(ring.point(0.33 + current.phase * 0.045))
+      moon.rotation.y = current.phase * 0.06
+    }
+    renderer.render(scene, camera)
+    if (playing) request()
+  }
+  function resize() {
+    const w = el.clientWidth,
+      h = el.clientHeight
+    if (!w || !h) return
+    // On a tall phone the subject fills the width. The orbit can extend beyond the edges.
+    const expanded = hero.classList.contains('expanded')
+    const extent = expanded ? { earth: 1.15, dna: 1.48, planets: 1.69 }[current.id] : 1.87
+    const v = Math.max(1.16, (extent * h) / w)
+    camera.top = v
+    camera.bottom = -v
+    camera.left = (-v * w) / h
+    camera.right = -camera.left
+    camera.updateProjectionMatrix()
+    renderer.setDrawingBufferSize(w, h, Math.min(2, devicePixelRatio, 2000 / Math.max(w, h)))
+    request()
+  }
+  const sizing = new ResizeObserver(resize)
+  sizing.observe(el)
+  const observer = new IntersectionObserver(([item]) => {
+    visible = item.isIntersecting
+    last = 0
+    request()
+  })
+  observer.observe(el)
+  document.addEventListener('visibilitychange', request)
+  const dialogs = new MutationObserver(() => {
+    const open = !!document.querySelector('dialog[open]')
+    if (open === blocked) return
+    blocked = open
+    last = 0
+    if (!blocked) request()
+  })
+  dialogs.observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true })
+  el.onpointerdown = (e) => {
+    if (e.button !== 0 || pointers.size >= 2) return
+    if (pointers.size && !hero.classList.contains('expanded')) return
+    el.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, e)
+  }
+  el.onlostpointercapture = (e) => {
+    pointers.delete(e.pointerId)
+    request()
+  }
+  el.onpointermove = (e) => {
+    const prev = pointers.get(e.pointerId)
+    if (!prev) return
+    pointers.set(e.pointerId, e)
+    if (pointers.size === 2) {
+      const other = [...pointers.values()].find((p) => p.pointerId !== e.pointerId)
+      const distance = (p) => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY)
+      zoom = T.MathUtils.clamp((zoom * distance(e)) / Math.max(1, distance(prev)), 0.6, 2.2)
+    } else {
+      angle += (e.clientX - prev.clientX) * 0.009
+      tilt = T.MathUtils.clamp(tilt + (e.clientY - prev.clientY) * 0.006, -1.24, 1.24)
+    }
+    request()
+  }
+  el.onkeydown = (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 0.5, ArrowUp: -0.5 }[e.key]
+    if (!d) return
+    e.preventDefault()
+    if (Math.abs(d) === 1) angle += d * 0.18
+    else tilt = T.MathUtils.clamp(tilt + d * 0.25, -1.24, 1.24)
+    request()
+  }
+  const hero = el.closest('.v11-hero')
+  hero.onpointermove = (e) => {
+    if (!playing || motion.matches || e.pointerType !== 'mouse') return
+    pendingPointer = e
+  }
+  hero.onpointerleave = () => {
+    pendingPointer = null
+    pointerX = pointerY = 0
+  }
+  function adjust(value) {
+    zoom = value === 0 ? 1 : T.MathUtils.clamp(zoom + value, 0.6, 2.2)
+    if (!value) angle = tilt = 0
+    request()
+  }
+  el.onwheel = (e) => {
+    if (!hero.classList.contains('expanded')) return
+    e.preventDefault()
+    adjust(-Math.sign(e.deltaY) * 0.08)
+  }
+  select(initial)
+  return {
+    select,
+    adjust,
+    get playing() {
+      return playing
+    },
+    toggle() {
+      playing = !playing
+      last = 0
+      request()
+    },
+    dispose() {
+      disposed = true
+      cancelAnimationFrame(frame)
+      sizing.disconnect()
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', request)
+      dialogs.disconnect()
+      scene.traverse((o) => {
+        if (o.isInstancedMesh) o.dispose()
+        o.geometry?.dispose()
+        if (o.material?.map) materialMaps.add(o.material.map)
+        o.material?.dispose()
+      })
+      materialMaps.forEach((m) => m.dispose())
+      renderer.dispose()
+      renderer.forceContextLoss()
+      canvas.remove()
+    },
+  }
+}

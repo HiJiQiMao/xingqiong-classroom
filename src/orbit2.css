@@ -1,0 +1,1050 @@
+/* Projector controls, experiment overlay and local session tools */
+header {
+  gap: clamp(16px, 3.4vw, 64px);
+  background: linear-gradient(92deg, #101b30, #0a1020);
+}
+.brand em {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  background: #50e2bf15;
+  border: 1px solid #66f4d149;
+  border-radius: 6px;
+  color: #86f7dd;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+nav {
+  gap: clamp(15px, 2.1vw, 44px);
+}
+nav button {
+  font-size: 14px;
+  color: #c1cce4;
+}
+nav button[data-do='arena'] {
+  color: #ffda8d;
+}
+.header-actions {
+  gap: 6px;
+}
+.header-actions i {
+  margin: 0 6px;
+}
+#world.lab .bg {
+  background: radial-gradient(ellipse at 36% 52%, #163657, #101e37 43%, #080e1d 85%);
+}
+#world.lab .bg:before {
+  opacity: 0.6;
+}
+#experiments {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  top: var(--gap);
+  right: calc(var(--safe) + 6px);
+  z-index: 2;
+}
+#experiments button,
+.arena button,
+.journal button,
+#director button {
+  min-height: 38px;
+  font-size: 14px;
+  border: 1px solid #96bafa33;
+  border-radius: 11px;
+  background: #253a59a8;
+  padding: 8px 13px;
+  color: #dceaff;
+  font-weight: 550;
+  white-space: nowrap;
+}
+#experiments button:hover,
+.arena button:enabled:hover,
+.journal button:hover,
+#director button:hover {
+  background: #415f91;
+  color: #fff;
+}
+#experiments button svg {
+  width: 16px;
+  color: #adc9ff;
+}
+#experiments #challenge {
+  background: #153e44;
+  border-color: #49e4be66;
+  color: #90ffe2;
+}
+#experiments #challenge:hover {
+  background: #236259;
+}
+.instrument #heading {
+  top: 20px;
+  max-width: calc(100% - var(--safe) - 40px);
+  width: 100%;
+}
+.instrument #heading > div {
+  margin-top: 7px;
+  width: max-content;
+  max-width: 100%;
+}
+.instrument #heading h1 {
+  font-size: clamp(20px, 1.8vw, 32px);
+}
+.instrument #teaching-prompt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  margin: 9px 0 0;
+  text-align: left;
+  color: #d6e5ff;
+  font-size: clamp(14px, 1.04vw, 19px);
+  line-height: 1.5;
+  letter-spacing: 0;
+  background: transparent;
+}
+.instrument #teaching-prompt b {
+  color: #75f5d8;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: inherit;
+}
+.instrument #teaching-prompt span {
+  display: block;
+}
+.instrument #stage {
+  left: calc(var(--gap) + 64px);
+  right: var(--safe);
+  top: 124px;
+  bottom: 78px;
+}
+#stage #bench {
+  cursor: crosshair;
+  outline-offset: -2px;
+}
+.instrument #tools {
+  top: 56%;
+}
+#director {
+  position: absolute;
+  bottom: 12px;
+  left: var(--gap);
+  right: var(--safe);
+  border: 1px solid #6abed656;
+  background: #0c1a31f5;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 15px;
+  padding: 12px 20px;
+  box-shadow: 0 14px 40px #04091885;
+}
+#director b {
+  display: block;
+  color: #69e5ce;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+#director span {
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.5;
+}
+#director i {
+  background: #65dfc4;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+}
+.directing #transport,
+.directing #experiments,
+.directing .gallery-btn {
+  visibility: hidden;
+}
+.teaching #experiments {
+  right: calc(var(--gap) + 192px);
+  top: 21px;
+}
+.instrument.teaching #heading {
+  max-width: 85%;
+}
+.teaching #stage {
+  right: 4%;
+}
+#world .toggle-dock {
+  z-index: 7;
+}
+#dock {
+  z-index: 3;
+}
+.course em {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  background: #071225ed;
+  color: #86ebd8;
+  border: 1px solid #81d4ed42;
+  pointer-events: none;
+  z-index: 1;
+}
+.filters {
+  flex-wrap: wrap;
+}
+.shot {
+  max-width: 530px;
+}
+.instrument .shot .photo {
+  background-size: cover;
+  background-position: 50% 45%;
+}
+.instrument .shot b,
+.instrument .shot small {
+  text-shadow: 0 2px 5px #010a18;
+}
+.instrument .shot.active {
+  border-color: #6decd2;
+  box-shadow: 0 0 0 1px #6decd2;
+}
+.arena,
+.journal {
+  background: radial-gradient(ellipse at top right, #172e49, #111b30 66%);
+  line-height: 1.55;
+}
+.arena small,
+.journal small {
+  color: #89b5df;
+  font-size: 14px;
+}
+.arena h3,
+.journal h3 {
+  font-size: clamp(19px, 1.85vw, 28px);
+  margin: 9px 0 4px;
+  line-height: 1.5;
+}
+.arena p,
+.journal p {
+  color: #bacce7;
+  margin: 7px 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.raceIntro,
+.teamselect,
+.raceActions,
+.racerName,
+.logTabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.raceIntro {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  padding: 10px 12px 20px 0;
+}
+.raceIntro > div:first-child {
+  max-width: 620px;
+}
+.orbits {
+  min-width: 101px;
+  width: 101px;
+  height: 101px;
+  border: 1px solid #c9bdff65;
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 50%;
+  color: #ffd476;
+  background: radial-gradient(#405078, #183458);
+  box-shadow:
+    0 0 0 9px #8cb5f011,
+    0 0 0 19px #96a1ff0c;
+}
+.orbits b {
+  font-size: 42px;
+}
+.teamselect {
+  margin: 14px 0 22px;
+}
+.teamselect strong {
+  margin-right: 8px;
+}
+.arena button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.arena .picked,
+.journal .picked {
+  background: #144747;
+  border-color: #62ebc5;
+  color: #a2ffea;
+}
+.scopes,
+.pair,
+.answerKey,
+.raceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.scopes button {
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  padding: 14px 18px;
+  gap: 5px;
+  white-space: normal;
+}
+.scopes strong {
+  font-size: 17px;
+}
+.scopes small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.raceActions {
+  margin-top: 19px;
+  justify-content: end;
+}
+.raceActions span {
+  color: #a2bad9;
+  font-size: 14px;
+}
+.raceActions button.primary,
+.journal button.primary {
+  background: linear-gradient(110deg, #365fdf, #7458e7);
+  color: white;
+  min-height: 44px;
+  padding: 9px 23px;
+}
+.raceLine,
+.raceBar {
+  overflow: hidden;
+  height: 5px;
+  border-radius: 4px;
+  background: #abcfff1a;
+}
+.raceLine i,
+.raceBar i {
+  background: var(--team, #5fe0c9);
+  height: 100%;
+  border-radius: 4px;
+}
+.arenaQuestion {
+  margin: 17px 0;
+  text-align: center;
+}
+.answerKey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.answerKey div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #253b5c87;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 16px;
+}
+.answerKey b {
+  color: #aec9ff;
+}
+.answerKey .hit {
+  border-color: #66e5bf;
+  background: #144435;
+  color: #adebd2;
+}
+.raceGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(243px, 100%), 1fr));
+}
+.racer,
+.reading {
+  padding: 14px 16px;
+  background: #0f1b31;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.racerName {
+  justify-content: space-between;
+  color: var(--team);
+  margin-bottom: 9px;
+}
+.racerName span {
+  font-size: 14px;
+}
+.votes {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+  min-height: 40px;
+  align-items: center;
+}
+.votes button {
+  flex: 1;
+  min-height: 40px;
+  font-size: 16px;
+  color: var(--team);
+}
+.votes button.sealed {
+  font-size: 14px;
+  background: #2d47604f;
+}
+.right {
+  color: #6ae9c1;
+}
+.miss {
+  color: #ffbc91;
+}
+.arena p.explain {
+  padding: 10px 16px;
+  background: #49efbf10;
+  border-left: 3px solid #6fd8b9;
+  color: #c4f9ec;
+  margin-top: 15px;
+}
+.podium > div {
+  display: grid;
+  grid-template-columns: 76px 1fr 80px;
+  color: var(--team);
+  gap: 12px;
+  align-items: center;
+  margin: 13px 0;
+}
+.podium i {
+  border-radius: 7px;
+  background: var(--team);
+  height: 14px;
+}
+.podium strong {
+  text-align: right;
+}
+.arena .errorLink {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 7px;
+  white-space: normal;
+}
+.logTabs {
+  margin: 12px 0 17px;
+}
+.journal .logRows button {
+  width: 100%;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 48px 1fr 57px;
+  align-items: center;
+  text-align: left;
+  white-space: normal;
+  gap: 10px;
+  background: #162843;
+}
+.logRows p {
+  margin: 1px 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.logRows b {
+  color: #70e8d4;
+  text-align: right;
+}
+.logRows strong {
+  font-size: 16px;
+}
+.pair {
+  margin: 12px 0;
+}
+.reading h3 {
+  font-size: 18px;
+  color: #80ecd3;
+}
+.reading button {
+  margin-top: 7px;
+  margin-right: 8px;
+}
+@media (max-height: 800px) {
+  .instrument #heading {
+    top: 12px;
+  }
+  .instrument #teaching-prompt {
+    margin-top: 4px;
+  }
+  .instrument #stage {
+    top: 103px;
+    bottom: 64px;
+  }
+  #experiments {
+    top: 17px;
+  }
+  .instrument #heading > div {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 1200px) {
+  header {
+    gap: 20px;
+  }
+  nav {
+    gap: 14px;
+  }
+  .header-actions button span {
+    display: none;
+  }
+  .header-actions [data-do='teach'] span {
+    display: inline;
+  }
+  .brand em {
+    display: none;
+  }
+  #experiments button {
+    font-size: 13px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 1000px), (max-height: 654px) {
+  #experiments {
+    right: calc(var(--gap) + 55px);
+    top: 20px;
+  }
+  .instrument #heading {
+    max-width: 95%;
+  }
+  .teaching #experiments {
+    right: calc(var(--gap) + 183px);
+  }
+  #director {
+    right: var(--gap);
+  }
+  .header-actions i {
+    display: none;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .arena p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 960px) {
+  nav button span {
+    display: none;
+  }
+  header {
+    gap: 26px;
+  }
+  nav {
+    gap: 21px;
+  }
+  .header-actions .primary {
+    padding-inline: 14px;
+  }
+  .instrument .gallery-btn {
+    display: none;
+  }
+  .teaching #experiments {
+    top: 68px;
+    right: var(--gap);
+  }
+  .instrument.teaching #experiments {
+    top: 20px;
+    right: calc(var(--gap) + 178px);
+  }
+  .instrument.teaching #experiments button span {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  #experiments button span {
+    display: none;
+  }
+  #experiments {
+    gap: 4px;
+  }
+  .instrument #heading h1 {
+    font-size: 18px;
+  }
+  .instrument #teaching-prompt {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .teaching #experiments {
+    right: var(--gap);
+    top: 68px;
+  }
+  .instrument.teaching #experiments {
+    right: var(--gap);
+    top: 69px;
+  }
+  .instrument #heading {
+    max-width: 94%;
+  }
+  .instrument #teaching-prompt span {
+    max-width: 90vw;
+  }
+  #director span {
+    font-size: 14px;
+  }
+  .orbits {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    gap: 12px;
+    padding-inline: 12px;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 25px;
+    height: 25px;
+  }
+  nav {
+    gap: 9px;
+    margin: 0;
+  }
+  nav button {
+    min-width: 25px;
+  }
+  .header-actions {
+    gap: 3px;
+    margin: 0;
+  }
+  .header-actions button {
+    padding: 0 5px;
+  }
+  .header-actions .primary {
+    padding: 0 8px;
+  }
+  .header-actions .primary span {
+    display: none;
+  }
+  .instrument #heading {
+    left: 13px;
+    top: 11px;
+  }
+  .instrument #heading h1 {
+    font-size: 18px;
+  }
+  .instrument #heading > div {
+    margin: 3px 0;
+  }
+  .instrument #stage,
+  .instrument.teaching #stage {
+    left: 2px;
+    right: 2px;
+    top: 115px;
+    bottom: 130px;
+  }
+  .instrument #tools {
+    top: auto;
+    bottom: 68px;
+  }
+  .instrument #teaching-prompt {
+    display: block;
+    font-size: 12px;
+    margin: 4px 0 0;
+    max-width: 94vw;
+  }
+  .instrument #teaching-prompt span {
+    display: inline;
+    line-height: 1.5;
+  }
+  .instrument #teaching-prompt b {
+    margin-right: 5px;
+  }
+  .instrument #crumb span {
+    display: none;
+  }
+  #experiments,
+  .instrument.teaching #experiments,
+  .teaching #experiments {
+    top: auto;
+    bottom: 121px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    gap: 6px;
+  }
+  #experiments button {
+    font-size: 12px;
+    padding: 6px 9px;
+    min-height: 32px;
+  }
+  #experiments button span {
+    display: block;
+  }
+  #experiments button svg {
+    display: none;
+  }
+  .instrument #stage,
+  .instrument.teaching #stage {
+    bottom: 160px;
+  }
+  .instrument.teaching #heading {
+    top: 62px;
+  }
+  .instrument.teaching #stage {
+    top: 166px;
+  }
+  .teaching #heading {
+    top: 66px;
+  }
+  .teaching #back {
+    top: 12px;
+  }
+  .teaching .toggle-dock {
+    top: 12px;
+  }
+  .instrument .toggle-dock {
+    top: 12px;
+  }
+  #director {
+    bottom: 10px;
+    padding: 10px;
+  }
+  .directing #tools {
+    display: none;
+  }
+  .raceGrid,
+  .pair,
+  .scopes {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .answerKey {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .raceGrid .racer {
+    padding: 9px;
+  }
+  .votes {
+    gap: 3px;
+  }
+  .votes button {
+    padding: 3px;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .racerName {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .racerName span {
+    font-size: 12px;
+  }
+  .arena,
+  .journal {
+    padding: 15px;
+  }
+  .arena .raceIntro {
+    padding: 0;
+  }
+  .arena button,
+  .journal button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  .teamselect,
+  .logTabs {
+    gap: 6px;
+  }
+  .teamselect strong {
+    width: 100%;
+  }
+  .scopes button {
+    padding: 10px;
+  }
+  .scopes small {
+    font-size: 12px;
+  }
+  .arena p,
+  .journal p {
+    font-size: 13px;
+  }
+  .modal-head small {
+    font-size: 11px;
+  }
+  .modal-head h2 {
+    font-size: 16px;
+  }
+  .journal .logRows button {
+    grid-template-columns: 1fr 44px;
+  }
+  .logRows small {
+    display: none;
+  }
+  .logRows strong {
+    font-size: 14px;
+  }
+  .answerKey div {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .raceActions {
+    gap: 7px;
+  }
+  .reading {
+    padding: 10px;
+  }
+  .reading h3 {
+    font-size: 15px;
+  }
+  .raceActions span {
+    font-size: 12px;
+  }
+}
+@media (max-height: 555px) and (min-width: 641px) {
+  .instrument #stage {
+    top: 52px;
+    bottom: 57px;
+    left: 15%;
+  }
+  .instrument #heading {
+    top: 4px;
+  }
+  .instrument #heading h1 {
+    font-size: 17px;
+  }
+  .instrument #teaching-prompt {
+    display: none;
+  }
+  #experiments {
+    top: 8px;
+  }
+  .instrument #tools {
+    top: auto;
+    bottom: 55px;
+  }
+  .instrument #tools button {
+    height: 32px;
+  }
+  .instrument #tools {
+    flex-direction: column;
+  }
+  .teaching #experiments,
+  .instrument.teaching #experiments {
+    top: 9px;
+    right: 187px;
+  }
+}
+@media (max-width: 375px) {
+  header {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .header-actions {
+    gap: 1px;
+  }
+  .brand {
+    font-size: 14px;
+  }
+  .header-actions [data-do='help'] {
+    display: none;
+  }
+}
+.compareShot {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #aacbea30;
+  border-radius: 10px;
+  background: #0b1c2d;
+}
+.reading h3 {
+  margin-top: 10px;
+}
+.reading small {
+  color: #f1d69e;
+  font-weight: 700;
+}
+.reading button {
+  padding: 7px 11px;
+}
+@media (max-width: 640px) {
+  .header-actions .primary svg {
+    display: block;
+  }
+  .header-actions .primary {
+    height: 34px;
+    min-width: 34px;
+  }
+  #experiments,
+  .instrument.teaching #experiments,
+  .teaching #experiments {
+    bottom: 130px;
+  }
+  .instrument #stage,
+  .instrument.teaching #stage {
+    bottom: 168px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .instrument #tools {
+    bottom: 66px;
+  }
+  .course img {
+    height: auto;
+  }
+  .course strong {
+    line-height: 1.45;
+  }
+  .modal-head {
+    padding: 16px;
+  }
+}
+@media (max-height: 640px) and (max-width: 640px) {
+  .instrument #stage,
+  .instrument.teaching #stage {
+    top: 80px;
+    bottom: 94px;
+  }
+  .instrument #tools {
+    bottom: 49px;
+    left: 58%;
+  }
+  #experiments,
+  .instrument.teaching #experiments,
+  .teaching #experiments {
+    left: 10px;
+    bottom: 52px;
+    transform: none;
+  }
+  #experiments button span {
+    display: none;
+  }
+  #experiments button svg {
+    display: block;
+  }
+  .instrument #tools {
+    left: auto;
+    right: 5px;
+    transform: none;
+  }
+  .instrument #tools button {
+    height: 29px;
+    width: 30px;
+  }
+  .instrument #teaching-prompt {
+    display: none;
+  }
+  .instrument.teaching #heading {
+    top: 14px;
+  }
+  .instrument.teaching #stage {
+    top: 85px;
+  }
+}
+.planTop,
+.stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0;
+}
+.planTop {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.stop button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.stop button {
+  min-width: 38px;
+}
+.planner button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.planner .routeTitle {
+  font-size: 17px;
+  margin: 23px 0 12px;
+  color: #8cebd6;
+}
+.planner .scopes button {
+  background: linear-gradient(110deg, #173850, #192747);
+}
+.planner .scopes button:nth-child(2n) {
+  background: linear-gradient(110deg, #2d315c, #1b2343);
+}
+@media (min-width: 961px) and (max-width: 1120px) {
+  nav {
+    gap: 11px;
+  }
+  nav [data-do='stars'] span,
+  .header-actions [data-do='teach'] span {
+    display: none;
+  }
+}
+@media (min-width: 1201px) and (max-width: 1299px) {
+  nav {
+    gap: 18px;
+  }
+  header {
+    gap: 24px;
+  }
+}
+@media (max-width: 415px) {
+  header {
+    gap: 6px;
+  }
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    min-width: 23px;
+  }
+  .header-actions button {
+    padding: 0 3px;
+  }
+  .stop {
+    gap: 4px;
+  }
+  .stop button {
+    min-width: 32px;
+  }
+  .planner .scopes {
+    grid-template-columns: 1fr;
+  }
+  .stop button:first-child {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .brand img {
+    display: none;
+  }
+  nav [data-do='stars'] {
+    display: none;
+  }
+}

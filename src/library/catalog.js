@@ -1,0 +1,142 @@
+import {bindSearch} from './search.js'
+import {showPractice} from './practice.js'
+import index from 'virtual:subjects'
+import {esc} from '../offline.js'
+import {createElement, ArrowUpRight, ArrowRight, Star, Search, BookOpen, ChevronLeft, ChevronRight, Grid2X2, List, RotateCcw, Check, Clock3, NotebookPen, Boxes, Shapes, BookOpenText, SlidersHorizontal, Microscope, HeartPulse, Sparkles, Bookmark, CircleCheck, X, Filter} from 'lucide'
+import {modes,palette,select,describe,nextToReview,normalize} from './course-model.js'
+import {progressMap} from './progress.js'
+import {hydrate} from './artboards.js'
+import {models} from './models.js'
+import {createLesson} from './lesson.js'
+import './catalog.css'
+import {makeGallery,labTitles} from './gallery.js'
+import './day.css'
+const icon=(ref,size=18)=>createElement(ref,{width:size,height:size,'stroke-width':1.8,'aria-hidden':true}).outerHTML
+const types={space:Boxes,plot:SlidersHorizontal,story:BookOpen,read:BookOpenText,classic:Shapes}
+const groupNames=['物理','化学','地理','生物','数学','英语']
+const featured=['math-1','geo-14','physics-12','english-8','bio-0','chem-58','physics-42','geo-2','math-4','chem-65','bio-2','english-17','physics-74','math-10','geo-0','chem-72','bio-3','english-1','physics-88','geo-16','math-2','physics-35','geo-22','chem-48']
+const options=(values,active)=>values.map(([key,text])=>`<option value="${esc(key)}" ${key===active?'selected':''}>${esc(text)}</option>`).join('')
+const labelTime=value=>new Date(value).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})
+const perPage=24
+const makeFilter=(saved=false)=>({saved,subject:'全部',level:'',book:'',status:'',query:'',mode:''})
+export function library({root,stations,courses,learning,cover,read,save,fav,toggleStar,notify,navigate,launchCourse,subjects}){
+ const history=()=>progressMap(read)
+ const originals=courses.map(c=>describe({id:c.id,subject:c.subject,level:learning[c.id][0],book:'',title:c.title,question:c.unit,topic:learning[c.id][1],search:[...learning[c.id],...c.scenes.map(s=>s.name+' '+s.question)].join(' '),legacy:c},models))
+ const units=index.map(x=>{
+  const item=describe(x,models)
+  if(labTitles.has(x.id))item.keyFull+=' '+normalize(labTitles.get(x.id))
+  if(x.poster&&window.OrbitLocal)Object.defineProperty(item,'poster',{enumerable:true,get:()=>window.OrbitLocal.poster[x.id]||x.poster})
+  return item
+ });const byId=new Map([...units,...originals].map(x=>[x.id,x]))
+ const gallery=makeGallery(root,units,byId,stations)
+ const ordered=[...new Set([...featured.map(k=>byId.get(k)).filter(Boolean),...originals.slice(0,9),...units,...originals])]
+ const pageEl=()=>root.querySelector('.d10-main')
+ const q=selector=>root.querySelector(selector)
+ const lesson=createLesson({read,save,notify,fav,toggleStar,byId,units,refresh:refreshAfterLesson})
+ let filter=makeFilter(),page=0,layout=read('v12-layout','grid')==='list'?'list':'grid',release,activeSequence=[],deferred=null
+ function progress(){const past=read('v2-history',{}),log=history();for(const u of originals){const dates=u.legacy.scenes.map((_,j)=>past?.[u.id+'-'+j]?.date||0);if(Math.max(...dates)>0)log[u.id]={date:Math.max(...dates)}}return log}
+ const recent=()=>{const log=history();return units.filter(u=>log[u.id]?.date).sort((a,b)=>log[b.id].date-log[a.id].date)}
+ const buttonFor=(id,ref,label,extra='')=>`<button data-hub="${id}" title="${label}" aria-label="${label}" ${extra}>${icon(ref,17)}</button>`
+ const poster=c=>{
+  if(c.legacy)return `<img loading="lazy" alt="" src="${cover(c.legacy)}">`
+  const still=c.poster||window.lessonPosters?.[c.id]
+  if(still)return `<img loading="lazy" alt="" src="${still}">`
+  return `<canvas width="360" height="208" aria-hidden="true" data-poster="${c.id}"></canvas>`
+ }
+ function tile(c,log){
+  const term=normalize(filter.query)
+  const activity=!!c.practice&&!!q('.o12-hub')&&(filter.mode==='practice'||(term&&c.keyPractice.includes(term)&&!c.keyTitle.includes(term)))
+  const status=log?.[c.id],saved=fav.has(c.id),subtitle=c.legacy?`${c.legacy.scenes.length} 个场景`:c.book
+  return `<div role="article" class="o12-card" style="--tone:${palette[c.subject]}" data-unit="${c.id}">
+    <button class="o12-open" data-study="${c.id}" aria-label="进入课程 · ${esc(c.title)}"><span class="o12-art">${poster(c)}<i>${icon(types[c.mode],14)}${modes[c.mode]}</i></span>
+    <span class="o12-caption"><span class="o12-meta"><em>${c.subject}</em>${esc(c.level.replaceAll(' ',' / '))} · ${esc(subtitle)}</span><strong>${esc(c.title)}</strong>
+    <span class="o12-subline">${esc(c.question||c.topic||'')}</span></span>
+    ${status?.date?`<span class="o12-state ${status.correct===true?'passed':status.correct===false?'review':''}">${icon(status.correct===true?CircleCheck:status.correct===false?RotateCcw:Clock3,14)}${status.correct===true?'已通过':status.correct===false?'待订正':'学过'}</span>`:''}
+    </button>${activity?`<button class="o12-practice-hit" data-practice-id="${c.id}">${icon(Sparkles,15)}<span>拓展 · ${esc(c.practice.title)}</span>${icon(ArrowRight,14)}</button>`:''}<button class="o12-heart" data-mark="${c.id}" aria-label="${saved?'取消收藏':'收藏'} · ${esc(c.title)}" aria-pressed="${saved}">${icon(Star,17)}</button></div>`
+ }
+ function catalog(saved){
+  filter=deferred||makeFilter(saved);deferred=null;page=0
+  return `<section class="o12-hub"><div class="v11-pagehead"><h1>${filter.saved?'我的收藏':'课程中心'}</h1>
+  <label>${icon(Search,18)}<input type="search" data-o12-search autocomplete="off" placeholder="搜课程、章节或知识点" aria-label="搜索课程" value="${esc(filter.query)}"></label></div>
+  <div class="o12-filterbar"><div class="v11-subjects" role="group" aria-label="按学科筛选">${['全部',...groupNames].map(name=>`<button data-o12-subject="${name}" aria-pressed="${name===filter.subject}">${icon(subjects[name]||Grid2X2,16)}${name}</button>`).join('')}</div>
+  <div class="o12-selects"><select aria-label="学段" data-filter="level">${options([['','全部学段'],['小学','小学'],['初中','初中'],['高中','高中']],filter.level)}</select><select data-filter="book" aria-label="册别"></select>
+  <select data-filter="mode" aria-label="课程形式">${options([['','所有形式'],...Object.entries(modes),['practice','含互动拓展']],filter.mode)}</select><select data-filter="status" aria-label="学习进度">${options([['','全部进度'],['recent','最近学习'],['todo','待订正'],['passed','已通过']],filter.status)}</select></div></div>
+  <div class="o12-rail"><span aria-live="polite" data-total></span><button data-hub="reset">${icon(RotateCcw,14)}清除筛选</button><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><div class="o12-layout">${buttonFor('grid',Grid2X2,'封面视图')}${buttonFor('list',List,'列表视图')}</div></div>
+  <div class="o12-grid"></div><div role="navigation" class="o12-pages" aria-label="课程分页"></div></section>`
+ }
+ function books(){
+  const s=q('[data-filter="book"]');if(!s)return
+  const items=[...new Set(units.filter(x=>(!filter.level||x.level===filter.level)&&(filter.subject==='全部'||x.subject===filter.subject)).map(x=>x.book))]
+  if(!items.includes(filter.book))filter.book=''
+  s.innerHTML=options([['','全部册别'],...items.map(i=>[i,i])],filter.book);s.hidden=items.length===0
+ }
+ function show(reset=false,goTop=false){
+  const grid=q('.o12-grid');if(!grid)return
+  release?.();release=null
+  const log=progress();const results=select(ordered,filter,fav,log)
+  // Within a subject, default to textbook order when no search ranking was requested.
+  if(filter.subject!=='全部'&&!filter.query.trim()&&filter.status!=='recent')results.sort((a,b)=>a.group&&b.group?units.indexOf(a)-units.indexOf(b):a.group?-1:b.group?1:0)
+  const count=results.length,total=Math.ceil(count/perPage)
+  if(reset)page=0;page=Math.max(0,Math.min(page,total-1))
+  const visible=results.slice(page*perPage,(page+1)*perPage)
+  activeSequence=results.filter(x=>x.group)
+  grid.dataset.layout=layout
+  for(const b of root.querySelectorAll('.o12-layout button'))b.setAttribute('aria-pressed',String(layout===b.dataset.hub))
+  q('[data-total]').textContent=`共 ${count} 门课程${count?`　·　第 ${page*perPage+1}–${page*perPage+visible.length} 门`:''}`
+  q('[data-hub="reset"]').hidden=!filter.query&&!filter.level&&!filter.book&&!filter.mode&&!filter.status&&filter.subject==='全部'
+  grid.innerHTML=visible.map(c=>tile(c,log)).join('')||`<div class="v11-empty">${icon(filter.saved?Star:Search,34)}<b>${filter.saved&&!fav.size?'还没有收藏课程':filter.status==='todo'?'没有需要订正的课':'没有匹配的课程'}</b><button class="v11-more" data-d10-page="courses">返回全部课程 ${icon(ArrowRight,16)}</button></div>`
+  const pageList=Array.from({length:total},(_,v)=>v).filter(v=>v===0||v===total-1||Math.abs(v-page)<2)
+  q('.o12-pages').innerHTML=total<2?'':`${buttonFor('back',ChevronLeft,'上一页',page===0?'disabled':'')}${pageList.map((v,j)=>`${j&&v>pageList[j-1]+1?'<span>…</span>':''}<button data-go-page="${v}" ${page===v?'aria-current="page"':''}>${v+1}</button>`).join('')}${buttonFor('more',ChevronRight,'下一页',page===total-1?'disabled':'')}`
+  release=hydrate(grid,byId);if(goTop)pageEl().scrollTop=0
+ }
+ function recentStrip(){const r=recent()[0];if(!r)return ''
+  const log=history(),status=log[r.id];return `<aside class="o12-resume"><button data-study="${r.id}">${icon(Clock3,17)}<span>继续学习</span><b>${esc(r.title)}</b><small>${r.subject} · ${labelTime(status.date)}</small>${icon(ArrowRight,17)}</button><button data-hub="recent">学习足迹</button></aside>`
+ }
+ function featureBlock(){
+  const log=history();const picks=featured.map(id=>byId.get(id)).filter(Boolean)
+  return `<section class="o12-showcase"><div data-recent-strip>${recentStrip()}</div><div class="v11-band"><h2>学科探索</h2><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ArrowRight,16)}</button></div>
+  <div class="o12-paths">${groupNames.map(s=>`<button data-browse="${s}" style="--tone:${palette[s]}"><b>${icon(subjects[s],20)} ${s}</b><small>${ordered.filter(c=>c.subject===s).length} 门</small></button>`).join('')}</div>
+  <div class="o12-grid o12-featured" data-layout="grid">${picks.slice(0,4).map(c=>tile(c,log)).join('')}</div></section>`
+ }
+ function recordsBlock(){const r=recent(),log=history(),todo=nextToReview(log,units),ok=r.filter(c=>log[c.id]?.correct).length
+  return `<section class="o12-rec"><div class="o12-rec-head"><strong>${icon(NotebookPen)}学科课记录</strong><span>学过 ${r.length} 课　已通过 ${ok} 课</span><button data-hub="todo" ${todo.length?'':'disabled'}>待订正 ${todo.length} ${icon(ChevronRight,14)}</button><button data-hub="recent">查看足迹 ${icon(ArrowUpRight,14)}</button></div>${r.length?`<div class="o12-records">${r.slice(0,4).map(c=>`<button data-study="${c.id}"><span style="color:${palette[c.subject]}">${c.subject}</span><b>${esc(c.title)}</b><small>${log[c.id].correct===true?'已通过':log[c.id].correct===false?'待订正':'学习中'}</small></button>`).join('')}</div>`:''}</section>`
+ }
+ function refreshAfterLesson(id){const scroll=pageEl()?.scrollTop||0
+  if(gallery.live)gallery.mount()
+  if(q('.o12-hub'))show()
+  if(q('[data-recent-strip]'))q('[data-recent-strip]').innerHTML=recentStrip()
+  if(q('.o12-rec'))q('.o12-rec').outerHTML=recordsBlock()
+  if(q('.o12-showcase')){release?.();q('.o12-showcase').outerHTML=featureBlock();release=hydrate(q('.o12-showcase'),byId)}
+  if(pageEl())pageEl().scrollTop=scroll
+  q(`[data-study="${id}"]`)?.focus({preventScroll:true})
+ }
+ function open(id,preview=false){const c=byId.get(id);if(!c)return
+  if(!c.group){const z=c.legacy.scenes.findIndex(x=>filter.query.trim()&&x.name.includes(filter.query.trim()));return launchCourse(c.id,Math.max(0,z))}
+  if(gallery.live){gallery.stop();return lesson.open(c,gallery.sequence(c),preview?gallery.previewValue(id):undefined)}
+  const batch=q('.o12-hub')&&activeSequence.some(x=>x.id===id)?activeSequence:units.filter(x=>x.subject===c.subject)
+  return lesson.open(c,batch)
+ }
+ function browse(attrs={},focus=false){deferred={...makeFilter(),...attrs};navigate('courses',deferred.saved);if(focus)q('[data-o12-search]')?.focus()}
+ function find(){if(q('.o12-hub')){q('[data-o12-search]').focus();q('[data-o12-search]').select();pageEl().scrollTop=0}else browse({},true)}
+ function click(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset
+  if(d.practiceId&&byId.get(d.practiceId)?.practice)return showPractice(byId.get(d.practiceId),'返回目录')
+  if(d.hub==='practice')return showPractice(null,q('.o12-hub')?'返回目录':'返回桌面')
+  if(d.browse)return browse({subject:d.browse})
+  if(d.study)return open(d.study,b.matches('.g12-enter'))
+  if(d.mark){toggleStar(d.mark);if(filter.saved&&q('.o12-hub')){show();return}const on=fav.has(d.mark);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'取消收藏':'收藏')+' · '+byId.get(d.mark).title);return}
+  if(d.o12Subject){filter.subject=d.o12Subject;filter.book='';for(const el of root.querySelectorAll('[data-o12-subject]'))el.setAttribute('aria-pressed',String(el===b));books();show(true);return}
+  if(d.goPage!=null){page=+d.goPage;show(false,true);return}
+  switch(d.hub){case 'reset':return browse({saved:filter.saved});case 'recent':case 'todo':return browse({status:d.hub});case 'grid':case 'list':layout=d.hub;save('v12-layout',layout);return show();case 'more':case 'back':page+=d.hub==='more'?1:-1;show(false,true);return;case 'space':return browse({mode:'space'})}
+ }
+ root.addEventListener('click',click)
+ const cancelSearch=bindSearch(root,'[data-o12-search]',value=>{
+  if(value!==filter.query){filter.query=value;show(true)}
+ },()=>q('.o12-grid [data-study]')?.click())
+ root.addEventListener('change',e=>{const key=e.target.dataset.filter;if(!key)return;filter[key]=e.target.value;if(key==='level')books();show(true)})
+ window.addEventListener('keydown',e=>{
+  if(root.hidden||e.isComposing||document.querySelector('dialog[open]')||e.defaultPrevented)return
+  if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!e.target.closest('input,select,textarea,[contenteditable]'))){e.preventDefault();e.stopPropagation();find()}
+ },true)
+ function mount(){if(gallery.live)gallery.mount();else if(q('.o12-hub')){books();show()}else if(q('.o12-showcase'))release=hydrate(q('.o12-showcase'),byId)}
+ return {catalog,gallery,featureBlock,recordsBlock,mount,find,open,byId,browse,close:()=>{cancelSearch();gallery.stop();release?.();release=null;lesson.close(false)},get count(){return units.length}}
+}

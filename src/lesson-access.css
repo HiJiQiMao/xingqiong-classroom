@@ -1,0 +1,147 @@
+/* Keep the classroom's own colours while making keyboard focus legible over the model. */
+#explore .e8-brand [data-home10] {
+  font: inherit;
+  letter-spacing: inherit;
+  padding-inline: 0;
+}
+#explore .e8-brand [data-home10] img {
+  flex: none;
+}
+#explore .e9-exit [data-e='exit'] {
+  min-width: 44px;
+}
+#explore [data-precise] {
+  min-width: 32px;
+}
+#explore[open] input[type='range'],
+#studio[open] .labPlay input[type='range'],
+#studio[open] .rigControl input[type='range'],
+#studio[open] .labIntro {
+  min-height: 28px;
+}
+#studio[open] .labPlay button:not(.labPrimary),
+#studio[open] .inkTools button {
+  min-width: 28px;
+  min-height: 28px;
+}
+#studio:not(.paperScene) :focus-visible {
+  outline-color: #9bdaff;
+}
+#studio[open] .rigScreen canvas:focus-visible,
+#explore #e8-model:focus-visible {
+  outline: 3px solid #1470dd;
+  outline-offset: -4px;
+}
+#studio[open]:not(.paperScene) .rigScreen canvas:focus-visible,
+#explore .e9-night #e8-model:focus-visible {
+  outline-color: #9bdaff;
+}
+#studio .rigTabs button:focus-visible,
+#studio .labNav button:focus-visible,
+#explore .e9-menu button:focus-visible {
+  outline-offset: -3px;
+}
+#explore .e9-desk {
+  scroll-padding-block: var(--bar) 72px;
+}
+@media (any-pointer: coarse) {
+  #explore[open]
+    :is(
+      .e9-titlebar button,
+      .e8-stage button,
+      .e8-adjust button,
+      .e8-notes button,
+      .e8-brand button,
+      .e8-log button
+    ),
+  #studio[open]
+    :is(
+      .labTop button,
+      .labTop .labNav button,
+      .labPlay button:not(.labPrimary),
+      .inkTools button,
+      .labMore button,
+      .rigGravity button,
+      .consoleActions button,
+      .panelTabs button,
+      .rigCaption button,
+      .labTasks button,
+      .labOptions > button
+    ) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #explore[open] .e8-adjust input[type='range'],
+  #studio[open] .labPlay input[type='range'],
+  #studio[open] .rigControl input[type='range'] {
+    min-height: 44px;
+  }
+  #explore .e8-pens {
+    top: calc(var(--inset) + 54px);
+    max-width: calc(100% - var(--inset) * 2);
+    flex-wrap: wrap;
+  }
+  #studio[open] .inkTools button[data-paint] {
+    border-width: 10px;
+  }
+  #studio[open] .panelTabs:before {
+    right: 52px;
+  }
+  #studio .labPlay [data-lab='rate'] {
+    padding-inline: 2px;
+  }
+  #studio[open] .labIntro {
+    min-height: 44px;
+  }
+}
+@media (any-pointer: coarse) and (max-width: 900px) {
+  #studio[open]:not(.theatre) {
+    --head4: 96px;
+  }
+  #studio[open] .labTop {
+    grid-template-rows: 48px 46px;
+  }
+}
+@media (any-pointer: coarse) and (max-width: 740px) {
+  #studio[open] .labPlay input.labSeek {
+    width: calc(100% - 96px);
+  }
+  #studio[open] .labPlay {
+    grid-template-columns: auto 44px 44px 1fr 44px 44px;
+    gap: 0 2px;
+  }
+  #studio[open] .labPlay [data-lab='stepForward'] {
+    justify-self: end;
+  }
+  #studio[open] .rigScreen {
+    margin-top: 94px;
+  }
+  #studio[open]:not(.theatre) .labScene {
+    height: clamp(490px, 61dvh, 606px);
+  }
+  #explore .e8-player,
+  #explore .e8-grid {
+    padding-block: 6px;
+  }
+  #explore .e8-views button,
+  #explore .e8-tools-r button {
+    padding-inline: 6px;
+  }
+  #explore[open] .e8-stage .e8-pens [data-e='done'] span {
+    display: none;
+  }
+}
+@media (any-pointer: coarse) and (max-width: 359px) {
+  #studio[open] .labPlay .labPrimary {
+    min-width: 44px;
+    padding-inline: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  #explore[open] .e8-stage :is(.e8-views, .e8-tools-r) button {
+    padding-inline: 0;
+  }
+  #explore .e8-stage {
+    --inset: 6px;
+  }
+}

@@ -1,0 +1,44 @@
+#lesson12.w12 .wire-launch{background:#fff;color:#115dd2;border:1px solid #c4dcf9;box-shadow:0 2px 8px #145caa0a;height:38px;gap:6px;white-space:nowrap}
+#lesson12.w12 .l12-kind:has(.wire-launch){gap:10px}
+#lesson12.w12.wiring .l12-kind,#lesson12.w12.wiring .w12-meter,#lesson12.w12.wiring .l12-control,#lesson12.w12.wiring .w12-landmarks,#lesson12.w12.wiring .l12-summary>:not(.wlab-status,.l12-readout),#lesson12.w12.wiring .l12-model-tools [data-act=labels]{display:none}
+#lesson12.w12.wiring .l12-left{grid-template-rows:minmax(0,1fr) auto}
+#lesson12.w12.wiring .l12-playground{margin:0 max(1.7vw,10px) 0 clamp(83px,8.6vw,166px)}
+#lesson12.w12.wiring .l12-model{mask-image:none}
+#lesson12.w12.wiring .l12-live{overflow:hidden}
+#lesson12.w12 .wlab-status,#lesson12.w12 .wlab-panel,.wlab-brief b,.wlab-controls,.wlab-solved{display:flex;align-items:center;gap:10px}
+#lesson12.w12 .wlab-status{font-size:15px;color:#1a61c1;line-height:1.55;min-width:0}
+#lesson12.w12 .wlab-status.bad{color:#c54b26}
+#lesson12.w12 .wlab-status.ok,#lesson12 .l12-scroll .wlab-solved{color:#048374}
+#lesson12 .l12-scroll .wlab-solved{font-size:14px;margin-bottom:20px}
+#lesson12.w12 .wlab-status svg{flex:none}
+#lesson12.w12 .wlab-panel{padding:15px var(--frame);border-top:1px solid #d6e2f1;justify-content:space-between;min-height:86px}
+.wlab-panel .wlab-brief{display:grid;gap:4px;line-height:1.53;color:#385277}
+.wlab-brief b{font-size:16px;color:#17375e;gap:8px}
+.wlab-brief b svg{color:#1266e8}
+.wlab-controls{font-size:15px;white-space:nowrap}
+.wlab-controls strong{font-weight:560;letter-spacing:.04em;color:#0c64dc;margin-right:12px;font-variant-numeric:tabular-nums}
+#lesson12 .wlab-controls button{border:1px solid #dce6f2;border-radius:11px;min-height:40px;padding:0 15px}
+#lesson12 .wlab-controls [data-connect=hint]{color:#0759c9}
+#lesson12 .wlab-controls [data-connect=end]{color:white;background:#1063f1;border-color:#1063f1}
+#lesson12 .wlab-controls [data-connect=end]:hover{background:#0052d4;color:white}
+.wlab-pins{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;touch-action:none}
+#lesson12 .wlab-pins [data-jack]{--lead:#ce2b31;position:absolute;left:0;top:0;pointer-events:auto;width:34px;min-width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;font:650 14px/1 system-ui,sans-serif;box-shadow:0 0 0 6px #ffffff59,0 3px 9px #102b5790;border:2px solid #fff;touch-action:none;cursor:crosshair;white-space:nowrap;color:white;background:var(--lead);transition:box-shadow .13s}
+#lesson12 .wlab-pins [data-jack]:nth-of-type(even){--lead:#132e53}
+#lesson12 .wlab-pins [data-jack].used{box-shadow:0 0 0 3px #14c6a4,0 3px 9px #102b5785}
+#lesson12 .wlab-pins [data-jack]:is(:hover,:focus-visible,[aria-pressed=true],.marked){background:var(--lead);color:white;box-shadow:0 0 0 4px #1468ff,0 0 0 11px #2687ff42;z-index:1;outline:none}
+#lesson12 .wlab-pins [data-jack]:disabled{opacity:0;pointer-events:none}
+@media(max-width:1120px){#lesson12 .wlab-controls{gap:6px}#lesson12 .wlab-controls button{padding:0 10px}#lesson12 .wlab-controls button:not([data-connect=end]) span{display:none}#lesson12 .wlab-panel .wlab-brief{font-size:14px}#lesson12.w12 .l12-kind:has(.wire-launch){gap:5px}#lesson12.w12 .wire-launch{padding:0 9px;font-size:13px}}
+@media(max-width:950px) and (min-height:541px),(max-width:680px){
+ #lesson12.w12.wiring .l12-playground{margin:0 4px}
+ #lesson12.w12 .l12-kind:has(.wire-launch){flex-direction:column;align-items:stretch}
+ #lesson12.w12 .wire-launch{min-height:31px;height:31px}
+ #lesson12.w12 .wlab-status{font-size:13px;gap:6px}
+ #lesson12.w12.wiring .l12-summary{display:grid;gap:4px}
+ #lesson12.w12 .wlab-panel{display:grid;gap:12px;padding:10px var(--frame) 13px;justify-content:stretch}
+ .wlab-controls{justify-content:space-between}
+ #lesson12 .wlab-controls button{padding:0 12px;min-height:38px}
+ #lesson12 .wlab-controls strong{margin-right:7px}
+ #lesson12 .wlab-pins [data-jack]{width:29px;min-width:29px;height:29px;min-height:29px;font-size:12px}
+}
+@media(max-width:580px){#lesson12 .wlab-pins [data-jack]{width:25px;min-width:25px;height:25px;min-height:25px;font-size:11px;border-width:1px}#lesson12.w12.wiring .l12-readout{font-size:13px}}
+@media(max-height:540px) and (min-width:681px){#lesson12.w12 .wlab-panel{min-height:52px;padding-block:5px}#lesson12.w12 .wlab-brief b{font-size:13px}#lesson12.w12 .wlab-brief,#lesson12.w12.wiring .wlab-status{font-size:12px;gap:4px}#lesson12.w12.wiring .l12-summary{gap:10px}#lesson12 .wlab-pins [data-jack]{width:22px;min-width:22px;height:22px;min-height:22px;font-size:11px;border-width:1px}}

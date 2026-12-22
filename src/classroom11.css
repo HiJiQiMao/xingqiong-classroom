@@ -1,0 +1,1102 @@
+/* Classroom. The teaching stage uses its own palette, leaving the printed and exported lessons alone. */
+#app.classroom11 {
+  --gap: clamp(18px, 2.1vw, 40px);
+  --right: clamp(294px, 23.3vw, 384px);
+  --header: clamp(60px, 7.8vh, 76px);
+  --foot: clamp(108px, 14.7vh, 160px);
+  --ink: #f6f8ff;
+  --dim: #bbc7e1;
+  --line: #b2c6ff25;
+  --accent: #b4bbff;
+  --ice: #82d8ff;
+  --glass: linear-gradient(130deg, #18223ce6, #101729ed);
+  --pressed: #8a9dff24;
+  background: #080c17;
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+#app.classroom11 button:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+#app.classroom11 header {
+  position: relative;
+  color-scheme: dark;
+  padding: 0 var(--gap);
+  background: #0b101e;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  gap: clamp(12px, 2vw, 42px);
+}
+#app.classroom11 header .brand.return7 {
+  color: var(--ink);
+  background: none;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 630;
+  letter-spacing: 0.03em;
+  padding: 0;
+}
+#app.classroom11 header .brand.return7 strong {
+  display: inline;
+}
+#app.classroom11 header .brand.return7 svg {
+  color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+#app.classroom11 header .brand.return7:hover {
+  color: var(--accent);
+}
+#app.classroom11 header nav,
+#app.classroom11 header .header-actions {
+  gap: clamp(3px, 0.55vw, 12px);
+  margin: 0;
+  flex: none;
+  overflow: visible;
+}
+#app.classroom11 header nav::before {
+  content: '';
+  width: 1px;
+  height: 21px;
+  background: var(--line);
+  margin-right: 1vw;
+}
+#app.classroom11 header .header-actions {
+  margin-left: auto;
+}
+#app.classroom11 header :is(nav, .header-actions, .lesson-tools) button {
+  display: inline-flex;
+  padding: 0 10px;
+  width: auto;
+  height: 38px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 0;
+  border-radius: 10px;
+  color: var(--dim);
+  background: transparent;
+  white-space: nowrap;
+}
+#app.classroom11 header :is(nav, .header-actions, :where(#lesson-tools)) button :is(svg) {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+#app.classroom11 header nav button span {
+  display: inline;
+}
+#app.classroom11 header .header-actions [data-do='find'] span {
+  display: none;
+}
+#app.classroom11 header .header-actions i {
+  background: var(--line);
+  margin: 0 8px 0 4px;
+}
+#app.classroom11
+  header
+  :is(nav, .header-actions, :where(#lesson-tools))
+  button:is(.selected, :hover, [aria-expanded='true']) {
+  color: var(--ink);
+  background: var(--pressed);
+}
+#app.classroom11 header .header-actions button.primary,
+#app.classroom11 header .header-actions button.primary:hover,
+#app.classroom11 #world #transport .round {
+  background: linear-gradient(105deg, #a0c9ff, #abaaff);
+  color: #10172e;
+  border: none;
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px #ffffff45,
+    0 3px 15px #576eff2b;
+}
+#app.classroom11 header .header-actions button.primary {
+  padding-inline: 18px;
+}
+#app.classroom11 header button.primary:hover {
+  filter: brightness(1.12);
+}
+#app.classroom11 #lesson-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: absolute;
+  top: calc(100% - 4px);
+  width: min(330px, calc(100vw - 20px));
+  max-height: calc(100dvh - var(--header) - 10px);
+  overflow: auto;
+  padding: 17px;
+  border: 1px solid #afc1ff35;
+  background: #111a2ef5;
+  backdrop-filter: blur(26px);
+  box-shadow: 0 20px 66px #0008;
+  border-radius: 16px;
+}
+#app.classroom11 #lesson-tools div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+#app.classroom11 #lesson-tools div + div {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#app.classroom11 #lesson-tools strong {
+  grid-column: 1/-1;
+  font-size: 12px;
+  font-weight: 550;
+  color: #929fc0;
+  padding: 0 10px;
+}
+#app.classroom11 #lesson-tools button {
+  justify-content: start;
+}
+#app.classroom11 #lesson-tools button svg {
+  color: var(--accent);
+}
+#app.classroom11 #lesson-tools button span {
+  display: inline;
+}
+
+/* The stage extends behind the controls. The renderer still reserves a safe camera area. */
+body:not(.teaching) #app.classroom11 #world {
+  margin: 0;
+  border-radius: 0;
+  background: #070e1d;
+}
+#app.classroom11 #world .bg {
+  right: 0;
+  border-radius: 0;
+  border: 0;
+}
+#app.classroom11 #world .bg::after {
+  background:
+    linear-gradient(90deg, #060b1a5c, transparent 28%, transparent 58%, #070c1ea1),
+    linear-gradient(0deg, #080d1cdb, transparent 25%, transparent 74%, #060b1a9e);
+}
+#app.classroom11 #world.lab .bg,
+body.instrument:not(.teaching) #app.classroom11 #world.lab .bg {
+  background: radial-gradient(ellipse at 41% 48%, #233b68, #101d37 50%, #080f20 93%);
+  border: 0;
+}
+body.instrument:not(.teaching) #app.classroom11 #world.lab #stage {
+  background: none;
+}
+#app.classroom11 #heading h1 {
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+#app.classroom11 #heading #crumb,
+#app.classroom11 #heading :is([data-do='star'], #teaching-prompt, #teaching-prompt span) {
+  color: var(--dim);
+}
+#app.classroom11 #heading #crumb strong {
+  background: #a5adff19;
+  border: 1px solid #a5adff38;
+  color: #bec6ff;
+  border-radius: 7px;
+}
+#app.classroom11 #heading #teaching-prompt b {
+  color: var(--ice);
+}
+#app.classroom11 #heading #crumb svg:last-child {
+  margin: 0;
+}
+#app.classroom11 #heading #crumb:hover {
+  color: white;
+}
+#app.classroom11 #world :is(#tools, .popover, #transport, .toggle-dock, .gallery-btn, #back),
+#app.classroom11 #world #experiments button,
+#app.classroom11 #world #dock .panel {
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px #ffffff06,
+    0 10px 34px #02071738;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color-scheme: dark;
+}
+body.instrument:not(.teaching) #app.classroom11 #experiments button:not(#challenge),
+#app.classroom11 #world #experiments button,
+#app.classroom11 #world .gallery-btn {
+  background: var(--glass);
+  border-radius: 11px;
+  font-size: 13px;
+  padding-inline: 13px;
+  color: #e3e9fc;
+}
+#app.classroom11 #world #experiments svg,
+#app.classroom11 #world .gallery-btn svg {
+  color: var(--accent);
+}
+#app.classroom11 #world #experiments button:hover,
+#app.classroom11 #world :is(.gallery-btn, .toggle-dock, #back):hover {
+  background: #273655;
+}
+#app.classroom11 #world #experiments #challenge {
+  color: #9affe6;
+  background: #133432;
+  border-color: #66f4d14a;
+}
+#app.classroom11 #world #experiments #fold-dock {
+  width: 38px;
+  padding: 0;
+}
+#app.classroom11 #world #experiments #fold-dock svg {
+  width: 18px;
+}
+#app.classroom11 #world #tools {
+  border-radius: 16px;
+}
+#app.classroom11 #tools > button,
+#app.classroom11 #transport :is(button, time) {
+  color: #dbe4fb;
+}
+#app.classroom11 #tools > button:is(.on, :hover),
+#app.classroom11 #transport button:not(.round):hover {
+  color: #c0cbff;
+  background: var(--pressed);
+}
+#app.classroom11 #tools i,
+#app.classroom11 #transport i {
+  background: var(--line);
+}
+#app.classroom11 #transport button.on {
+  color: #a3afff;
+}
+#app.classroom11 #transport #duration {
+  color: #9faecc;
+}
+#app.classroom11 #transport #seek,
+#app.classroom11 #dock #adjust input[type='range'] {
+  --track: linear-gradient(90deg, #81c3ff, #a4abff var(--fill), #c0cfff2b var(--fill));
+}
+#app.classroom11 #transport #seek::-webkit-slider-thumb,
+#app.classroom11 #dock #adjust input[type='range']::-webkit-slider-thumb {
+  background: #f4f5ff;
+  border: 2px solid #bec6ff;
+  box-shadow:
+    0 0 0 3px #a5b4ff27,
+    0 0 10px #7a87e24d;
+}
+#app.classroom11 #dock #adjust input[type='range'] {
+  --thumb: 14px;
+}
+#app.classroom11 #world #dock {
+  padding: 0;
+  gap: 15px;
+}
+#app.classroom11 #world #dock .panel {
+  border-radius: 19px;
+  scrollbar-color: #7586ad transparent;
+}
+#app.classroom11 #dock .panel h2 {
+  color: var(--ink);
+  font-size: clamp(16px, 1.2vw, 21px);
+  letter-spacing: 0.02em;
+  font-weight: 630;
+}
+#app.classroom11 #dock .panel h2 > svg {
+  color: var(--accent);
+}
+#app.classroom11 #dock .panel h2 button svg {
+  color: #b6c2dc;
+}
+#app.classroom11 #dock .panel.inquiry h2 > svg {
+  color: #ffce83;
+}
+#app.classroom11 #dock :is(.panel h2 button, #adjust svg, #layers svg) {
+  color: #a6b4d0;
+}
+#app.classroom11 #dock :is(#adjust label > span, .inquiry p, #layers button, .fixed) {
+  color: #e0e7fb;
+}
+#app.classroom11 #dock .inquiry p {
+  text-wrap: pretty;
+  font-size: clamp(14px, 1.07vw, 18px);
+  line-height: 1.72;
+}
+#app.classroom11 #dock :is(output, .fixed b, .ask button:last-child, .extraExperiments button) {
+  color: #c9d2ff;
+  background: #889fff21;
+  border-color: #a0b8ff38;
+}
+#app.classroom11 #dock #layers {
+  border-color: var(--line);
+}
+#app.classroom11 #dock #layers button span {
+  background: #3b455e;
+}
+#app.classroom11 #dock #layers button[aria-checked='true'] span {
+  background: #818eff;
+}
+#app.classroom11 #dock .ask button {
+  font-size: 14px;
+  border-radius: 10px;
+  color: var(--accent);
+  min-height: 36px;
+}
+#app.classroom11 #dock .ask button:hover,
+#app.classroom11 #dock .extraExperiments button:hover {
+  color: white;
+  background: #8293fc36;
+}
+#app.classroom11 #dock .ask button:first-child:hover {
+  background: none;
+}
+
+/* Widescreen classroom. Keep the dock at the edge and let each panel size to its content. */
+@media (min-width: 1001px) and (min-height: 655px) {
+  body:not(.teaching) #app.classroom11 #world {
+    --safe: calc(var(--right) + 1.8 * var(--gap));
+  }
+  body:not(.teaching) #app.classroom11 #world #dock {
+    inset: var(--gap) var(--gap) var(--gap) auto;
+  }
+  body:not(.teaching) #app.classroom11 #world #dock .panel {
+    flex: 0 0 auto;
+  }
+  body:not(.teaching) #app.classroom11 #world #heading {
+    left: var(--gap);
+    top: var(--gap);
+  }
+  body:not(.teaching) #app.classroom11 #world #tools {
+    left: var(--gap);
+  }
+  body:not(.teaching) #app.classroom11 #world #experiments {
+    top: var(--gap);
+    right: var(--safe);
+  }
+  body:not(.teaching) #app.classroom11 #world:not(.lab) .sunbeam {
+    left: calc((100% - var(--safe)) * 0.214);
+  }
+  body:not(.teaching) #app.classroom11 #world #transport {
+    bottom: var(--gap);
+  }
+  body:not(.teaching) #app.classroom11 #world .gallery-btn {
+    bottom: calc(var(--gap) + 8px);
+  }
+  body:not(.teaching) #app.classroom11.wide-stage #world {
+    --safe: var(--gap);
+  }
+  body:not(.teaching) #app.classroom11.wide-stage #world #dock {
+    display: none;
+  }
+}
+body.teaching #app.classroom11 #fold-dock {
+  display: none;
+}
+@media (max-width: 1000px), (max-height: 654px) {
+  #app.classroom11 #fold-dock {
+    display: none;
+  }
+  body.instrument:not(.teaching) #app.classroom11 #world.lab :is(.toggle-dock, #transport) {
+    background: var(--glass);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  body.show-dock #app.classroom11 #world #dock .panel {
+    background: #131c30fb;
+  }
+}
+@media (max-width: 1150px) and (min-width: 641px), (max-height: 750px) and (min-width: 641px) {
+  #app.classroom11 #world #experiments button span {
+    display: none;
+  }
+  #app.classroom11 #world #experiments button svg {
+    display: block;
+  }
+  #app.classroom11 #world #experiments button {
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 780px) {
+  #app.classroom11 #world #dock {
+    gap: 10px;
+  }
+  #app.classroom11 #world #dock .panel {
+    padding: 12px 16px;
+  }
+  #app.classroom11 #dock #adjust {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  #app.classroom11 #dock #layers {
+    margin-top: 10px;
+    padding-top: 10px;
+    gap: 7px;
+  }
+  #app.classroom11 #dock .ask button {
+    font-size: 13px;
+  }
+  #app.classroom11 #dock .inquiry p {
+    margin: 6px 0 10px;
+  }
+  #app.classroom11 #dock .extraExperiments {
+    margin-top: 9px;
+  }
+}
+
+/* Scrolling scene rail. Text stays on a single line, without reserving a column for the active marker. */
+#app.classroom11 footer {
+  background: linear-gradient(180deg, #0d1425, #0a101d);
+  border-top: 1px solid var(--line);
+  padding: clamp(10px, 1.55vh, 21px) clamp(12px, 1.2vw, 24px);
+  gap: 10px;
+}
+#app.classroom11 footer > button {
+  color: #bbc7e0;
+}
+#app.classroom11 footer > button:hover {
+  color: #fff;
+  background: var(--pressed);
+}
+#app.classroom11 #strip {
+  gap: clamp(10px, 1vw, 21px);
+}
+#app.classroom11 #strip .shot {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 0 140px;
+  padding: 11px 13px;
+  gap: 6px;
+  border-radius: 13px;
+  border: 1px solid #b1c7ff2b;
+  background: #141e34;
+  color: white;
+  box-shadow: none;
+}
+#app.classroom11 #strip .photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: inherit;
+  z-index: -2;
+  background-position: center;
+}
+#app.classroom11 #strip .shot:after {
+  display: block;
+  background:
+    linear-gradient(0deg, #050917f0 0%, #060b1c65 42%, transparent 80%),
+    linear-gradient(130deg, #050a1957, transparent 60%);
+}
+#app.classroom11 #strip .shot b {
+  color: #f5f7ff;
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #000b;
+  letter-spacing: 0.025em;
+  font-size: clamp(13px, 1.04vw, 17px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#app.classroom11 #strip .shot small {
+  display: block;
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-size: 11px;
+  color: #ecf0ff;
+  border: 1px solid #b2c8ff42;
+  background: #11182b8c;
+  backdrop-filter: blur(8px);
+  padding: 2px 6px;
+  line-height: 1.28;
+  border-radius: 6px;
+}
+#app.classroom11 #strip .shot.active {
+  border-color: #b0bbff;
+  box-shadow:
+    0 0 0 1px #aabaec,
+    0 0 17px #7c88ff33;
+}
+#app.classroom11 #strip .shot.active small {
+  background: #c1caff;
+  color: #161d34;
+  border-color: #d1d8ff;
+}
+#app.classroom11 #strip .shot:not(.active):hover {
+  border-color: #acbdff80;
+}
+#app.classroom11 #strip .bars i {
+  background: var(--accent);
+  width: 2px;
+}
+#app.classroom11 #strip .bars {
+  flex: none;
+}
+body.paused #app.classroom11 #strip .bars i {
+  animation-play-state: paused;
+}
+@media (max-width: 1000px) {
+  #app.classroom11 header {
+    gap: 12px;
+  }
+  #app.classroom11 header :is(nav, .header-actions) button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  #app.classroom11 header .brand.return7 {
+    font-size: 14px;
+    gap: 4px;
+  }
+}
+@media (max-width: 820px) {
+  #app.classroom11 header nav::before {
+    margin: 0;
+  }
+  #app.classroom11 header nav {
+    gap: 5px;
+  }
+  #app.classroom11 #world .gallery-btn {
+    padding: 0;
+  }
+  #app.classroom11 header nav [data-do='more'] {
+    width: auto;
+    border-radius: 10px;
+    background: none;
+    color: var(--dim);
+    padding: 0 6px;
+  }
+}
+@media (max-width: 640px) {
+  #app.classroom11 {
+    --gap: 14px;
+    --foot: 96px;
+    --header: 54px;
+  }
+  #app.classroom11 header {
+    gap: 6px;
+    padding: 0 9px;
+  }
+  #app.classroom11 header nav {
+    gap: 1px;
+  }
+  #app.classroom11 header nav::before {
+    display: none;
+  }
+  #app.classroom11 header .brand.return7 {
+    gap: 2px;
+    padding: 0;
+  }
+  #app.classroom11 header .header-actions {
+    gap: 0;
+  }
+  #app.classroom11 header :is(nav, .header-actions) button {
+    padding-inline: 5px;
+    gap: 5px;
+    min-width: 35px;
+  }
+  #app.classroom11 header .header-actions button.primary {
+    padding-inline: 10px;
+    margin-left: 5px;
+  }
+  #app.classroom11 header nav [data-do='catalog'] span {
+    display: none;
+  }
+  #app.classroom11 #world #experiments {
+    bottom: 133px;
+  }
+  #app.classroom11 #world #experiments button {
+    min-height: 34px;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  #app.classroom11 #world #tools {
+    padding: 4px;
+    gap: 3px;
+    bottom: 71px;
+  }
+  #app.classroom11 #world #tools > button {
+    height: 46px;
+    width: 44px;
+  }
+  #app.classroom11 #world #tools .popover[data-type='pen'] {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #app.classroom11 #world:not(.lab) #stage {
+    bottom: 155px;
+  }
+  #app.classroom11 #world .sunbeam {
+    left: 9%;
+  }
+  #app.classroom11 #world #transport {
+    bottom: 12px;
+  }
+  #app.classroom11 #strip .shot {
+    flex-basis: 130px;
+    padding: 8px 10px;
+  }
+  #app.classroom11 #strip .shot small {
+    left: 8px;
+    top: 6px;
+  }
+  #app.classroom11 #strip .shot b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  #app.classroom11 header .header-actions button.primary {
+    padding-inline: 7px;
+  }
+  #app.classroom11 header .header-actions button.primary span {
+    display: inline;
+  }
+  #app.classroom11 header .header-actions button.primary svg {
+    display: none;
+  }
+  #app.classroom11 header .brand.return7 {
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  #app.classroom11 header .brand.return7 strong {
+    display: none;
+  }
+  #app.classroom11 header .header-actions button.primary span {
+    display: none;
+  }
+  #app.classroom11 header .header-actions button.primary svg {
+    display: block;
+  }
+}
+@media (max-height: 645px) {
+  #app.classroom11 {
+    --header: 46px;
+    --foot: 78px;
+  }
+  #app.classroom11 footer {
+    padding-block: 6px;
+  }
+  #app.classroom11 #strip .shot {
+    padding: 5px 10px;
+  }
+  #app.classroom11 #strip .shot small {
+    top: 4px;
+    left: 8px;
+  }
+  #app.classroom11 #strip .shot b {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1159px) {
+  #app.classroom11 header .header-actions button.primary span {
+    display: inline;
+  }
+  #app.classroom11 header .header-actions button.primary {
+    padding: 0 13px;
+  }
+}
+@media (min-width: 1160px) {
+  #app.classroom11 header .header-actions button[data-do='note'] span {
+    display: inline;
+  }
+}
+
+/* Respect the laboratory canvas theme, including its user-selected light mode. */
+#studio[open]:not(.paperScene) {
+  --surface: #121b30;
+  --muted: #abb8d5;
+  --line4: #b2c6ff26;
+  --ink6: #f6f8ff;
+  --tint: #b7c4ff;
+  --pressed: #95aaff26;
+  --hair: var(--line4);
+  background: #080d19;
+  color: var(--ink6);
+}
+#studio[open]:not(.paperScene) .labTop {
+  background: #0b101e;
+  border-color: var(--line4);
+  color-scheme: dark;
+}
+#studio[open]:not(.paperScene) .labTop :is(.labBrand, .labNav button, .rigOut button) {
+  color: #dce5fa;
+  background: none;
+}
+#studio[open]:not(.paperScene)
+  .labTop
+  :is(.labBrand:hover, .labNav button:is(.here, :hover), .rigOut button:not(.outlined):hover) {
+  color: var(--tint);
+  background: var(--pressed);
+}
+#studio[open]:not(.paperScene) .labTop .home10-inline {
+  color: var(--tint) !important;
+  background: var(--pressed) !important;
+  border: 1px solid var(--line4) !important;
+}
+#studio[open]:not(.paperScene) .rigConsole {
+  color-scheme: dark;
+  background: linear-gradient(148deg, #17213a, #10182c);
+  color: var(--ink6);
+  border: 1px solid var(--line4);
+}
+#studio[open]:not(.paperScene) .panelTabs::before {
+  background: #080e1d94;
+}
+#studio[open]:not(.paperScene)
+  :is(
+    .panelTabs button,
+    .endpoints,
+    .labGuess small,
+    .labFeedback p,
+    .picks b,
+    .tutorBody p,
+    .tutorSteps span,
+    .tutorFoot small,
+    .tutorTitle button,
+    .readings > div small,
+    .readings > div i,
+    .rigTabs small
+  ) {
+  color: var(--muted);
+}
+#studio[open]:not(.paperScene)
+  :is(
+    .rigControl label,
+    .rigResult h3,
+    .readings > div b,
+    .labGuess label,
+    .labGuess > div,
+    input[id='estimate'],
+    .labFeedback strong,
+    .tutor h3,
+    .rigTabs button
+  ) {
+  color: var(--ink6);
+}
+#studio[open]:not(.paperScene)
+  :is(
+    .panelTabs button.on,
+    .panelTabs button:hover,
+    .rigGravity button.on,
+    .rigGravity button:hover,
+    .labTasks button.current,
+    .labTasks button.done,
+    .taskReading,
+    .picks button[aria-pressed='true'],
+    .teachValue span,
+    .tutorSteps .passed
+  ) {
+  color: #dfe5ff;
+  border-color: #a3b1ff66;
+  background: var(--pressed);
+}
+#studio[open]:not(.paperScene)
+  :is(.panelTabs button[data-lab='defaults'], .rigControl output, .labMore button, .rigTabs .on small) {
+  color: var(--tint);
+}
+#studio[open]:not(.paperScene)
+  :is(
+    .rigGravity button,
+    .labGuess > div,
+    input[id='estimate'],
+    .labCal,
+    .labTasks button,
+    .picks button,
+    .teachValue,
+    .readings > div,
+    .rigTabs button,
+    .consoleActions button:not(.labAdd)
+  ) {
+  color: #dce6ff;
+  border-color: var(--line4);
+  background: #ffffff0b;
+}
+#studio[open]:not(.paperScene)
+  .rigConsole
+  :is(.rigGravity button, .labTasks button, .picks button):is(
+    .on,
+    .current,
+    .done,
+    [aria-pressed='true'],
+    :hover
+  ) {
+  background: var(--pressed);
+  border-color: #a4b5ff77;
+  color: #f4f6ff;
+}
+#studio[open]:not(.paperScene) .rigConsole :is(.rigControl #value-peer, .dualRead > div + div b) {
+  color: #ffbe81;
+}
+#studio[open]:not(.paperScene) .readings > div {
+  background: #7ea8ff19;
+}
+#studio[open]:not(.paperScene) .readings > div + div {
+  background: #43edce12;
+}
+#studio[open]:not(.paperScene) .readings svg {
+  color: #93cdff;
+}
+#studio[open]:not(.paperScene) .readings > div + div svg {
+  color: #79e3db;
+}
+#studio[open]:not(.paperScene) .rigControl input[type='range'] {
+  --track: linear-gradient(90deg, #81c3ff, #a4abff var(--fill), #c0cfff2b var(--fill));
+  --thumb: 15px;
+}
+#studio[open]:not(.paperScene) .rigControl #knob-peer {
+  --track: linear-gradient(90deg, #ffbc7f var(--fill), #c0cfff2b var(--fill));
+}
+#studio[open]:not(.paperScene) .rigTabs button.on {
+  box-shadow: 0 0 0 1px #b2bfff;
+  border-color: #adbcff99;
+  background: var(--pressed);
+}
+#studio[open]:not(.paperScene)
+  :is(.rigTabs button:hover, .labMore button:hover, .consoleActions button:not(.labAdd):hover) {
+  color: #fff;
+  background: #8394d642;
+}
+#studio[open]:not(.paperScene)
+  :is(.labTop .rigOut .outlined, .labPlay .labPrimary, .consoleActions .labAdd, .tutor .labPrimary) {
+  background: linear-gradient(105deg, #a0c9ff, #abaaff);
+  color: #10172e;
+  border: none;
+  font-weight: 650;
+}
+#studio[open]:not(.paperScene) #estimate::placeholder {
+  color: #a6b5d2;
+}
+#studio[open]:not(.paperScene) .rigConsole :is(.rigGravity button.on, .labTasks button.current) {
+  border: 1px solid #a7baff8a;
+  color: #f2f6ff;
+  background: #889dff30;
+}
+#studio[open]:not(.paperScene) .rigConsole .labGuess #estimate {
+  background: none;
+  color: #e1ebff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app.classroom11 #lesson-tools:not([hidden]),
+  #app.classroom11 #dock .inquiry p {
+    animation: classroom-rise 0.2s ease both;
+  }
+  #app.classroom11 #stage canvas:not(#ink) {
+    animation: classroom-reveal 0.47s ease-out both;
+  }
+  #app.classroom11 #experiments #fold-dock:hover svg {
+    transform: scale(1.09);
+  }
+}
+@keyframes classroom-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes classroom-reveal {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Short projectors and phones need space for the labels above the planet. */
+@media (max-height: 520px) {
+  #app.classroom11 #stage .tag.axis {
+    margin-left: 20px;
+  }
+  #app.classroom11 #stage .tag.degrees {
+    font-size: 10px;
+  }
+}
+@media (max-height: 640px) and (max-width: 640px) {
+  #app.classroom11 #world #experiments {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 113px;
+  }
+  #app.classroom11 #world #tools {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 62px;
+  }
+  #app.classroom11 #world #tools > button {
+    height: 34px;
+    width: 38px;
+  }
+  #app.classroom11 #world #transport {
+    bottom: 10px;
+  }
+  #app.classroom11 #world:not(.lab) #stage {
+    top: 60px;
+    bottom: 140px;
+  }
+  body.instrument #app.classroom11 #world.lab #stage {
+    bottom: 148px;
+  }
+}
+@media (max-width: 640px) and (max-height: 500px) {
+  #app.classroom11 {
+    --foot: 0px;
+  }
+  #app.classroom11 footer {
+    display: none;
+  }
+  #app.classroom11 #world #heading {
+    top: 5px;
+    left: 10px;
+    max-width: 51%;
+  }
+  #app.classroom11 #world #heading h1 {
+    font-size: 15px;
+  }
+  #app.classroom11 #world #heading #crumb {
+    display: none;
+  }
+  #app.classroom11 #world #stage,
+  #app.classroom11 #world:not(.lab) #stage {
+    inset: 22px 8px 53px 8px;
+  }
+  body.instrument:not(.teaching) #app.classroom11 #world.lab #stage,
+  body.instrument.teaching #app.classroom11 #world.lab #stage {
+    inset: 44px 10px 52px 44px;
+  }
+  #app.classroom11 #world #experiments {
+    top: 6px;
+    right: 60px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+  }
+  #app.classroom11 #world #tools {
+    display: flex;
+    left: 6px;
+    top: 47%;
+    right: auto;
+    bottom: auto;
+    transform: translateY(-50%);
+    flex-direction: column;
+    padding: 2px;
+    gap: 1px;
+  }
+  #app.classroom11 #world #tools > button {
+    height: 30px;
+    width: 30px;
+  }
+  #app.classroom11 #world #tools > button svg {
+    width: 16px;
+    height: 16px;
+  }
+  #app.classroom11 #world #tools i {
+    display: none;
+  }
+  #app.classroom11 #world #tools .popover {
+    top: 0;
+    bottom: auto;
+    left: 42px;
+    width: 180px;
+  }
+  #app.classroom11 #world #transport {
+    bottom: 6px;
+  }
+  #app.classroom11 #world .sunbeam {
+    left: 18%;
+  }
+  #app.classroom11 #world .toggle-dock {
+    top: 6px;
+    right: 10px;
+  }
+  body.teaching #app.classroom11 #world #back {
+    top: 6px;
+    right: 60px;
+  }
+  body.teaching #app.classroom11 #world #experiments {
+    right: 10px;
+    top: 57px;
+    flex-direction: column;
+    align-items: end;
+  }
+  body.teaching #app.classroom11 #world #teaching-prompt {
+    display: none;
+  }
+}
+
+/* Stay at projector brightness while asking questions or showing a photograph. */
+#modal.lesson-sheet,
+#modal.lesson-sheet :is(.modal-head, article) {
+  color-scheme: dark;
+  --line: #b2c6ff25;
+  background: #10182b;
+  color: #f6f8ff;
+  border-color: var(--line);
+}
+#modal.lesson-sheet {
+  box-shadow: 0 18px 80px #0408169e;
+}
+#modal.lesson-sheet::backdrop {
+  background: #0308178a;
+}
+#modal.lesson-sheet .modal-head {
+  background: #141e35;
+}
+#modal.lesson-sheet :is(.quiz-info, small, .caption small, .modal-head small) {
+  color: #adbddd;
+}
+#modal.lesson-sheet :is(article p, .gallery p, .response h3) {
+  color: #d7e1fb;
+}
+#modal.lesson-sheet .modal-head button,
+#modal.lesson-sheet article button,
+#modal.lesson-sheet textarea {
+  background: #b3caff0f;
+  color: #e2eaff;
+  border-color: #acc1fc2b;
+}
+#modal.lesson-sheet article button:enabled:hover,
+#modal.lesson-sheet .modal-head button:hover,
+#modal.lesson-sheet article button.active {
+  background: #838eff24;
+  border-color: #969dff;
+  color: white;
+}
+#modal.lesson-sheet .question,
+#modal.lesson-sheet .quiz-info button,
+#modal.lesson-sheet .answers button strong {
+  background: #889aff21;
+  border-color: #97adff55;
+  color: #c4d3ff;
+}
+#modal.lesson-sheet article button.primary {
+  background: linear-gradient(110deg, #a2ccff, #a9a9ff);
+  color: #0c1733;
+  font-weight: 650;
+}
+#modal.lesson-sheet .answers button:disabled {
+  color: #b1beda;
+}
+#modal.lesson-sheet .answers .correct:disabled {
+  background: #37d9b619;
+  border-color: #40dabb99;
+  color: #9fffe0;
+}
+#modal.lesson-sheet .answers .wrong:disabled {
+  background: #ff819620;
+  border-color: #ff819680;
+  color: #ffbfc9;
+}
+#modal.lesson-sheet .answers :is(.correct, .wrong) strong {
+  background: #0002;
+  color: inherit;
+}
+#modal.lesson-sheet :focus-visible {
+  outline-color: #94d7ff;
+}

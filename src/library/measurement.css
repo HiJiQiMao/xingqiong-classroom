@@ -1,0 +1,73 @@
+#lesson12.m12-scale .l12-kind{gap:11px;flex-wrap:nowrap}
+#lesson12.m12-scale .l12-kind .mg-tools{display:flex;align-items:center;gap:5px}
+#lesson12.m12-scale .mg-tools button{background:#fff;color:#145baa;border:1px solid #d9e6f6;white-space:nowrap;padding:0 12px;min-height:40px;font-size:14px}
+#lesson12.m12-scale button[data-gauge=practice],#lesson12.m12-scale button[data-gauge=check]{color:white;background:#1067f2;border:0}
+#lesson12.m12-scale .l12-view[data-view=flat] .mg-tools,#lesson12.m12-scale .l12-view.paired .mg-tools,#lesson12.w12.mg-detail .l12-model-tools,#lesson12.w12.mg-detail .l12-touch{display:none}
+#lesson12.w12.mg-detail .l12-playground{margin-left:var(--frame)}
+.mg-range>span{font-size:13px;color:#466383}
+.mg-range>div{display:flex;align-items:center;gap:2px;background:#e8eff9;border-radius:11px;padding:3px;margin-top:8px}
+#lesson12.m12-scale .mg-range button{flex:1;min-width:0;white-space:nowrap;min-height:34px;font-size:14px;padding:1px 6px}
+#lesson12.m12-scale .mg-range button[aria-pressed=true]{background:white;color:#1265e2;box-shadow:0 2px 6px #23538917;border-radius:9px}
+#lesson12.w12.mg-exam :is(.l12-left .l12-control,.l12-summary,.w12-meter,.l12-stage-tools,.w12-landmarks:not(:empty)){display:none!important}
+#lesson12.w12.mg-exam .l12-view{grid-template-rows:minmax(0,1fr)}
+#lesson12.w12.mg-exam .l12-playground{margin-inline:var(--frame)}
+#lesson12.w12.mg-exam .l12-left:has(.w12-landmarks:not(:empty)){grid-template-rows:minmax(0,1fr) auto}
+.mg-test{padding:20px var(--frame);display:flex;align-items:center;gap:26px;border-top:1px solid #dfe8f0}
+.mg-goal{flex:1;display:grid;gap:4px;min-width:0}
+.mg-goal b{display:flex;align-items:center;gap:8px;color:#075cd6;font-size:16px}
+.mg-goal span{font-size:15px;line-height:1.5;color:#385576}
+.mg-answer{display:flex;align-items:center;gap:10px}
+.mg-answer label{display:flex;align-items:center;gap:9px;border-radius:12px;border:1px solid #d5e3f6;min-height:44px;padding:0 16px;color:#455e7d;font-weight:550}
+.mg-answer input{width:7ch;padding:0;background:transparent;border:0;color:#16365c;font:550 21px/1.2 ui-monospace,monospace;text-align:right;box-shadow:none}
+.mg-answer label:has(input:focus){outline:2px solid #166aff55}.mg-answer input:focus{outline:0}
+.mg-answer label:has([aria-invalid=true]){border-color:#ce5325}
+#lesson12 .mg-answer button{height:44px;min-width:88px;border:1px solid var(--stroke)}
+.mg-log{font-size:14px;margin-bottom:24px}.mg-log small{font-size:14px;color:#436084}
+@media(max-width:1130px){#lesson12.m12-scale .mg-tools button span{display:none}#lesson12.m12-scale .mg-tools button{padding:0;min-width:40px}#lesson12.m12-scale .mg-range button{font-size:12px;padding-inline:4px}}
+@media(max-width:950px) and (min-height:541px),(max-width:680px){
+ #lesson12.m12-scale .l12-kind{flex-direction:column;align-items:stretch;gap:5px}
+ #lesson12.m12-scale .mg-tools button{min-height:31px;min-width:33px;flex:1;font-size:13px}
+ #lesson12.m12-scale .l12-stage-tools{align-items:center;gap:9px}
+ #lesson12.m12-scale .w12-meter:has(.mg-range){flex-wrap:wrap;gap:6px}
+ #lesson12.m12-scale .mg-range{display:flex;align-items:center;gap:10px}
+ #lesson12.m12-scale .mg-range button{padding:0 12px;min-height:27px;font-size:13px}.mg-range>div{margin:0}
+ #lesson12.m12-scale .w12-steps{gap:3px}
+ #lesson12.m12-scale .w12-steps button{padding-inline:7px}
+ #lesson12.w12.mg-detail .l12-playground{margin:0 10px}
+ .mg-test{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:14px var(--frame);gap:11px}.mg-answer{grid-column:1/-1;grid-row:2;gap:6px}
+ .mg-answer label{min-width:0;padding:0 10px;flex:1}.mg-answer input{min-width:0;flex:1}#lesson12 .mg-answer button{min-width:0;padding:0 11px}.mg-goal span{font-size:14px}
+}
+@media(max-height:540px) and (min-width:681px){
+ .mg-test{padding:7px var(--frame);gap:10px}.mg-goal b{font-size:14px}.mg-goal span{font-size:13px}
+ #lesson12.m12-scale .mg-tools button{min-height:30px;min-width:33px}#lesson12.m12-scale .mg-range button{min-height:25px}
+ #lesson12.m12-scale .mg-range>span{display:none}.mg-range>div{margin-top:0}#lesson12.m12-scale .w12-meter{gap:5px}
+}
+#lesson12.m12-scale .l12-kind .mg-range>span{display:none}
+#lesson12.m12-scale .l12-kind .mg-range>div{margin-top:0;gap:3px}
+#lesson12.m12-scale .l12-kind .mg-range button{min-width:52px}
+@media(max-width:950px) and (min-height:541px),(max-width:680px){
+ #lesson12.m12-scale .l12-kind .mg-tools button span{display:inline;font-size:12px}
+ #lesson12.m12-scale .l12-kind .mg-tools button svg{display:none}
+ #lesson12.m12-scale .l12-kind .mg-tools button{padding-inline:6px;min-width:54px}
+ #lesson12.m12-scale .l12-kind .mg-range button{min-width:39px;padding:0 3px;font-size:12px}
+ #lesson12.m12-scale .l12-kind .mg-range>div{gap:0}
+}
+@media(max-width:950px) and (min-height:541px),(max-width:680px){
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks:not(:empty)>span{display:none}
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks button:nth-last-child(n+5){display:none}
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks button:last-child{flex-shrink:0}
+}
+@media(max-width:600px){
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks button span{display:none}
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks button i{display:inline}
+ #lesson12.w12.m12-scale[data-instrument="84"] .w12-landmarks button:nth-last-child(n+5){display:flex}
+}
+#lesson12.w12 .mg-inspect{display:inline-flex;align-items:center;gap:7px;color:#125db9;background:#fff;border:1px solid #d7e4f5;min-height:38px;padding:0 13px;font-weight:560;white-space:nowrap}
+#lesson12.w12 .mg-inspect[aria-pressed=true]{color:#fff;background:#0965eb;border-color:#0965eb}
+#lesson12.w12 .l12-view[data-view=flat] [data-act=macro]{display:none}
+#lesson12.w12 .l12-kind:has(.mg-inspect){gap:9px;flex-wrap:nowrap}
+@media(max-width:950px) and (min-height:541px),(max-width:680px){
+ #lesson12.w12 .l12-kind:has(.mg-inspect){flex-direction:column;gap:5px;align-items:stretch}
+ #lesson12.w12 .mg-inspect{font-size:13px;min-height:30px;padding:0 6px;justify-content:center}
+}
+@media(min-width:681px) and (max-height:540px){#lesson12.w12 .mg-inspect{min-height:32px;padding-inline:8px;font-size:13px}}

@@ -1,0 +1,90 @@
+星穹课堂 · 软件与影像说明
+
+首页白底插图
+单摆、烧瓶与分子球的组合及正弦曲线为本项目自建 Blender 场景的 Cycles 渲染图。封面中的器材为主题插图，测量结果以各个实验内的读数为准。
+
+摄影棚环境照明
+Poly Haven · Studio Small 09 · CC0 · https://polyhaven.com/a/studio_small_09
+使用 1K HDR 全景制作 256 × 128 RGBE 环境贴图，运行时用于器材表面的反射与漫射照明。
+
+天体纹理
+Solar System Scope, Solar System Textures, https://www.solarsystemscope.com/textures/
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+地球白天、夜间与云层，太阳、月球、火星、木星、土星与银河。原始地球日间纹理由 8K 缩至 4K。银河纹理参与合成星空背景。渲染包含明暗、颜色与大气效果，模型和预览图为示意。贴图基于 NASA 等影像和数据，经 Solar System Scope 处理，并非实时卫星照片。
+
+首页预览与课程封面
+12.0 首页使用 Three.js 绘制地球、月球、DNA 双螺旋和土星。天体的大小、距离和转速仅供示意。DNA、单摆、土星与水分子封面由本项目用光线追踪程序渲染，其中土星表面取自上述 Solar System Scope 纹理。图中的光点、轨迹、材质与色彩均为教学表达。
+
+实拍图集
+NASA Image and Video Library, https://images.nasa.gov/
+NASA / Artemis II, art002e000192 https://images.nasa.gov/details/art002e000192
+NASA / ISS, iss073e1068530 https://images.nasa.gov/details/iss073e1068530
+NASA / Mike Fossum, iss029e012564 https://images.nasa.gov/details/iss029e012564
+NASA / ISS, iss064e029005 https://images.nasa.gov/details/iss064e029005
+NASA / ISS, iss072e838362 https://images.nasa.gov/details/iss072e838362
+NASA / ISS, iss072e159172 https://images.nasa.gov/details/iss072e159172
+图集使用中等分辨率的原始影像。第二、三、六场景的缩略图作了裁切、亮度、饱和度调整，第二场景缩略图水平翻转。NASA 未参与制作或为本软件背书。
+
+Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Lucide
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2023 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2025.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

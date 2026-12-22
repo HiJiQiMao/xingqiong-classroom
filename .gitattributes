@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.pdf binary
+*.webp binary
+*.jpg binary
+*.icns binary
+*.mp4 binary
+*.rgbe binary
+docs/team-b-preview.html -text whitespace=cr-at-eol
+"星穹课堂 12.0.html" -text -diff linguist-generated=true

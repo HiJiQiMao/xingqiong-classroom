@@ -1,0 +1,1710 @@
+/* Immersive laboratory. The top bar and filmstrip stay outside the orbit viewport. */
+#studio[open] {
+  --gutter: clamp(22px, 2.25vw, 52px);
+  --hue: #92a6ff;
+  --line4: #b8cbff27;
+  --secondary: #adbad6;
+  --glass: linear-gradient(128deg, #1a2643ec, #0f172ded 80%);
+  --pad: clamp(17px, 1.6vw, 30px);
+  --row: clamp(13px, 2.3vh, 28px);
+  --head4: clamp(65px, 8.3vh, 86px);
+  --reel: clamp(76px, 9.6vh, 117px);
+  display: grid;
+  grid-template-rows: var(--head4) minmax(532px, 1fr) auto;
+  background: #060b19;
+  isolation: isolate;
+  color: #f6f8ff;
+  scrollbar-width: thin;
+  font-family: Inter, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+#studio button {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+#studio .labTop,
+.labNav,
+.panelTabs,
+.labMore,
+.readings small,
+.rigMeta,
+.dragTip,
+.labMeta,
+.consoleActions,
+.endpoints,
+.chooseLab button {
+  display: flex;
+  align-items: center;
+}
+#studio .labTop {
+  height: var(--head4);
+  min-height: 0;
+  flex-wrap: nowrap;
+  padding: 0 var(--gutter);
+  gap: clamp(16px, 3.25vw, 74px);
+  background: linear-gradient(100deg, #0d1428, #0a1022);
+  border-bottom: 1px solid var(--line4);
+}
+#studio .labBrand {
+  font-size: clamp(19px, 1.53vw, 26px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  gap: 10px;
+  padding: 0;
+  color: white;
+  background: none;
+}
+#studio .labBrand img {
+  display: block;
+  width: 1.86em;
+  filter: drop-shadow(0 1px 12px #5b74ff66);
+}
+#studio .labBrand em,
+#app .brand em {
+  border: 1px solid #839dff50;
+  background: #617cff26;
+  border-radius: 7px;
+  color: #a7beff;
+  padding: 2px 7px;
+  font:
+    600 12px/1.38 'Segoe UI',
+    sans-serif;
+  letter-spacing: 0.3px;
+}
+.labNav {
+  gap: clamp(15px, 2.1vw, 46px);
+  height: 100%;
+}
+#studio .labNav button {
+  height: 100%;
+  position: relative;
+  border-radius: 0;
+  padding: 0 3px;
+  background: none;
+  color: var(--secondary);
+  font-size: clamp(14px, 1.06vw, 18px);
+  gap: 8px;
+}
+#studio .labNav svg {
+  width: 1.23em;
+  height: 1.23em;
+}
+#studio .labNav button:hover {
+  color: white;
+}
+#studio .labNav .here {
+  color: #adbcff;
+  font-weight: 650;
+  background: linear-gradient(transparent 45%, #526cff12);
+}
+.labNav .here:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: #8195ff;
+  box-shadow: 0 -3px 16px #5982ffb0;
+}
+#studio .rigOut {
+  margin-left: auto;
+  gap: 14px;
+}
+#studio .rigOut button {
+  font-size: clamp(13px, 1vw, 17px);
+  color: #d2ddf6;
+  min-height: 39px;
+  padding: 0 12px;
+}
+#studio .rigOut .outlined,
+#app .primary,
+.lab-popup .labPrimary,
+#studio .labPrimary {
+  background: linear-gradient(111deg, #4c7cff, #7459f4);
+  border: 1px solid #adb5ff4a;
+  box-shadow:
+    0 4px 23px #4769f32e,
+    inset 0 1px #ffffff17;
+  color: white;
+  font-weight: 600;
+}
+#studio .rigOut .outlined {
+  padding: 0 18px;
+}
+#studio .outlined:enabled:hover,
+#studio .labPrimary:enabled:hover,
+.lab-popup .labPrimary:hover {
+  background: linear-gradient(111deg, #6593ff, #876df6);
+  color: #fff;
+}
+#studio .labBody {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(324px, 25vw, 435px);
+  padding: 0 var(--gutter);
+  gap: var(--gutter);
+  background: radial-gradient(ellipse at 40% 47%, #253f68 0%, #121e3b 36%, #080f22 75%, #070b1a);
+}
+.labBody:before,
+.labBody:after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.labBody:before {
+  background: radial-gradient(#9cbaff30 0.82px, transparent 1px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(ellipse at 39% 56%, #000, transparent 68%);
+}
+.labBody:after {
+  background: var(--sky) center 49% / cover;
+  opacity: 0.24;
+  mix-blend-mode: screen;
+}
+#studio[data-rig='planets'] .labBody {
+  background:
+    radial-gradient(ellipse at 42% 43%, #133674, transparent 43%),
+    linear-gradient(147deg, #050a19 8%, #10123e 53%, #090f22 79%);
+}
+#studio[data-rig='planets'] .labBody:before {
+  background: var(--sky) center 47% / cover;
+  opacity: 0.91;
+  mask-image: none;
+}
+#studio[data-rig='planets'] .labBody:after {
+  background:
+    radial-gradient(ellipse at 36% 49%, #134e9936 0, transparent 49%),
+    radial-gradient(ellipse at 60% 83%, #6222e226, transparent 43%),
+    linear-gradient(0deg, #030816c7, transparent 24%, transparent 82%, #060c1cb8),
+    linear-gradient(93deg, #05091e82, transparent 22%, transparent 58%, #091026bf 96%);
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+#studio .labScene {
+  flex: auto;
+  display: flex;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0 0 clamp(16px, 2.7vh, 38px);
+  border-radius: 0;
+  overflow: visible;
+}
+.labScene:before {
+  display: none;
+}
+.rigHead {
+  position: absolute;
+  left: 0;
+  top: clamp(21px, 3.7vh, 56px);
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 7px #040718aa);
+}
+#studio .labMeta {
+  font-size: clamp(12px, 0.93vw, 16px);
+  color: #a6beff;
+  letter-spacing: 0.1em;
+  gap: 10px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.labMeta span {
+  color: #7382aa;
+  font-weight: 400;
+}
+.labMeta i {
+  width: 22px;
+  height: 2px;
+  background: linear-gradient(90deg, #5593ff, #a292ff);
+}
+#studio .labScene h1 {
+  font-size: clamp(31px, 2.58vw, 54px);
+  margin: 9px 0 4px;
+  letter-spacing: 0.055em;
+  font-weight: 700;
+  line-height: 1.32;
+}
+#studio .labIntro {
+  pointer-events: auto;
+  color: #c3cfea;
+  font-size: clamp(14px, 1.1vw, 20px);
+  padding: 0;
+  min-height: 22px;
+  background: none;
+  gap: 3px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: normal;
+  text-align: left;
+  max-width: min(34vw, 460px);
+}
+#studio .labIntro:hover {
+  color: #fff;
+}
+.labIntro svg {
+  opacity: 0.74;
+}
+#studio .rigScreen {
+  margin: 0 0 0 clamp(54px, 5.3vw, 102px);
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+#studio:not([data-rig='planets']) .rigScreen {
+  margin-top: clamp(75px, 13vh, 148px);
+}
+#studio .labTools,
+.labPlay,
+.rigConsole {
+  background: var(--glass);
+  border: 1px solid var(--line4);
+  box-shadow:
+    0 18px 48px #03061238,
+    inset 0 1px 0 #ffffff06;
+  backdrop-filter: blur(16px);
+}
+#studio .labTools {
+  position: absolute;
+  flex-direction: column;
+  top: 51.5%;
+  transform: translateY(-50%);
+  left: 0;
+  right: auto;
+  z-index: 3;
+  border-radius: 17px;
+  padding: 6px;
+  gap: 3px;
+}
+#studio .labTools button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  background: transparent;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  padding: 0;
+  width: clamp(48px, 3.64vw, 63px);
+  height: clamp(46px, 6vh, 70px);
+  font-size: clamp(11px, 0.85vw, 16px);
+  color: #c4d0ec;
+}
+#studio .labTools button span {
+  display: block;
+  line-height: 1.1;
+}
+#studio .labTools button.on {
+  border-color: #738bff46;
+  background: #637cff2c;
+  color: #a1bbff;
+}
+#studio .labTools button:hover {
+  background: #758cff2b;
+  color: #fff;
+}
+#studio .labTools svg {
+  width: clamp(17px, 1.38vw, 24px);
+  height: clamp(17px, 1.38vw, 24px);
+}
+.labTools i {
+  height: 1px;
+  background: var(--line4);
+  width: 58%;
+  margin: 3px 0;
+}
+#studio .rigCaption {
+  margin: 0 4px;
+  min-height: 0;
+  gap: 6px;
+  padding: 0 0 clamp(7px, 1.4vh, 18px);
+  line-height: 1.55;
+  pointer-events: none;
+}
+#studio .dragTip,
+.liveTime {
+  font-size: clamp(12px, 0.95vw, 16px);
+  color: #9eacca;
+  gap: 6px;
+  text-shadow: 0 2px 9px #020416;
+  font-weight: 450;
+}
+.liveTime {
+  color: #c8d9f6;
+  font-variant-numeric: tabular-nums;
+}
+#studio .labPlay {
+  display: flex;
+  gap: clamp(9px, 1.05vw, 22px);
+  padding: clamp(9px, 1.35vh, 18px) clamp(13px, 1.3vw, 24px);
+  border-radius: 17px;
+  background: linear-gradient(110deg, #1a2743d6, #101931d9);
+}
+#studio .labPlay button {
+  min-height: clamp(40px, 5.2vh, 62px);
+  padding: 8px 10px;
+  min-width: 0;
+  font-size: clamp(14px, 1.08vw, 19px);
+  color: #d5def5;
+  border: 0;
+  background: none;
+}
+#studio .labPlay button:hover {
+  background-color: #829cff1c;
+}
+#studio .labPlay .labPrimary {
+  min-width: clamp(119px, 9vw, 175px);
+  background: linear-gradient(112deg, #467eff, #745dff);
+  color: white;
+  border: 1px solid #adc2ff4f;
+  box-shadow: 0 4px 20px #4363f841;
+}
+#studio .labPlay .labPrimary svg {
+  fill: white;
+  width: 1.1em;
+}
+#studio .labPlay .labPrimary[title='重放实验'] svg {
+  fill: none;
+}
+#studio .labPlay [data-lab='rate'] {
+  min-width: 50px;
+  min-height: 33px;
+  padding: 4px 9px;
+  background: #9eb4ff10;
+  border: 1px solid var(--line4);
+}
+.seekText {
+  color: #c6d5f2;
+  min-width: 3em;
+  font-size: 14px;
+  text-align: right;
+}
+.labPlay i,
+.labMore i {
+  height: 21px;
+  width: 1px;
+  background: var(--line4);
+}
+#studio input[type='range'],
+.lab-popup input[type='range'] {
+  --track: linear-gradient(90deg, #517bff, #928aff var(--fill), #9fb6f338 var(--fill));
+  --thumb: 14px;
+  margin: 5px 0;
+}
+#studio input[type='range']::-webkit-slider-thumb {
+  background: white;
+  box-shadow:
+    0 0 0 4px #7897ff25,
+    0 0 12px #5876ffe6;
+  border: 2px solid #91a4ff;
+}
+#studio .rigConsole {
+  margin: clamp(16px, 2.7vh, 38px) 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
+  gap: var(--row);
+  padding: 0 var(--pad);
+  border-radius: 22px;
+  background: linear-gradient(142deg, #1c2845ed, #10182eef 68%);
+}
+.panelTabs {
+  border-bottom: 1px solid var(--line4);
+  gap: clamp(12px, 1.5vw, 31px);
+}
+#studio .panelTabs button {
+  position: relative;
+  gap: 6px;
+  background: none;
+  border-radius: 0;
+  color: #afbcda;
+  font-weight: 550;
+  font-size: clamp(14px, 1.05vw, 19px);
+  padding: 0;
+  height: clamp(51px, 6.8vh, 76px);
+}
+#studio .panelTabs [data-lab='defaults'] {
+  margin-left: auto;
+  width: 24px;
+}
+#studio .panelTabs .on {
+  color: white;
+}
+.panelTabs .on svg {
+  color: #94acff;
+}
+.panelTabs .on:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background: #8d9cff;
+  border-radius: 4px;
+  width: 100%;
+  box-shadow: 0 -3px 12px #628eff80;
+}
+#studio .rigFields {
+  grid-column: auto;
+  grid-row: auto;
+  display: flex;
+  gap: var(--row);
+}
+#studio .rigControl label {
+  font-size: clamp(14px, 1.04vw, 19px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: #e1e8fc;
+}
+#studio .rigControl output {
+  font-size: clamp(15px, 1.17vw, 20px);
+  color: #a5bdff;
+  font-weight: 600;
+  line-height: 1.25;
+  background: none;
+  padding: 0;
+}
+#studio .rigControl input[type='range'] {
+  margin: clamp(5px, 1vh, 14px) 0 2px;
+}
+.endpoints {
+  justify-content: space-between;
+  font-size: clamp(11px, 0.88vw, 15px);
+  color: #94a6c9;
+}
+.rigGravity {
+  gap: 8px;
+  margin-top: 10px;
+}
+#studio .rigGravity button {
+  background: #0e172d91;
+  border: 1px solid #b2bfff2b;
+  border-radius: 11px;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  color: #c7d4eb;
+  font-size: clamp(13px, 1vw, 18px);
+  padding: clamp(7px, 1.05vh, 14px) 3px;
+}
+.rigGravity img {
+  width: clamp(24px, 2.05vw, 36px);
+  height: auto;
+  filter: drop-shadow(0 0 6px #6aa7ff36);
+}
+#studio .rigGravity button.on {
+  border-color: #7896ffbc;
+  background: #405bb744;
+  color: #fff;
+  box-shadow: inset 0 0 18px #7389ff20;
+}
+#studio .rigResult {
+  display: block;
+  border-top: 1px solid var(--line4);
+  padding-top: var(--row);
+  margin-top: var(--row);
+}
+.rigResult h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(14px, 1.04vw, 19px);
+  font-weight: 550;
+  margin-bottom: 12px;
+}
+.rigResult h3 i {
+  width: 7px;
+  height: 7px;
+  background: #60e5ca;
+  box-shadow: 0 0 10px #41e8bb88;
+  border-radius: 50%;
+}
+.readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.readings > div {
+  background: linear-gradient(115deg, #1a3652a1, #172742a1);
+  border: 1px solid #8bc3f524;
+  padding: clamp(10px, 1.35vh, 20px) clamp(10px, 0.95vw, 19px);
+  border-radius: 13px;
+}
+.readings > div + div {
+  background: linear-gradient(115deg, #292957a1, #232347a1);
+}
+.readings small {
+  line-height: 1.2;
+  font-size: clamp(12px, 0.93vw, 17px);
+  color: #bacbe6;
+  gap: 6px;
+}
+.readings svg {
+  color: #62e2e5;
+}
+.readings > div + div svg {
+  color: #b3a3ff;
+}
+#studio .readings b {
+  font:
+    600 clamp(22px, 1.82vw, 35px)/1.2 'Segoe UI',
+    sans-serif;
+  color: #e5f8ff;
+  padding-top: 7px;
+  white-space: nowrap;
+  letter-spacing: -0.025em;
+}
+#studio .readings b i {
+  font-size: clamp(12px, 0.96vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #abbbd9;
+}
+.consoleActions {
+  gap: 10px;
+  margin-top: auto;
+}
+#studio .consoleActions button {
+  margin: 0;
+  min-height: clamp(40px, 5.3vh, 62px);
+  width: auto;
+  flex: 1;
+  padding: 5px 7px;
+  font-size: clamp(13px, 1.02vw, 18px);
+  color: #c8d6ff;
+  border: 1px solid #819bff4a;
+  background: #426adc26;
+}
+#studio .consoleActions button.labAdd {
+  color: white;
+  background: linear-gradient(112deg, #405fda, #6654dd);
+}
+#studio .consoleActions button:hover {
+  filter: brightness(1.21);
+}
+#studio .labMore {
+  display: flex;
+  border-top: 1px solid var(--line4);
+  padding: clamp(7px, 1vh, 15px) 0;
+  gap: 9px;
+}
+#studio .labMore button {
+  flex: 1;
+  color: #bac9e9;
+  font-size: clamp(13px, 1vw, 18px);
+  padding: 6px 3px;
+}
+.labMore i {
+  height: 16px;
+}
+.taskPage {
+  display: grid;
+  gap: var(--row);
+}
+#studio .labTasks {
+  display: block;
+}
+#studio .labTasks strong {
+  display: none;
+}
+#studio .labTasks > div {
+  margin: 0;
+}
+#studio .labTasks button {
+  flex: 1;
+  min-height: 34px;
+  background: #ffffff0b;
+  color: #c3d0ee;
+  font-size: 13px;
+}
+#studio .labTasks button.current {
+  color: #ffdb89;
+  background: #fcb45820;
+}
+#studio .labTasks button.done {
+  color: #7fe3d0;
+  background: #36c9ba20;
+}
+#studio .labFeedback {
+  border: none;
+  padding: 0;
+  line-height: 1.6;
+}
+.labFeedback p {
+  margin-top: 9px;
+}
+.taskReading {
+  color: #8edddc;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#studio .rigTabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.05vw, 23px);
+  background: linear-gradient(150deg, #10182e, #090f20 73%);
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line4);
+  padding: clamp(14px, 2.2vh, 31px) var(--gutter);
+  overflow: auto;
+  scrollbar-width: none;
+  order: 0;
+}
+#studio .rigTabs button {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(112deg, #202f4f80, #151f3a96);
+  border: 1px solid #a8bdff24;
+  border-radius: 15px;
+  padding: 0 12px 0 1px;
+  display: flex;
+  gap: clamp(8px, 0.79vw, 19px);
+  height: var(--reel);
+  justify-content: flex-start;
+  color: #e2ebff;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+#studio .rigTabs button:hover {
+  transform: translateY(-2px);
+  border-color: #a5b7ff87;
+  background-color: #293d69;
+}
+#studio .rigTabs button.on {
+  box-shadow:
+    0 0 19px #4866ff25,
+    inset 0 0 22px #435bf226;
+  background: linear-gradient(120deg, #2244779c, #2a3467d4);
+  border-color: #819aff;
+  color: white;
+}
+#studio .rigTabs button.on i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  top: 11px;
+  right: 11px;
+  background: #a5c5ff;
+  box-shadow: 0 0 9px #718aff;
+}
+.rigTabs img {
+  height: 100%;
+  width: 46%;
+  object-fit: cover;
+  border-radius: 13px 0 0 13px;
+  mask-image: linear-gradient(90deg, #000 65%, transparent 100%);
+}
+.rigTabs span,
+.chooseLab span {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 5px;
+}
+.rigTabs b {
+  font-size: clamp(14px, 1.11vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.rigTabs small,
+.chooseLab small {
+  font-size: clamp(11px, 0.87vw, 16px);
+  color: #9aaacb;
+}
+.rigTabs .on small {
+  color: #b2c4ff;
+}
+#studio .pPin {
+  border-radius: 7px;
+  background: #0e182bd9;
+  border-color: #8ba3ce52;
+  font-weight: 500;
+}
+#studio .pPin.scale {
+  background: none;
+}
+#studio .pPin.craft {
+  color: #d8e7ff;
+  letter-spacing: 0.1em;
+  background: none;
+  border: 0;
+  text-shadow: 0 2px 6px black;
+}
+#studio .pPin.altitude {
+  color: #ffdc83;
+  background: #151b32a6;
+  border: 1px solid #d0b77152;
+}
+#studio .pPin.ammeter {
+  font-family: monospace;
+  color: #66ffe7;
+  font-size: 17px;
+  letter-spacing: 0.07em;
+}
+#studio .inkTools {
+  top: auto;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px;
+  max-width: 99%;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+}
+#studio .inkTools button {
+  padding: 6px 8px;
+}
+#studio .inkTools [data-paint] {
+  background: var(--ink);
+  border: 3px solid #121c33;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  min-height: 0;
+}
+#studio .inkTools [data-paint].on {
+  outline: 2px solid white;
+  outline-offset: -1px;
+}
+#studio.theatre[open] {
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+#studio.theatre .labTop,
+#studio.theatre .rigConsole,
+#studio.theatre .rigTabs {
+  display: none;
+}
+#studio.theatre .labBody {
+  grid-template-columns: 1fr;
+}
+#studio.theatre .labPlay {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+}
+.chooseLab {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.lab-popup .chooseLab button {
+  border: 1px solid #8ca2ed38;
+  background: #23315480;
+  text-align: left;
+  padding: 10px;
+  gap: 12px;
+  justify-content: start;
+}
+.chooseLab img {
+  width: 40%;
+  border-radius: 9px;
+}
+.lab-popup,
+.lab-popup .modal-head,
+#modal,
+#modal .modal-head {
+  background: linear-gradient(135deg, #1a2744, #10182e);
+  border-color: #819cdf42;
+}
+#app header {
+  background: #0c1326;
+}
+#app nav [data-do='studio'] {
+  color: #acbcff;
+}
+#app .brand {
+  color: #f2f6ff;
+}
+#app .panel,
+#tools,
+#transport {
+  background: linear-gradient(130deg, #1a2747ec, #0e172edb);
+  border-color: #a6bbff36;
+}
+#modal .course button.launchRig {
+  background: #405bd52b;
+  color: #bbceff;
+  border: 1px solid #6687de5c;
+}
+
+@media (max-height: 860px) and (min-width: 901px) {
+  #studio[open] {
+    --row: clamp(11px, 1.7vh, 15px);
+    --reel: clamp(65px, 9.6vh, 85px);
+    --head4: clamp(58px, 8.1vh, 70px);
+    grid-template-rows: var(--head4) minmax(520px, 1fr) auto;
+  }
+  #studio .rigControl input[type='range'] {
+    margin: 3px 0 0;
+  }
+  #studio .rigConsole {
+    margin: clamp(12px, 2.22vh, 19px) 0;
+  }
+  #studio .labScene {
+    padding-bottom: clamp(12px, 2.22vh, 19px);
+  }
+  .rigResult h3 {
+    margin-bottom: 9px;
+  }
+  .rigGravity {
+    margin-top: 7px;
+  }
+  #studio .rigGravity button {
+    padding: 6px 4px;
+  }
+  #studio .panelTabs button {
+    height: 49px;
+  }
+  #studio .labMore {
+    padding: 6px 0;
+  }
+  #studio .rigTabs {
+    padding-block: clamp(11px, 1.95vh, 19px);
+  }
+  #studio .labTools {
+    top: 52%;
+  }
+  #studio .labTools button {
+    height: 45px;
+  }
+  .rigHead {
+    top: clamp(16px, 3vh, 32px);
+  }
+  #studio .labScene h1 {
+    margin-top: 6px;
+  }
+  #studio .labPlay {
+    padding-block: 9px;
+  }
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  #studio[open] {
+    --row: 10px;
+    --head4: 58px;
+    --reel: 65px;
+  }
+  #studio .rigConsole {
+    margin: 12px 0;
+  }
+  #studio .rigFields {
+    gap: 10px;
+  }
+  #studio .labTools button {
+    height: 41px;
+    gap: 3px;
+  }
+  #studio .readings > div {
+    padding-block: 8px;
+  }
+  #studio .labTools {
+    gap: 1px;
+  }
+  #studio .labMore {
+    padding-block: 4px;
+  }
+  #studio .rigCaption {
+    padding-bottom: 5px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1210px) {
+  #studio[open] {
+    --gutter: 18px;
+    --pad: 16px;
+  }
+  #studio .labTop {
+    gap: 26px;
+  }
+  .labNav {
+    gap: 14px;
+  }
+  #studio .labNav button {
+    padding: 0;
+    font-size: 13px;
+    gap: 5px;
+  }
+  #studio .rigOut {
+    gap: 6px;
+  }
+  #studio .labTools button {
+    width: 44px;
+  }
+  #studio .labPlay {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  #studio .labPlay button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  #studio .labPlay .labPrimary {
+    min-width: 101px;
+  }
+  #studio .rigTabs {
+    gap: 8px;
+  }
+  #studio .rigTabs button {
+    padding: 0;
+    gap: 1px;
+  }
+  #studio .rigTabs button.on i {
+    top: 6px;
+    right: 6px;
+    width: 4px;
+    height: 4px;
+  }
+  .rigTabs img {
+    width: 45%;
+  }
+  .rigTabs small {
+    font-size: 11px;
+  }
+  #studio .labScene h1 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 1050px) {
+  #studio .labNav button:not(.here) svg {
+    display: none;
+  }
+  #studio .rigOut [data-lab='pack'] span {
+    display: none;
+  }
+  #studio .labPlay [data-lab='history'] span {
+    display: none;
+  }
+  #studio .rigOut .outlined {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 900px) {
+  #studio[open] {
+    display: flex;
+    flex-direction: column;
+    --gutter: 16px;
+    --row: 16px;
+    --reel: 65px;
+    --head4: 58px;
+    overflow: auto;
+    background: #090f20;
+  }
+  #studio .labTop {
+    order: 0;
+    gap: 16px;
+    flex: none;
+  }
+  #studio .rigOut {
+    gap: 6px;
+  }
+  #studio .rigOut button {
+    min-height: 35px;
+    padding: 5px 7px;
+  }
+  #studio .labBrand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  #studio .labNav {
+    gap: 13px;
+    margin-left: auto;
+  }
+  #studio .labNav button {
+    font-size: 13px;
+    padding: 0;
+  }
+  #studio .rigOut button[data-lab='exit'] span {
+    display: block;
+  }
+  #studio .labBody {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 0;
+    background-attachment: fixed;
+  }
+  #studio .labBody:before {
+    background-position: center top;
+    background-size: auto 75vh;
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(#000 36%, transparent 80%);
+  }
+  #studio .rigTabs {
+    order: 0;
+    display: flex;
+    flex: none;
+    padding: 10px var(--gutter);
+    gap: 9px;
+    scroll-snap-type: x proximity;
+  }
+  #studio .rigTabs button {
+    flex: 0 0 147px;
+    border-radius: 12px;
+    gap: 4px;
+    padding: 0;
+    scroll-snap-align: center;
+  }
+  #studio .rigTabs button.on i {
+    top: 6px;
+    right: 6px;
+    width: 4px;
+    height: 4px;
+  }
+  #studio .labScene {
+    height: clamp(475px, 56dvh, 680px);
+    min-height: 0;
+    padding-bottom: 12px;
+    flex: none;
+  }
+  #studio .rigConsole {
+    margin: 0 0 25px;
+    gap: 15px;
+    overflow: visible;
+    grid-template-columns: none;
+  }
+  #studio .controlPage {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: 28px;
+  }
+  #studio .rigResult {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  #studio .labTools {
+    top: 53%;
+    gap: 2px;
+  }
+  #studio .labTools button {
+    height: 40px;
+    gap: 3px;
+    width: 43px;
+  }
+  #studio .labPlay {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  #studio .labPlay [data-lab='history'] span {
+    display: block;
+  }
+  #studio .labIntro {
+    max-width: 74vw;
+    font-size: 13px;
+  }
+  #studio .labScene h1 {
+    margin: 4px 0;
+    font-size: 27px;
+  }
+  #studio .rigHead {
+    top: 15px;
+  }
+  #studio .rigScreen {
+    margin: 57px 0 0 40px;
+  }
+  #studio:not([data-rig='planets']) .rigScreen {
+    margin-top: 88px;
+  }
+  #studio .rigCaption {
+    padding-bottom: 7px;
+  }
+  #studio.theatre .labBody,
+  #studio.theatre .labScene {
+    height: 100dvh;
+  }
+  .chooseLab {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 740px) {
+  #studio[open] {
+    --head4: 53px;
+    --gutter: 12px;
+    --reel: 55px;
+    --row: 13px;
+  }
+  #studio .labTop {
+    gap: 6px;
+    justify-content: start;
+  }
+  #studio .labBrand {
+    font-size: 16px;
+  }
+  #studio .labBrand em {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  #studio .rigOut button[data-lab='exit'] span,
+  #studio .labNav button span,
+  #studio .labNav button.here {
+    display: none;
+  }
+  #studio .labNav button:not(.here) svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  #studio .labNav {
+    gap: 3px;
+  }
+  #studio .labNav button {
+    padding: 5px 7px;
+  }
+  #studio .rigOut {
+    margin-left: 0;
+    gap: 2px;
+  }
+  #studio .labTop .rigOut button {
+    padding: 0 8px;
+  }
+  #studio .labPlay {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  #studio .labPlay button {
+    padding: 4px 7px;
+    font-size: 13px;
+    gap: 4px;
+    min-height: 36px;
+  }
+  #studio .labPlay .labPrimary {
+    min-width: 96px;
+  }
+  #studio .labPlay button[data-lab='rate'] {
+    min-width: 39px;
+    background: none;
+    border: 0;
+  }
+  #studio .labPlay [data-lab='history'] span,
+  .seekText,
+  .labPlay i {
+    display: none;
+  }
+  #studio .labScene {
+    height: clamp(420px, 53dvh, 570px);
+  }
+  #studio .rigScreen,
+  #studio:not([data-rig='planets']) .rigScreen {
+    margin: 85px 0 0;
+  }
+  #studio .labTools {
+    left: auto;
+    top: 13px;
+    right: 0;
+    padding: 3px;
+    flex-direction: row;
+    transform: none;
+    gap: 2px;
+    border-radius: 12px;
+  }
+  #studio .labTools button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    min-height: 0;
+    border-radius: 9px;
+  }
+  #studio .labTools button span,
+  .labTools i {
+    display: none;
+  }
+  #studio .labScene h1 {
+    font-size: 23px;
+  }
+  #studio .labIntro {
+    max-width: 96vw;
+    font-size: 12px;
+  }
+  #studio .labMeta {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .labMeta i {
+    width: 13px;
+  }
+  #studio .rigCaption {
+    justify-content: center;
+    font-size: 12px;
+    gap: 0;
+  }
+  #studio .dragTip {
+    display: none;
+  }
+  #studio .controlPage {
+    display: block;
+  }
+  #studio .rigResult {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line4);
+  }
+  #studio .rigConsole {
+    border-radius: 17px;
+    gap: 12px;
+  }
+  .rigGravity img {
+    width: 24px;
+  }
+  #studio .rigControl input[type='range'] {
+    margin: 4px 0 0;
+  }
+  #studio .rigTabs {
+    padding: 8px var(--gutter);
+    gap: 7px;
+  }
+  #studio .rigTabs button {
+    flex-basis: 127px;
+    gap: 2px;
+  }
+  #studio .rigTabs b {
+    font-size: 13px;
+  }
+  .rigTabs small {
+    font-size: 10px;
+  }
+  #studio .pPin.ammeter {
+    font-size: 12px;
+  }
+  #studio .inkTools button {
+    padding: 4px;
+    min-height: 29px;
+    font-size: 12px;
+  }
+  .sheetActions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .lab-popup .sheetActions button {
+    padding: 8px 9px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .lab-popup .chooseLab button {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chooseLab img {
+    width: 100%;
+  }
+}
+@media (max-width: 425px) {
+  #studio .labTop,
+  .labNav {
+    gap: 2px;
+  }
+  #studio .labNav button {
+    padding: 4px 6px;
+  }
+  #studio .labTop .rigOut button {
+    padding: 0 5px;
+  }
+  #studio .labTools button {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (max-width: 366px) {
+  #studio .labBrand em {
+    display: none;
+  }
+  #studio .labNav button {
+    padding: 4px;
+  }
+  #studio .labBrand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  #studio .labTools button {
+    width: 26px;
+  }
+  #studio .labTools svg {
+    width: 15px;
+  }
+  #studio .panelTabs button {
+    font-size: 13px;
+  }
+  #studio .labPlay .labPrimary {
+    min-width: 86px;
+  }
+  #studio .rigConsole {
+    padding-inline: 11px;
+  }
+  .readings {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #studio *,
+  #studio[open],
+  .lab-popup[open] {
+    transition: none;
+    animation: none;
+  }
+}
+.sweepHead,
+.probeValues,
+.sweepHead label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sweepHead select,
+#conclusion {
+  border-radius: 10px;
+  border: 1px solid #8490f357;
+  color: #e0ecff;
+  background: #0f1933;
+  font: inherit;
+  padding: 9px 12px;
+}
+.sweepHead span {
+  margin-left: auto;
+  color: #80e5ef;
+}
+.labSheet .sweepConditions {
+  margin: 15px 0;
+}
+.scanChart {
+  background: #0a142bcc;
+  border: 1px solid #819de544;
+  border-radius: 15px;
+  overflow: hidden;
+  cursor: crosshair;
+}
+.scanChart svg {
+  display: block;
+  fill: #bcd0f6;
+  font:
+    15px 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+  width: 100%;
+}
+.lab-popup #probe {
+  margin: 14px 0;
+}
+.probeValues > div {
+  padding: 12px;
+  flex: 1;
+  border: 1px solid #7b9ce536;
+  background: #829dff0e;
+  color: #a6bce6;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.probeValues b {
+  display: block;
+  margin-top: 4px;
+  font-size: 19px;
+  color: white;
+}
+.probeValues > div:first-child b {
+  color: #ffcc80;
+}
+.sweepInsight {
+  margin-top: 14px;
+}
+#conclusion {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 136px;
+  margin: 10px 0;
+}
+@media (max-width: 600px) {
+  .sweepHead,
+  .sweepHead label,
+  .probeValues {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .sweepHead select,
+  .probeValues > div {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .sweepHead span {
+    display: none;
+  }
+  .probeValues b {
+    font-size: 13px;
+  }
+  .scanChart svg {
+    font-size: 18px;
+  }
+}
+#studio .rigCaption [data-lab='dual'] {
+  font-size: clamp(12px, 0.94vw, 16px);
+  min-height: 29px;
+  padding: 5px 12px;
+  color: #c3d5ff;
+  border-radius: 9px;
+  border: 1px solid #8ca3ed50;
+  background: #26376294;
+  gap: 7px;
+}
+#studio .rigCaption [data-lab='dual']:hover,
+#studio .rigCaption [data-lab='dual'].on {
+  background: #44508fac;
+  color: #fff;
+  border-color: #97aaffba;
+}
+#studio[data-rig='planets'] .liveTime {
+  margin-left: auto;
+  margin-right: 10px;
+}
+#studio .rigControl #value-peer,
+#studio .dualRead > div + div b {
+  color: #ffd28a;
+}
+#studio .dualRead > div + div {
+  background: #ffb95c0c;
+  border-color: #ffcf9238;
+}
+#studio .dualRead small {
+  font-size: clamp(11px, 0.85vw, 16px);
+}
+#studio .labPlay [data-lab='history'] {
+  border: none;
+  background: transparent;
+}
+#studio .labPlay .seekText {
+  min-width: 3em;
+  width: auto;
+  text-align: center;
+  font-size: 13px;
+}
+#studio .labPlay button[data-lab='rate'] {
+  min-width: 50px;
+}
+#studio .rigConsole [hidden],
+#studio .rigCaption button[hidden] {
+  display: none;
+}
+#studio .panelTabs button:hover {
+  color: #d8e7ff;
+}
+@media (min-width: 901px) and (min-height: 861px) and (max-height: 960px) {
+  #studio[open] {
+    --row: 1.94vh;
+  }
+  #studio .labMore {
+    padding-block: 7px;
+  }
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  #studio[data-rig='lever'] .endpoints {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  #studio[data-rig='planets'] .dragTip {
+    display: none;
+  }
+  #studio[data-rig='planets'] .liveTime {
+    margin-left: 0;
+  }
+}
+@media (max-width: 740px) {
+  #studio .rigCaption [data-lab='dual'] {
+    font-size: 11px;
+    padding: 4px 7px;
+    gap: 4px;
+    min-height: 26px;
+  }
+  #studio[data-rig='planets'] .liveTime {
+    margin-left: 2px;
+    margin-right: auto;
+    font-size: 11px;
+  }
+  #studio .rigCaption [data-lab='dual'] svg {
+    width: 14px;
+  }
+  #studio .labPlay button[data-lab='rate'] {
+    min-width: 35px;
+  }
+}
+@media (max-width: 370px) {
+  #studio .rigCaption [data-lab='dual'] svg {
+    display: none;
+  }
+  #studio[data-rig='planets'] .liveTime {
+    font-size: 10px;
+  }
+}
+#studio .rigCaption [data-lab='dual'] {
+  pointer-events: auto;
+}
+#studio.predicting [data-lab='focus'] {
+  display: none;
+}
+#studio.teaching .rigScreen canvas:not(.labInk) {
+  cursor: grab !important;
+}
+#studio .rigControl input#knob-peer {
+  --track: linear-gradient(90deg, #f99560, #ffcf8a var(--fill), #9fb6f338 var(--fill));
+}
+#studio #knob-peer::-webkit-slider-thumb {
+  border-color: #ffd090;
+  box-shadow: 0 0 9px #ffad55aa;
+}
+#studio .rigTabs img {
+  object-fit: contain;
+  mask-image: linear-gradient(90deg, #000 77%, transparent 100%);
+}
+#studio .labMore {
+  gap: 4px;
+}
+#studio .labMore button {
+  gap: 5px;
+  padding-inline: 0;
+  font-size: clamp(13px, 0.98vw, 16px);
+}
+#studio .labMore button:first-child {
+  color: #a4bbff;
+}
+#studio .labMore svg {
+  width: 1.14em;
+  height: 1.14em;
+}
+#studio.teaching .rigConsole > :not(.tutor),
+#studio.teaching [data-lab='dual'],
+#studio.teaching [data-lab='pack'],
+#studio.teaching [data-lab='history'],
+#studio.teaching .labPlay > i {
+  display: none;
+}
+#studio.predicting .rigCaption,
+#studio.predicting .labPlay {
+  visibility: hidden;
+  pointer-events: none;
+}
+#studio .tutor {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--row);
+  padding: var(--pad) 0;
+}
+.tutorTitle,
+.tutorSteps,
+.tutorFoot > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.tutorTitle b {
+  font-weight: 650;
+  font-size: 18px;
+}
+#studio .tutorTitle button {
+  font-size: 13px;
+  padding: 4px 8px;
+  background: #c1ceff11;
+}
+.tutorSteps span {
+  flex: 1;
+  border-top: 3px solid #b3c6ff20;
+  padding: 7px 0;
+  font-size: 13px;
+  text-align: center;
+  color: #9aa8c7;
+}
+.tutorSteps .passed {
+  border-color: #8a9bff;
+  color: #ccd7ff;
+}
+.tutorBody h3 {
+  font-size: clamp(18px, 1.4vw, 25px);
+  line-height: 1.57;
+}
+.tutorBody p,
+.teachValue span {
+  font-size: clamp(14px, 1.03vw, 19px);
+  color: #becee9;
+  line-height: 1.8;
+  margin-top: 9px;
+}
+.tutorFoot {
+  margin-top: auto;
+}
+.tutorFoot small {
+  display: block;
+  color: #a7b6d1;
+  margin: 0 0 10px;
+}
+.tutorFoot .labPrimary {
+  flex: 1;
+}
+#studio .picks button,
+.teachValue {
+  width: 100%;
+  display: flex;
+  justify-content: start;
+  gap: 11px;
+  text-align: left;
+  background: #a2baff0a;
+  border: 1px solid #a9bbff35;
+  padding: 12px 14px;
+  border-radius: 13px;
+  margin-top: 14px;
+  white-space: normal;
+}
+#studio .picks button[aria-pressed='true'],
+#studio .picks button:hover {
+  background: #627cff35;
+  color: white;
+  border-color: #889eff;
+}
+.picks b {
+  color: #aabaff;
+  font-size: 16px;
+}
+.teachValue {
+  display: block;
+  font-size: 14px;
+  color: #b3c6f3;
+}
+.teachValue span {
+  display: block;
+  color: #91efdc;
+  margin-top: 4px;
+}
+.teachValue + .teachValue span {
+  color: #ffd08c;
+}
+@media (max-height: 800px) {
+  .tutorBody h3 {
+    font-size: 17px;
+  }
+  .tutorBody p,
+  .teachValue span {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .teachValue {
+    margin-top: 8px;
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 374px) {
+  #studio .labMore button {
+    font-size: 12px;
+  }
+}

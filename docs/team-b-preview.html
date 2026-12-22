@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'">
+<title>星穹课堂 · 探索</title>
+<style>
+/* Use the browser's type for lesson text. The canvas is reserved for the model. */
+:root{color-scheme:light;--ink:#172437;--dim:#53667d;--line:#e3ebf3;--blue:#0864dd;--accent:#0864dd;--pale:#eaf3ff;--top:64px;--nav:242px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer;touch-action:manipulation}
+button,select{min-height:42px;padding:7px 14px;font-weight:550;background:white;border-radius:12px;border:1px solid var(--line)}
+button:disabled{cursor:default;opacity:.41}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #69acff;outline-offset:2px}
+canvas:focus-visible,#contents button:focus-visible,#shelves button:focus-visible{outline-offset:-3px}
+button[aria-pressed=true]:not(.correct):not(.incorrect){background:var(--pale);color:var(--accent);border-color:transparent}
+button.primary{color:white;background:var(--accent);border:0}
+.quiet{background:transparent;border:0;color:var(--blue)}
+h1,h2,h3,p,figure{margin:0}
+h2,h3{line-height:1.3;letter-spacing:-.015em}
+h2{font-size:clamp(24px,2.15vw,34px)}
+h3{font-size:17px}
+svg{display:block;flex-shrink:0}
+button svg,.label svg,summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.spacer{flex:1;min-width:0}
+.group,.row,.tool-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mobile,#shade,#present-title,#find,.home #back,.home #folder,.home #focus,.home #prev,.home #next,.focus #folder{display:none}
+#error{color:#a13916;padding:32px}
+/* Navigation stays visible in every mode. */
+header{min-height:var(--top);display:flex;align-items:center;gap:8px;position:sticky;z-index:4;top:0;padding:6px clamp(18px,2.6vw,48px);background:#fffffff2;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+header>svg{height:33px;width:33px}
+header button,.home #find{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;border:0;padding:7px 12px;white-space:nowrap;background:transparent;color:#334862}
+header .brand{font-weight:700;font-size:20px;letter-spacing:.022em;color:var(--ink);padding:0 12px 0 2px}
+#back{color:var(--blue)}
+#folder{background:#f3f6fa}
+#focus,#resume{border-radius:22px;padding:8px 16px;color:var(--blue);background:var(--pale)}
+#focus[aria-pressed=true]{background:var(--blue);color:#fff}
+#find{color:#3a506d}
+#resume-label{font-size:14px;color:var(--dim);margin-left:22px}
+#prev,#next{gap:1px;padding:7px 10px}
+#prev+#next{margin-left:-5px}
+#present-title{font-size:17px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+/* Exploration desk */
+#landing{max-width:1410px;padding:0 clamp(20px,5vw,84px);margin:auto}
+.intro{display:grid;grid-template-columns:1fr 1.16fr;align-items:center;min-height:clamp(340px,33vw,490px);position:relative;overflow:hidden}
+.intro-copy{padding:18px 0 22px 5%;position:relative;z-index:1}
+.eyebrow{font-size:15px;color:var(--accent);letter-spacing:.045em;font-weight:600}
+#welcome{font-size:clamp(38px,4.35vw,67px);line-height:1.24;font-weight:700;letter-spacing:-.045em;margin:12px 0 16px}
+#showcase-hook{color:#4e6279;line-height:1.62;font-size:clamp(17px,1.45vw,21px);white-space:pre-line}
+.showcase-actions{margin-top:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#enter{border-radius:28px;font-size:16px;padding:12px 25px}
+#showcase-tip{color:#556b85;font-size:14px;line-height:1.45}
+#hero{position:relative;padding:0;border:0;width:100%;max-width:660px;background:#fff;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}
+#hero:active,#hero:active canvas{cursor:grabbing}
+#globe-cover{width:100%;height:auto;aspect-ratio:512/380;cursor:grab;touch-action:pan-y}
+.catalogue{border-top:1px solid var(--line);padding-top:24px}
+.topline,.shelf-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.topline h2{font-size:27px}
+#discover,#search{border:1px solid transparent;background:#f1f5f9;border-radius:22px;min-width:270px;padding:10px 18px;font-size:15px;color:var(--ink)}
+#discover::placeholder,#search::placeholder{color:#627489}
+.shelf-row{margin:17px 0 23px}
+#shelves{gap:5px}
+#shelves button{border:0;border-radius:24px;font-size:15px;font-weight:550;padding:8px 17px;color:#4d6075}
+#shelves button[aria-pressed=true]{background:#172535;color:white}
+#shelf-count{font-size:14px;color:var(--dim);white-space:nowrap}
+#shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px}
+#shelf-grid button{padding:0;border:0;text-align:left;display:block;min-width:0;border-radius:18px;background:transparent}
+#shelf-grid figure{overflow:hidden;border:1px solid #e8eef5;background:#fff;border-radius:19px;position:relative}
+#shelf-grid canvas{display:block;width:100%;height:auto;aspect-ratio:1.8;cursor:pointer}
+#shelf-grid strong{display:block;font-size:18px;font-weight:620;letter-spacing:-.012em;line-height:1.5;margin:11px 5px 3px}
+#shelf-grid small{display:block;color:#5c7087;font-weight:450;margin:0 5px 9px;font-size:14px}
+#more{display:block;margin:24px auto;border-radius:24px;min-width:150px;color:var(--blue)}
+footer{border-top:1px solid var(--line);margin-top:52px;padding:20px 0 42px;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+/* Course index */
+main{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);max-width:1880px;margin:auto}
+nav{display:flex;flex-direction:column;gap:13px;min-width:0;height:calc(100dvh - var(--top));top:var(--top);position:sticky;padding:16px 11px;border-right:1px solid #e6eef6;background:#f8fafd}
+#subjects{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#subjects button{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:15px;padding:8px;border:0;background:transparent;font-weight:600}
+#subjects small{font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim);font-weight:500}
+#subjects button[aria-pressed=true]{background:#e4efff;color:#1456ab}
+#search{border-radius:12px;width:100%;min-width:0;background:#edf2f7;padding:9px 12px}
+#count{font-size:13px;color:#566a82;padding-left:8px;margin-top:2px}
+#contents{overflow:auto;scrollbar-width:thin;flex:1;min-height:0;overscroll-behavior:contain;scroll-padding:20px 0}
+#contents button{border:0;display:flex;align-items:baseline;text-align:left;width:100%;font-size:15px;font-weight:450;line-height:1.55;padding:10px 8px;gap:7px;margin:1px 0;border-radius:10px;background:transparent;color:#374962}
+#contents button[aria-current=true]{background:#e5f0fe;color:#074fbd;font-weight:600}
+#contents small{font-size:12px;color:#627b97;min-width:22px;font-variant-numeric:tabular-nums}
+#contents button[aria-current=true] small{color:inherit}
+#contents .done{margin-left:auto;color:#068363}
+.folded nav,.focus nav,.focus .stack,.focus #titleBlock,.focus #touch,.focus #map-info{display:none}
+.folded main,.focus main,.focus .layout{display:block}
+.folded main{max-width:1580px}
+.focus #present-title{display:inline-block}
+.review{min-width:0;padding:clamp(15px,2.1vh,24px) clamp(17px,2.15vw,39px) 28px}
+.focus .review{margin:auto;padding:10px clamp(10px,2vw,35px) 18px;max-width:clamp(990px,calc(152dvh + 8px),1660px)}
+#titleBlock{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:center;margin-bottom:14px}
+#name:focus{outline:none}
+.meta{color:#576e88;font-size:14px;letter-spacing:.012em;font-variant-numeric:tabular-nums;font-weight:500;border-left:1px solid #cedbe9;padding-left:16px}
+#question{flex:100%;font-size:17px;line-height:1.55;color:#4b607b}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,20vw,320px);gap:clamp(18px,2.1vw,36px);align-items:start}
+.panel,.stack{min-width:0;background:white}
+.stack{display:grid;gap:18px;padding:12px 2px 0 clamp(14px,1.75vw,30px);border-left:1px solid var(--line)}
+.compact+.compact{border-top:1px solid var(--line);padding-top:15px}
+.label,.compact summary{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.45;font-weight:600;color:var(--ink)}
+.label{margin-bottom:10px}
+.label svg,summary svg{width:21px;height:21px;color:var(--accent)}
+#guide{color:#465c76;line-height:1.75}
+.note{font-size:14px;color:var(--dim);margin-top:10px}
+#challenge button{line-height:1.55;text-align:left;padding:11px 12px;font-size:15px;font-weight:500}
+#compare-task{margin-top:17px;padding-top:16px;border-top:1px solid var(--line);line-height:1.65}
+#compare-step{font-size:15px;font-weight:600;color:var(--accent)}
+#compare-tip{margin:6px 0 12px}
+#keep{font-size:14px;border-radius:22px}
+#keep:disabled{color:#44576e;background:#f1f4f8;opacity:1;border:0}
+#exam summary{list-style:none;min-height:42px}
+#exam summary::-webkit-details-marker{display:none}
+#exam summary:after{content:'';display:inline-block;width:7px;height:7px;border-right:1.7px solid #55708e;border-bottom:1.7px solid #55708e;transform:rotate(45deg);margin:0 7px 3px auto;flex-shrink:0}
+#exam[open]>summary:after,#explain[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#quiz{margin-top:12px;line-height:1.6}
+#options{display:grid;gap:8px;margin:15px 0 10px}
+#options button{display:flex;align-items:center;gap:10px;line-height:1.5;text-align:left;font-size:15px;font-weight:500;padding:10px 11px;min-height:49px}
+#options b{background:#edf2f7;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;flex-shrink:0;font-size:14px}
+#options .correct{color:#006849;border-color:#34b785;background:#e7f9f1}
+#options .incorrect{color:#a13916;border-color:#e7aa82;background:#fff5ed}
+#feedback{font-size:15px;margin-top:10px;font-weight:600}
+#explain{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#explain summary{color:var(--accent);font-size:15px}
+details p{line-height:1.75;margin-top:8px;font-size:15px}
+/* One model and one set of live readings, also used in side-by-side comparison. */
+.stage,.frame{min-width:0;background:#fff}
+.frame{overflow:auto;position:relative;overscroll-behavior-x:contain;scrollbar-width:thin}
+.instrument{min-width:0;background:white;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:var(--frame-ratio,900/520);touch-action:pan-y;cursor:ew-resize}
+canvas.orbit,#board.direct{touch-action:none;cursor:grab}
+canvas.orbit:active{cursor:grabbing}
+#board.direct{cursor:crosshair}
+#lens{margin:auto;width:100%;min-width:0}
+.frame.zoom #lens{aspect-ratio:var(--canvas-aspect);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;max-height:70dvh}
+.frame.zoom #lens #board{width:var(--zoom);max-width:none;touch-action:pan-x pan-y;cursor:grab}
+.frame.zoom #lens #board:active{cursor:grabbing}
+.instrument figcaption{padding:10px 4px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.instrument figcaption small{display:block;color:var(--dim);font-size:14px}
+.instrument figcaption strong{font-size:clamp(19px,2.1vw,25px);font-weight:600;letter-spacing:-.018em;line-height:1.35}
+.instrument figcaption div:first-child strong{color:var(--accent)}
+.instrument figcaption p{grid-column:1/-1}
+.instrument figcaption p:empty,.derivation{display:none}
+.reading-extra{color:#007464;font-weight:600;white-space:pre-wrap}
+.reading-caption{color:#455b74}
+.reading-step{font-weight:600;color:var(--accent)}
+.condensed:not(.story):not(.bench) figcaption>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.bench .instrument{display:grid;grid-template-columns:minmax(0,1fr) clamp(198px,27%,318px);align-items:center;gap:16px}
+.bench #lens{width:100%;margin:auto;max-width:clamp(420px,calc(152.25dvh - 511px),1200px)}
+.bench .instrument figcaption{display:flex;flex-direction:column;gap:14px;padding:14px 3px 14px 0}
+.bench .instrument figcaption>div+div{padding:13px 0 0;border-top:1px solid var(--line)}
+.bench .instrument figcaption strong{display:block;font-size:clamp(21px,1.85vw,30px);letter-spacing:-.02em;line-height:1.35;margin-top:4px}
+.bench .instrument figcaption small{font-size:15px}
+.bench .reading-caption{font-size:15px;line-height:1.6}
+.bench.proof .reading-step,.bench.proof+.controls .guide-step{display:none}
+.bench.proof .derivation{display:grid;gap:2px;margin-top:-4px}
+.bench.proof .derivation button{background:transparent;display:flex;align-items:center;gap:8px;width:100%;min-height:36px;border:0;border-radius:9px;padding:6px 3px;font-size:15px;font-weight:500;line-height:1.55;text-align:left;color:#425977}
+.bench.proof .derivation button span:first-child{display:grid;place-items:center;min-width:23px;height:23px;border-radius:50%;font-size:13px;font-weight:600;background:#eaf3ff;color:#085fcf}
+.bench.proof .derivation button[aria-pressed=true]{color:var(--accent);font-weight:600}
+.bench.proof .derivation button[aria-pressed=true] span:first-child{background:var(--accent);color:white}
+#pair-label{display:grid;grid-template-columns:1fr 1fr;gap:1px;font-size:14px;color:var(--dim);background:#f1f5fa;font-weight:600;text-align:center;border-radius:13px;padding:8px 0;margin-bottom:8px}
+#pair-label span+span{color:var(--accent)}
+.frame.paired{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;background:var(--line);gap:1px;border-bottom:1px solid var(--line)}
+.frame.paired figure{align-self:stretch}
+.frame.paired .instrument figcaption{padding:12px 14px}
+.frame.paired .instrument strong{font-size:18px}
+#reference{cursor:default;touch-action:pan-y}
+.frame.diagram figcaption{grid-template-columns:auto 1fr;align-items:center;gap:18px}
+.frame.diagram figcaption p{grid-column:auto}
+.focus .bench #lens{max-width:clamp(490px,calc(152.25dvh - 369px),1270px)}
+.focus .bench .instrument{gap:22px;grid-template-columns:minmax(0,1fr) clamp(238px,25%,360px)}
+.focus .bench .instrument figcaption{gap:18px}
+.focus .bench .instrument figcaption strong{font-size:clamp(25px,2.6vw,38px)}
+.focus .bench .instrument figcaption small,.focus .bench .reading-caption,.focus .bench .instrument figcaption .reading-extra,.focus .derivation button{font-size:clamp(16px,1.35vw,22px)}
+/* Reading */
+.frame.story .instrument :is(#lens,#reference){width:min(100%,360px);margin:12px auto;cursor:ew-resize}
+.frame.story .instrument figcaption{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 2px 16px}
+.frame.story:not(.paired) .instrument{display:grid;grid-template-columns:minmax(175px,37%) minmax(0,1fr);align-items:center;gap:clamp(13px,1.6vw,24px);padding:4px 0 10px}
+.story .instrument .story-line{font-size:clamp(17px,1.38vw,22px);line-height:1.45;padding:10px 13px;text-align:left;width:100%;font-weight:450;border:0;display:flex;align-items:baseline;gap:11px}
+.story .instrument button.story-line[aria-pressed=true],.story .instrument p.story-line[aria-pressed=true]{color:var(--ink);background:#eff5fe}
+.story .instrument mark{border-radius:4px;background:#ffecac;color:inherit}
+.story .instrument .story-line>span:first-child{font-size:13px;color:var(--dim);font-weight:600;min-width:15px}
+.story .instrument .reading-extra{font-size:15px;line-height:1.55;margin:0 13px 5px}
+.story .instrument .reading-extra strong{display:block;color:var(--ink);font-size:clamp(21px,1.7vw,29px);margin-bottom:4px}
+.story .instrument .image-prompt{text-align:left;font-size:16px;color:var(--accent);font-weight:600;line-height:1.6;padding:6px 12px}
+.story .instrument .story-line.match-answer{background:#eef9f4;color:#006946}
+.story .instrument .story-line.match-wrong{background:#fff4ee;color:#993e16}
+.story .instrument .story-line.match-answer:disabled{opacity:1}
+.focus .story:not(.paired) .instrument #lens{width:100%}
+.focus .story:not(.paired) .instrument .story-line{font-size:clamp(19px,1.8vw,26px)}
+#evidence{padding:12px 16px;font-weight:550;font-size:16px;background:#f1f5ff;border-radius:14px;line-height:1.65;margin-top:12px}
+#word-bank:not(:empty){margin-top:12px}
+#word-feedback:empty{display:none}
+.wrong-word{color:#a23710;background:#fff1ec}
+/* The player uses native range semantics and the same controls on all screens. */
+.controls{padding:14px 0 0;border-top:1px solid var(--line);margin-top:8px}
+.playback{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:17px}
+.transport{min-width:0}
+.mode{font-size:15px;font-weight:600;color:var(--ink)}
+.playback .row{gap:3px 8px;align-items:baseline}
+#play{min-width:80px;font-size:15px;border:0;border-radius:24px;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:11px 17px}
+#play::before{content:'';width:11px;height:13px;display:inline-block;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#play[aria-pressed=true]{color:#fff;background:var(--accent)}
+#play[aria-pressed=true]::before{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+.scrub{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:10px}
+.playback .square{border:0;border-radius:50%;padding:0;background:#f1f5f9;min-width:36px;min-height:36px;width:36px;height:36px;color:var(--accent);font-size:20px;line-height:1;font-weight:470}
+.ends{display:flex;justify-content:space-between;color:var(--dim);gap:12px;margin:0 46px;font-size:13px}
+.track{display:block;cursor:pointer;accent-color:var(--accent);width:100%;height:35px;margin:0;padding:0}
+#status{font-size:14px;color:#415975;line-height:1.45;font-variant-numeric:tabular-nums}
+.frame.condensed+.controls #status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+#viewbar,.instruments,#settings{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#viewbar{margin:12px 0 0}
+#viewbar button{font-size:14px;border-radius:11px;min-height:41px;border:1px solid #dfe8f2;font-weight:540;padding:7px 12px}
+#viewbar button[aria-pressed=true]{background:var(--pale);color:var(--accent);border-color:transparent}
+#viewbar:empty,.bench.proof+.controls #viewbar:not(:has(:not(.guide-step):not([hidden]))){display:none}
+.fine{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--dim);min-height:43px}
+.fine input{accent-color:var(--accent);width:132px;cursor:pointer}
+#touch{line-height:1.6;margin-top:10px;font-size:14px;color:#4a637d}
+.instruments{margin-top:12px;padding-top:6px;border-top:1px solid #edf1f5}
+.instruments button,#settings button,#settings select{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:550;border-radius:13px;padding:7px 11px;border:0;min-height:40px;background:#f4f7fb}
+.instruments button{color:var(--accent);background:transparent}
+#display{color:#3d506a}
+#display-hint:empty{display:none}
+#display-hint{color:var(--accent)}
+#display[aria-expanded=true]{background:var(--pale);color:var(--accent)}
+#settings{gap:9px 20px;padding:12px 0 0}
+.tool-line{gap:6px;margin:0;font-size:14px;color:var(--dim)}
+.tool-line button,.tool-line select{color:var(--ink)}
+.frame.matching+.controls .zoom-row{display:none}
+#snapshot{margin-top:8px;padding:12px 14px;background:#f5f8fc;border-left:3px solid var(--accent);border-radius:10px;font-size:14px;display:grid;gap:6px}
+#snapshot:empty{display:none}
+#snapshot button{font-size:14px;min-height:40px;padding:4px 9px}
+#snapshot p{overflow-wrap:anywhere}
+.focus .controls{padding:10px 4px 0}
+.focus #viewbar{margin-top:7px}
+input[type=range]{appearance:none;box-sizing:border-box;cursor:pointer;border:0;border-radius:15px;background:transparent;min-height:33px;margin:0;padding:0;--rail:linear-gradient(to right,var(--accent) var(--fill,0%),#e0e9f3 var(--fill,0%))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--rail);border-radius:6px}
+input[type=range]::-moz-range-track{height:6px;background:var(--rail);border-radius:6px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:19px;height:19px;margin-top:-6.5px;border:2px solid #fff;background:var(--accent);border-radius:50%;box-shadow:0 1px 4px #153a6c40,0 0 0 1px #1b4e8812}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 1px 4px #153a6c40}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px #247bee19}
+.fine:only-child,.bench.proof+.controls .fine:last-child{width:min(100%,435px);color:#405976}
+.fine:only-child input,.bench.proof+.controls .fine:last-child input{flex:1;min-width:80px}
+#viewbar .piece-button{width:40px;padding-inline:6px;background:#f2f6fb}
+#viewbar .slot-button{padding-inline:10px}
+/* Layout changes follow the actual width of the work area. */
+@media(min-width:1050px){
+  .condensed+.controls .transport{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 13px;align-items:center}
+  .condensed+.controls .ends{grid-column:2;margin-top:-1px}
+  .condensed+.controls .playback{align-items:start}
+  .condensed+.controls #play{margin-top:0;padding:9px 15px}
+  .condensed+.controls .mode{font-size:16px;max-width:184px}
+}
+@media(max-width:1320px){
+  :root{--nav:220px}
+  .layout{grid-template-columns:minmax(0,1fr) 246px;gap:18px}
+  .review{padding-left:16px;padding-right:16px}
+  #subjects button{font-size:14px;padding:7px 5px}
+  #contents button{font-size:14px;gap:4px}
+  .stack{padding-left:17px}
+}
+@media(max-height:810px) and (min-width:831px){
+  :root{--top:57px}
+  header{padding-top:5px;padding-bottom:5px}
+  .review{padding-top:13px}
+  #titleBlock{gap:3px 14px;margin-bottom:8px}
+  #titleBlock h2{font-size:25px}
+  #question{font-size:16px}
+  .controls{padding-top:10px;margin-top:5px}
+  #viewbar{margin-top:8px}
+  .instruments{margin-top:8px;padding-top:4px}
+  .bench .instrument figcaption{gap:10px;padding-block:9px}
+  .bench .instrument figcaption>div+div{padding-top:9px}
+  .focus .review{padding-top:5px}
+}
+@media(max-width:1160px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stack{grid-template-columns:1fr 1.3fr;gap:22px;padding:18px 0 0;border-left:0;border-top:1px solid var(--line);margin-top:2px}
+  .compact+.compact{border:0;padding-top:0}
+  #shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #resume-label,.focus #present-title{display:none}
+  header{gap:5px;padding-inline:14px}
+  .folded .layout{grid-template-columns:minmax(0,1fr) 250px}
+  .folded .stack{grid-template-columns:1fr;gap:18px;border-top:0}
+}
+@media(max-width:940px){
+  .frame.paired{grid-template-columns:minmax(0,1fr)}
+  #pair-label{display:block}
+  #pair-label span:first-child:after{content:' 在上方　·　'}
+  #pair-label span:nth-child(2):after{content:' 在下方'}
+  .focus .review{max-width:100%}
+  header button{font-size:14px}
+  #contents button{padding:10px 6px}
+}
+@media(max-width:830px){
+  :root{--top:60px}
+  header{padding:8px 12px}
+  header .brand,header>svg,#shelf-count{display:none}
+  .home .brand,.home header>svg{display:block}
+  .mobile{display:flex;align-items:center}
+  main,.folded main{display:block}
+  nav{display:none;position:fixed;z-index:6;inset:0 auto 0 0;height:100dvh;width:min(326px,90vw);box-shadow:15px 0 60px #162b5333;padding:12px 14px}
+  .browse nav{display:flex}
+  .browse{overflow:hidden}
+  .browse #shade{display:block;position:fixed;inset:0;z-index:5;background:#14223648;touch-action:none}
+  .focus #folder{display:inline-flex}
+  .review,.focus .review{margin:0;padding:14px 12px 32px}
+  #titleBlock{gap:5px 10px;margin:0 2px 9px}
+  .meta{font-size:13px;padding-left:10px}
+  #question{font-size:16px}
+  .layout,.folded .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .stack,.folded .stack{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:16px;border-top:1px solid var(--line)}
+  .compact{padding:0 3px}
+  .compact+.compact{padding:10px 3px 0;border-top:1px solid var(--line)}
+  .intro{min-height:310px}
+  .intro-copy{padding-left:0}
+  #showcase-hook{font-size:16px}
+  .eyebrow,#showcase-tip{font-size:13px}
+  .showcase-actions{gap:9px;margin-top:14px}
+  #shelves button{padding:7px 11px;font-size:14px}
+  #shelf-grid{gap:17px 12px}
+  #shelf-grid strong{font-size:16px}
+  #shelf-grid small{font-size:13px}
+  .topline h2{font-size:22px}
+  #discover{min-width:0;width:min(67%,280px)}
+  #viewbar{gap:6px}
+  #viewbar button{padding:7px 9px}
+  .bench .instrument,.focus .bench .instrument{gap:10px;grid-template-columns:minmax(0,1fr) 198px}
+}
+@media(max-width:680px){
+  header{gap:5px;padding:7px 8px}
+  header button,#focus,#resume{font-size:14px;min-height:44px;padding:6px 8px}
+  #prev span,#next span,#back svg,#focus svg,#folder svg{display:none}
+  #prev,#next{width:40px;padding:5px;background:#f2f6fa}
+  #prev+#next{margin:0}
+  .playback{gap:9px;grid-template-columns:54px minmax(0,1fr)}
+  #play{min-width:52px;padding:8px 5px;gap:4px;font-size:13px;min-height:44px}
+  #play::before{width:9px;height:11px}
+  .scrub{gap:6px;grid-template-columns:36px minmax(0,1fr) 36px}
+  .ends{margin:0 39px;font-size:12px}
+  .instruments{gap:3px}
+  .instruments button,#viewbar button,#settings button,#settings select{min-height:44px;padding:7px 9px}
+  .instruments button{font-size:13px}
+  #settings .zoom-row{gap:4px}
+  #display svg{width:16px;height:16px}
+  .mode{font-size:14px}
+  #touch{font-size:14px}
+  .controls,.focus .controls{padding:10px 2px 0;margin-top:4px}
+  .frame.diagram figcaption{display:block}
+  .frame.paired .instrument figcaption{padding:6px 4px 14px}
+}
+@media(max-width:580px){
+  #find span{display:none}
+  .home #find{width:42px;padding:6px}
+  #landing{padding:0 15px}
+  .intro{grid-template-columns:1fr;gap:0;text-align:center;padding:14px 0 8px}
+  #hero{grid-row:1;max-width:309px;margin:auto}
+  .intro-copy{padding:8px 0 25px}
+  #welcome{font-size:36px;margin:8px 0}
+  .shelf-row{margin:13px 0}
+  #shelves{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  #shelves button{flex-shrink:0}
+  #shelf-grid strong{font-size:15px}
+  #shelf-grid small{font-size:12px}
+  #shelf-grid figure{border-radius:13px}
+  .showcase-actions{justify-content:center}
+  #globe-cover{max-height:230px;object-fit:contain}
+  .frame.story:not(.paired) .instrument{display:block;padding:0}
+  .frame.story .instrument :is(#lens,#reference),.focus .story:not(.paired) .instrument #lens{width:min(68%,240px);margin:10px auto 0}
+  .instrument figcaption{padding:8px 2px 12px}
+  .story .instrument .story-line,.focus .story:not(.paired) .instrument .story-line{font-size:17px;line-height:1.45;padding:9px 8px;gap:8px}
+  .story .instrument .reading-extra{text-align:center}
+  .story .instrument .reading-extra strong{font-size:20px}
+  .instrument figcaption small{font-size:14px}
+  .meta{border:0;padding:0}
+  #titleBlock h2{font-size:22px}
+  #viewbar{margin-top:9px}
+  #viewbar .fine input{width:clamp(110px,31vw,156px)}
+}
+@media(max-width:395px){
+  header button,#focus,#resume{font-size:13px;padding:6px}
+  #prev,#next{width:36px}
+  #play{font-size:13px}
+  .instruments button{font-size:13px;padding:7px 6px}
+  #display svg{display:none}
+}
+@media(max-width:360px){
+  header{gap:3px}
+  header .brand{font-size:18px}
+  header button,#focus{padding:5px}
+  #prev,#next{width:32px}
+  .instruments{gap:1px}
+  .instruments .spacer{display:none}
+  #shelf-grid{grid-template-columns:minmax(0,1fr)}
+  #welcome{font-size:31px}
+}
+@media(max-width:319px){header{flex-wrap:wrap}.playback{grid-template-columns:minmax(0,1fr)}#play{justify-self:start;width:82px}.topline{flex-wrap:wrap}#discover{width:100%}}
+@media(pointer:coarse){#viewbar button,.instruments button,#settings button,#settings select,.derivation button{min-height:44px}.track{touch-action:pan-y}}
+@media(hover:hover){
+  button:not(:disabled):hover,select:hover,#contents button:hover{background:#eef5fd}
+  button.primary:not(:disabled):hover{background:var(--accent);filter:brightness(1.06)}
+  header .brand:hover,#hero:hover{background:transparent}
+  #hero:hover canvas{transform:scale(1.014)}
+  #shelf-grid button:hover figure{border-color:#b6d5f9;box-shadow:0 10px 30px #183b690c}
+  #shelf-grid button:hover strong{color:var(--blue)}
+  #viewbar button:hover,.zoom-row button:hover{box-shadow:inset 0 0 0 1px #bdd2e6}
+  #display:hover,.instruments button:hover{background:var(--pale);color:var(--accent)}
+  .bench.proof .derivation button:hover{background:#f1f6fd}
+}
+@media(prefers-reduced-motion:no-preference){#hero canvas,#shelf-grid figure,button{transition:color .16s,background .16s,transform .3s ease-out,border .16s,box-shadow .2s}}
+@media(prefers-reduced-motion:reduce){#hero:hover canvas{transform:none}}
+#exit-practice{background:#eaf3ff;color:#075cc5;gap:5px;flex-shrink:0}
+.hosted.home header>svg,.hosted header .brand,.hosted.home header .brand,.hosted header>svg{display:none}
+.hosted #back{color:#25466c}
+@media(max-width:680px){.hosted #exit-practice svg{display:none}.hosted #exit-practice,.hosted #back{padding-inline:6px}.hosted #back span{font-size:0}.hosted #back span::after{content:'探索';font-size:13px}.hosted #back svg{display:none}.hosted #back{min-width:36px;background:#f2f6fa}.hosted #resume-label{display:none}}
+@media(max-width:374px){.hosted #exit-practice{font-size:12px;padding-inline:4px}.hosted header{gap:3px;padding-inline:4px}.hosted #prev,.hosted #next{width:30px}.hosted #folder,.hosted #focus{padding-inline:4px}}
+</style>
+</head><body>
+<header id="top">
+<button id="exit-practice" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M5 12h15"/></svg><span id="exit-name">返回课堂</span></button>
+<svg aria-hidden="true" width="41" height="41" viewBox="0 0 42 42"><defs><linearGradient id="shine" x2="1" y2="1"><stop stop-color="#32b7ff"/><stop offset="1" stop-color="#2855d9"/></linearGradient></defs><rect width="42" height="42" rx="13" fill="url(#shine)"/><ellipse cx="21" cy="21" rx="16" ry="7" fill="none" stroke="white" stroke-width="1.8" transform="rotate(-32 21 21)"/><circle cx="21" cy="21" r="5" fill="white"/><circle cx="32" cy="12" r="2.8" fill="#ffd678"/></svg>
+<button class="brand" id="home" aria-label="返回探索首页">星穹课堂</button>
+<button class="quiet" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M5 12h15"/></svg><span id="back-name">返回首页</span></button>
+<button id="folder" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M6.5 8v.1m0 3.8v.1m0 3.8v.1"/></svg><span id="folder-label">课程目录</span></button>
+<span id="present-title"></span>
+<div class="spacer"></div>
+<button id="find" aria-label="搜索课程" title="搜索课程"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>搜索课程</span></button>
+<span id="resume-label"></span><button id="resume" hidden>继续上课</button>
+<button id="prev" aria-label="上一课" title="上一课"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span>上一课</span></button>
+<button id="next" aria-label="下一课" title="下一课"><span>下一课</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="focus" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/></svg><span id="focus-label">放大演示</span></button>
+</header><div id="shade"></div>
+<div id="error" hidden>课程加载不完整。请在仓库中保留 docs 和 public 的相对位置，再重新打开本页。</div>
+<section id="landing" aria-labelledby="welcome" hidden>
+  <div class="intro"><div class="intro-copy"><div class="eyebrow" id="showcase-topic">地理实验室　 /　太阳直射</div>
+    <h1 id="welcome">夏至的正午</h1><p id="showcase-hook">转动地球，选一座城市。<br>太阳能升到你的正上方吗？</p>
+    <div class="showcase-actions"><button class="primary" id="enter">进入实验　↗</button><span id="showcase-tip"></span></div></div>
+    <button id="hero" aria-label="打开地球实验"><canvas width="1024" height="760" id="globe-cover"></canvas></button>
+  </div>
+  <div class="catalogue"><div class="topline"><h2>探索</h2><input type="search" id="discover" placeholder="按课名或知识点查找" aria-label="查找全部微课"></div>
+  <div class="shelf-row"><div id="shelves" class="group"></div><span id="shelf-count" role="status"></span></div>
+  <div id="shelf-grid"></div><button id="more" hidden>显示更多</button></div>
+  <footer>星穹课堂　·　地球影像取自 Solar System Scope，依据 CC BY 4.0 使用，经过球面投影及光照处理。<button id="credits" class="quiet">查看说明</button>
+    <p id="license" hidden>原始纹理　https://www.solarsystemscope.com/textures/　　许可　https://creativecommons.org/licenses/by/4.0/　　影像为教学模型，没有实时观测数据。</p></footer>
+</section>
+<main id="lesson">
+<nav id="nav" aria-label="查找课程"><div class="mobile group"><strong>课程目录</strong><div class="spacer"></div><button id="close" class="quiet">关闭</button></div>
+<div id="subjects" aria-label="切换学科"></div><input id="search" type="search" placeholder="搜索本学科的知识点" aria-label="搜索本学科的标题、问题或解析"><div id="count"></div><div id="contents"></div></nav>
+<section class="review" id="review">
+<div id="titleBlock"><h2 id="name" tabindex="-1"></h2><div class="meta" id="meta"></div><p id="question"></p></div>
+<div class="layout"><article class="panel stage">
+<div id="pair-label" hidden><span>已记录</span><span>正在操作</span></div>
+<div class="frame" id="frame">
+<figure class="instrument" id="reference-wrap" hidden><canvas id="reference" width="900" height="520" hidden aria-label="已记录的画面"></canvas><figcaption id="reference-data" hidden></figcaption></figure>
+<figure class="instrument" id="active-wrap"><div id="lens"><canvas id="board" width="900" height="520" tabindex="0" aria-describedby="touch status"></canvas></div><figcaption id="active-data" hidden></figcaption></figure>
+</div>
+<div class="controls">
+<div class="playback">
+<button class="primary" id="play" aria-pressed="false">播放</button>
+<div class="transport">
+<div class="row"><label class="mode" for="control" id="variable"></label><span class="spacer"></span><output id="status" for="control" aria-live="off"></output></div>
+<div class="scrub"><button id="reduce" class="square" aria-label="减小调节量">−</button><input class="track" id="control" type="range" min="0" max="1000" step="1" value="0"><button id="increase" class="square" aria-label="增大调节量">＋</button></div>
+<div class="ends"><span id="low"></span><span id="high"></span></div>
+</div></div>
+<div id="viewbar" role="group" aria-label="课程操作"></div>
+<p class="note" id="touch"></p>
+<div class="instruments">
+<button id="pin">记下读数</button><button id="split" aria-pressed="false" hidden>并排对照</button>
+<div class="spacer"></div>
+<button id="display" aria-expanded="false" aria-controls="settings"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>演示工具<span id="display-hint"></span></button>
+</div>
+<div id="settings" hidden>
+<div class="tool-line"><label for="speed">速度</label><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="reset">重置本课</button></div>
+<div class="tool-line" id="camera-tools" aria-label="模型视角" hidden></div>
+<div class="tool-line zoom-row" aria-label="画布缩放"><span>画布</span><button id="fit" aria-pressed="true">适应宽度</button><button id="zoom150" aria-pressed="false">1.5×</button><button id="zoom200" aria-pressed="false">2×</button></div>
+</div><div id="snapshot"></div><p class="note" id="map-info" hidden></p><p id="evidence" hidden></p><div id="word-bank" class="group"></div><p id="word-feedback" role="status" class="note"></p></div></article>
+<aside class="stack"><article class="panel compact"><div class="label"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>动手探索</div><p id="guide"></p><div id="challenge"></div><section id="compare-task" hidden><strong id="compare-step"></strong><p id="compare-tip"></p><button id="keep" class="primary">记录第一组</button></section></article>
+<article class="panel compact"><details id="exam"><summary><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9h4m-4 6h4M14 8l2 2 4-4m-6 8 2 2 4-4M3 21h18"/></svg>课堂小测</summary><h3 id="quiz"></h3><div id="options"></div><p id="feedback" role="status"></p>
+<details id="explain"><summary>查看讲解与解析</summary><p id="reason"></p></details></details></article></aside>
+</div></section></main>
+<script>
+const modules=new Map()
+window.OrbitSubject=(key,rows,draw)=>modules.set(key,{rows,draw})
+</script>
+<script src="team-b-earth.js"></script>
+<script src="../public/subjects/math.js"></script><script src="../public/subjects/geoPlus.js"></script>
+<script src="../public/subjects/english.js"></script><script src="../public/subjects/chem.js"></script>
+<script>
+;(()=>{
+  const $=id=>document.getElementById(id), board=$('board'),ctx=board.getContext('2d',{alpha:false})
+  const subjects={math:['数学',12,'#085fcf'],chem:['化学',100,'#006f7a'],geoPlus:['地理拓展',15,'#087148'],english:['英语',20,'#6040be']}
+  if(!Object.entries(subjects).every(([k,[,n]])=>modules.get(k)?.rows.length===n)){$('error').hidden=false;return}
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), pad=n=>String(n).padStart(2,'0')
+  const hosted=window.name==='orbit-activities'&&window.parent!==window
+  const answers=new Map(),lastCourse=new Map(),records=new Map(),sessions=new Map(),motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let key='math',index=0,t=0,phase=0,view={},raf=0,lastTime=0,drag=null,zoom=1,oldBeat=-1
+  const id=()=>`${key}/${index}`, row=()=>modules.get(key).rows[index]
+  const draw=()=>modules.get(key).draw
+  const camera=()=>!!draw().spatial?.includes(index)
+  const bondAngle=()=>key==='chem'&&[58,59,72].includes(index)
+  const targets=[],syncTools=[]
+  let globe=null,earthStarted=false,observeOnly=false,watchMotion=null
+  function prepareEarth(){
+    if(earthStarted)return
+    earthStarted=true
+    window.OrbitEarth.prepare().then(renderer=>{globe=renderer;refStamp=null;if(landing){drawShowcase();renderShelf()}else if((key==='geoPlus'&&[2,9,14].includes(index))||(key==='english'&&index===17))paint()}).catch(()=>{
+      $('map-info').textContent='当前文件环境无法读取纹理，已使用经纬网模型。单文件版内嵌纹理。'
+    })
+  }
+  const model=[0,53,606,398],diagram=[15,73,870,364],picture=[24,88,304,306]
+  let viewport=model
+  const pointer=e=>{
+    const box=board.getBoundingClientRect(),[x,y,w,h]=viewport
+    return [x+w*(e.clientX-box.left)/box.width,y+h*(e.clientY-box.top)/box.height]
+  }
+  const position=(x,y,letter)=>draw().position?.(index,x,y,t,targets,letter)??null
+  function identifyLine(k){view.scanned=(view.scanned||0)|(1<<k);paint()}
+  function selectPole(side){if(view.pole===side)delete view.pole;else view.pole=side;paint()}
+  function atomPick(target){
+    pause();view.atom=target.id
+    if(target.main){
+      const set=view.pair||[]
+      view.pair=!target.k?[]:set.includes(target.k)?set.filter(k=>k!==target.k):[...set.slice(-1),target.k]
+    }
+    paint()
+  }
+  function pickPiece(k){
+    pause();if(!view.puzzle||!k||(view.placed&(1<<(k-1))))return
+    view.chosen=k;delete view.miss;paint()
+  }
+  function placePiece(letter){
+    pause();delete view.carry;delete view.hover
+    const slot=targets.find(q=>q.kind==='slot'&&q.letter===letter)
+    if(!view.puzzle||!view.chosen||!slot){paint();return}
+    if(slot.k===view.chosen){
+      view.placed=(view.placed||0)|(1<<(slot.k-1));delete view.chosen;delete view.miss
+      if(view.placed===7){view.step=3;view.squares=true}
+    }else view.miss=letter
+    paint()
+  }
+  function pickFace(face){
+    pause()
+    if(!view.guess||!view.face||view.face===face){view.face=face;delete view.candidate}
+    else view.candidate=face
+    paint()
+  }
+  // A single click should always reach another discrete observation. The native
+  // range slider stays continuous for scrubbing the animation between observations.
+  const stageCounts=new Map()
+  for(const [count,indices] of [
+    [2,[12,19,40,47,49,60,61,74,81,87]],
+    [3,[0,2,6,9,16,17,22,23,28,30,32,42,44,46,50,56,57,62,72,79,82,84,86,88,90,91,94,95,96,99]],
+    [4,[13,20,83,85]],[7,[48]]
+  ])for(const i of indices)stageCounts.set(i,count)
+  const increments={math:{0:8,3:6,4:16,7:12,8:9,11:6},geoPlus:{0:80,5:80,6:7,9:120,12:150,14:90},chem:{1:10,4:4,5:16,8:16,15:12,21:12,24:60,25:150,29:12,31:40,33:14,34:12,35:8,43:20,51:4,52:6,53:16,54:3,55:3,59:4,66:4,67:3,71:40,75:5,77:180,89:4}}
+  function nextValue(sign,fast=false){
+    const count=key==='english'?3:key==='chem'?stageCounts.get(index):0
+    if(count){
+      const stage=Math.min(count-1,Math.floor(t*count)),next=stage+sign
+      return next<0||next>=count?t:next/(count-1)
+    }
+    const ticks=increments[key]?.[index]
+    if(!ticks)return clamp(t+sign*(fast ? .1 : .01))
+    const step=Math.round(t*ticks),next=clamp(step+sign*(fast?Math.max(1,Math.round(ticks/10)):1),0,ticks)
+    return next===step?t:next/ticks
+  }
+  function nudge(sign,fast=false){setT(nextValue(sign,fast))}
+  function changeValue(v){
+    const old=t;t=clamp(v)
+    if(key==='english'&&view.match&&Math.min(2,Math.floor(old*3))!==Math.min(2,Math.floor(t*3)))delete view.miss
+    if(key==='chem'&&index===90&&Math.min(2,Math.floor(old*3))!==Math.min(2,Math.floor(t*3)))delete view.scanned
+    if(key==='math'&&index===8&&view.free)delete view.tiles
+    if(key==='chem'&&((index===72&&Math.floor(old*3)!==Math.floor(t*3))||(!bondAngle()&&camera()&&(old<.5)!==(t<.5)))){delete view.atom;delete view.pair}
+  }
+  function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b}
+  let listed=key
+  function listSubject(subject){
+    if(listed!==subject)$('search').value=''
+    listed=subject
+    for(const item of $('subjects').children)item.setAttribute('aria-pressed',String(item.dataset.name===listed))
+    lessonList(true)
+  }
+  function drawer(open){
+    document.body.classList.toggle('browse',open);$('folder').setAttribute('aria-expanded',String(open))
+    $('top').inert=$('review').inert=open
+    $('nav').setAttribute('role',open?'dialog':'navigation');$('nav').setAttribute('aria-modal',String(open))
+    if(!narrow.matches)folderState()
+    if(open){
+      pause();listSubject(key);$('close').focus({preventScroll:true})
+      $('contents').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
+    }else if(listed!==key)listSubject(key)
+  }
+  const normalize=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')
+  // Match complete formulae so that O₂ never accidentally matches CO₂ or H₂O₂.
+  const formulae={co2:'二氧化碳',o2:'氧气',h2:'氢气',h2o:'水',h2o2:'过氧化氢',ch4:'甲烷',nh3:'氨',so2:'二氧化硫',no2:'二氧化氮',nacl:'氯化钠',naoh:'氢氧化钠',hcl:'盐酸',h2so4:'硫酸',hno3:'硝酸',cl2:'氯气',c2h4:'乙烯',c2h5oh:'乙醇',ch3cooh:'乙酸',na2co3:'碳酸钠',nahco3:'碳酸氢钠',cacl2:'氯化钙',cucl2:'氯化铜',kmno4:'高锰酸钾',kno3:'硝酸钾',na2o2:'过氧化钠'}
+  const terms=q=>normalize(q).split(' ').filter(Boolean)
+  const matches=(text,query,subject)=>query.every(term=>{
+    if(term==='h2o')return subject==='chem'&&/(?:电解水|水分子|与水|蒸馏|水蒸气|溶于水|水的组成|\bh2o\b)/.test(text)
+    if(Object.hasOwn(formulae,term))return subject==='chem'&&(text.includes(formulae[term])||text.split(/[^a-z0-9]+/).includes(term))
+    return text.includes(term)
+  })
+  const topics={
+    math:['有理数的乘法法则 数轴','展开图 正方体 空间几何','牧民饮马 最短路径 轴对称','勾股定理 面积法 拼图','一次函数 图象 图像 斜率','最短路径 展开图 长方体','圆周角定理 圆心角','二次函数 抛物线 平移','配方法 完全平方 一元二次方程 x²+6x+4=0','反比例函数 图象 图像 双曲线','圆锥 侧面展开图 扇形','不等式的性质 数轴'],
+    geoPlus:['黄河 调沙减淤','河流地貌 凹岸 凸岸','太阳直射点 四季 五带','世界洋流 暖流 寒流','海气相互作用 厄尔尼诺 拉尼娜','大气受热过程 反射率','喀斯特地貌 岩溶','全球气候变化 海平面','构造地貌 褶皱 背斜 向斜','地球自转 地方时 经度','土壤剖面 成土因素','大气热力环流','等压线 气压梯度力 风','水循环 下渗 径流','气压带 风带 三圈环流'],
+    english:['校园空间','一天的安排','生日祝福','动物与习性','同时发生的事','旅程','成长与接纳','春节团聚','传粉与生态','未来计划','倾听和交谈','厨房意外','登山与挑战','自然灾害与互助','花园与友谊','种子研究','纸的发明','太空探索','音乐与灵感','奥运精神'],
+    chem:[
+      '拉瓦锡 空气成分','氧气含量','高锰酸钾 氧气','木炭 氧气','电解水 氢气 氧气','铜与氧气 质量守恒','二氧化碳','二氧化碳','二氧化碳 溶解性','二氧化碳 水',
+      '分子运动 扩散','过氧化氢 分解','氧化还原 木炭还原氧化铜','燃烧条件','品红 扩散','氢气 纯度','蒸馏水 蒸馏','蜡烛','生石灰 水','甲烷',
+      '金属活动性','金属置换','铁钉生锈','溶解热','溶解度曲线','氯化钠 质量分数','过滤','硫酸','酸碱指示剂','氢氧化钠 盐酸 中和',
+      '碘 高锰酸钾','硝酸钾 饱和溶液 结晶','酸碱指示剂','pH试纸','碳酸钠 盐酸','碱的化学性质','碱的化学性质','钠','钠与水','碳酸钠 碳酸氢钠',
+      '氢气 氯气','氯气 漂白','过氧化钠','容量瓶','导电性','离子反应','氢氧化铁 氢氧化亚铁','钾与水','元素周期律','原电池',
+      '二氧化硫 漂白','硫酸 铜','二氧化氮','氨 喷泉','硝酸 铜','化学反应速率 表面积','粗盐 除杂','乙酸乙酯','球棍模型 甲烷 键角','甲烷 氯气 取代反应',
+      '乙烯 溴 加成反应','乙醇 催化氧化','化学平衡 浓度','化学平衡 温度','化学平衡 压强','中和滴定','锌铜原电池','氯化铜 电解','盐酸 醋酸 乙酸','沉淀转化',
+      '吸氧腐蚀','量热计','分子构型 甲烷 氨 水 键角','乙醛 银镜反应','乙醇 消去反应','合成氨','化学反应速率','球棍模型','中和滴定','氯气',
+      '高炉炼铁','金属冶炼','煤的气化','硫酸 接触法','盐类水解','水泥','铁的价态','氯化铜 氯化钠 电解','氨 喷泉','动态平衡 化学平衡',
+      '焰色试验 原子光谱','原电池 盐桥','电解质 电离 离子反应','硝酸 氮氧化物','海水提溴','金属钠','二氧化硫 硫酸','吸氧腐蚀 暖贴','氯碱工业','侯氏制碱'
+    ]
+  }
+  function lessonList(reveal=false){
+    const q=terms($('search').value),list=$('contents'),rows=modules.get(listed).rows
+    const offset=list.scrollTop||0;list.replaceChildren();let done=0
+    rows.forEach((r,j)=>{
+      const solved=answers.get(`${listed}/${j}`)===0
+      if(solved)done++
+      if(!matches(indexText.get(`${listed}/${j}`),q,listed)&&!(q.length===1&&String(j+1).includes(q[0])))return
+      const b=button('',()=>jump(listed,j)),n=document.createElement('small')
+      b.setAttribute('aria-current',String(listed===key&&j===index));n.textContent=pad(j+1);b.append(n,document.createTextNode(r[0]))
+      if(solved){const d=document.createElement('span');d.className='done';d.textContent='✓';d.setAttribute('aria-label','本次答对');b.append(d)}
+      list.append(b)
+    })
+    $('count').textContent=`${list.childElementCount} 节 · 本次答对 ${done}/${rows.length}`
+    if(!list.childElementCount)list.textContent='本学科没有匹配的课程'
+    if(reveal){
+      const active=list.querySelector('[aria-current=true]')
+      list.scrollTop=active?Math.max(0,active.offsetTop-list.offsetTop-(list.clientHeight-active.offsetHeight)*.41):0
+    }else list.scrollTop=offset
+  }
+  const catalogue=[],indexText=new Map()
+  for(const [name,{rows,draw:renderer}] of modules){
+    rows.forEach((r,i)=>{
+      const search=normalize([subjects[name][0],topics[name][i],renderer.titles?.[i]||'',...r].join(' '))
+      indexText.set(`${name}/${i}`,search);catalogue.push({name,i,r,search,is3d:renderer.spatial?.includes(i)??false})
+    })
+  }
+  const featured=['chem/58','math/5','geoPlus/8','chem/55','english/17','math/10','geoPlus/9','chem/66','math/2','chem/90','chem/88','geoPlus/6']
+  const shelves=['精选','3D 实验室','数学','地理拓展','化学','英语故事','全部']
+  let shelf=0,shown=12,visited=false,landing=false,entry=null,homeScroll=0,homeTarget=null
+  // Each collection opens with a live experiment. The exact observation is passed into class.
+  const demonstrations=[
+    ['geoPlus',2,.25,{yaw:-.61},'地理实验室　 /　太阳直射','夏至的正午','转动地球，选一座城市。\n太阳能升到你的正上方吗？','进入实验','转动地球'],
+    ['chem',58,.02,{frame:true,pair:[2,4],pitch:-.31},'分子实验室　 /　甲烷','看不见的夹角','换个角度看这两条键。\n空间夹角也会跟着变化吗？','测量键角','转动分子'],
+    ['math',1,.73,{pips:true},'数学工坊　 /　空间几何','折起一颗骰子','把纸片慢慢合拢。\n哪一面会盖在 2 点上方？','试着折叠','折起纸盒'],
+    ['geoPlus',6,.57,{},'地理实验室　 /　岩溶地貌','消失的溪流','地表的小溪突然断了。\n一滴雨会从山脚的哪里流出？','追踪水流','追踪水滴'],
+    ['chem',55,.67,{cuts:true,gap:.42},'微观实验室　 /　表面积','藏在里面的面','把同一块固体分成 27 块。\n新露出来的面积有多大？','拆开看看','转动切块'],
+    ['english',3,1,{},'英语故事　 /　A Night Visitor','月光下的访客','白天、日落、入夜。\n哪个词告诉你猫头鹰出发了？','进入故事','切换时间'],
+    ['geoPlus',2,.25,{yaw:-.61},'地理实验室　 /　太阳直射','夏至的正午','转动地球，选一座城市。\n太阳能升到你的正上方吗？','进入实验','转动地球']
+  ]
+  let demo=null,gesture=null,coverFrame=0,suppressTap=false
+  function drawShowcase(){
+    const [name,i,t,initial,subject,title,hook,action,hint]=demonstrations[shelf]
+    if(demo?.shelf!==shelf){
+      demo={shelf,name,i,t,view:{...initial},is3d:name!=='english'};gesture=null;suppressTap=false
+      put($('showcase-topic'),subject);put($('welcome'),title);put($('showcase-hook'),hook)
+      put($('enter'),`${action}　↗`);put($('showcase-tip'),`左右拖动${hint}`)
+      $('hero').setAttribute('aria-label',`${action}，${title}`)
+    }
+    document.documentElement.style.setProperty('--accent',shelf===0||shelf===6?'#086bdb':subjects[name][2])
+    cover($('globe-cover'),demo,true)
+  }
+  const coverButton=$('hero')
+  coverButton.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    suppressTap=false;gesture={id:e.pointerId,x:e.clientX,t:demo.t,yaw:demo.view.yaw||0,w:coverButton.getBoundingClientRect().width}
+    coverButton.setPointerCapture(e.pointerId)
+  }
+  function slideCover(e){
+    if(!gesture||gesture.id!==e.pointerId)return
+    const dx=e.clientX-gesture.x;if(!suppressTap&&Math.abs(dx)<6)return
+    suppressTap=true
+    if([2,3,5].includes(shelf))demo.t=clamp(gesture.t+dx*1.8/gesture.w)
+    else demo.view.yaw=gesture.yaw+dx*4.2/gesture.w
+    if(!coverFrame)coverFrame=requestAnimationFrame(()=>{coverFrame=0;if(landing)drawShowcase()})
+  }
+  coverButton.onpointermove=slideCover
+  coverButton.onpointerup=e=>{slideCover(e);gesture=null}
+  coverButton.onpointercancel=coverButton.onlostpointercapture=()=>{gesture=null}
+  coverButton.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault();const sign=e.key==='ArrowRight'?1:-1
+    if([2,3,5].includes(shelf))demo.t=clamp(demo.t+sign*(shelf===5?.5:.1));else demo.view.yaw=(demo.view.yaw||0)+sign*.24
+    drawShowcase()
+  }
+  function cover(canvas,item,hero=false){
+    const {name,i}=item,cc=canvas.getContext('2d');if(!cc)return
+    const density=hero?Math.max(2,Math.ceil((canvas.getBoundingClientRect().width*(devicePixelRatio||1)/512)*4)/4):1
+    const units=hero?0:Math.max(36,Math.ceil(canvas.getBoundingClientRect().width*(devicePixelRatio||1)/18))
+    const size=hero?[Math.round(512*density),Math.round(380*density)]:[18*units,10*units]
+    if(canvas.width!==size[0])canvas.width=size[0];if(canvas.height!==size[1])canvas.height=size[1]
+    const [w,h]=size
+    const opts={clean:true,globe,modelOnly:true,frame:i===58,pair:i===58?[2,4]:[],cuts:true,gap:.42}
+    if(name==='geoPlus'&&i===2)opts.yaw=-.61
+    if(name==='geoPlus'&&i===9)opts.yaw=.63
+    if(name==='chem'&&i===58)opts.pitch=-.31
+    if(hero)Object.assign(opts,item.view)
+    const t=hero?item.t:({'geoPlus/2':.25,'geoPlus/8':.9,'geoPlus/9':.75,'math/1':.64,'math/5':.4,'math/10':.63,'chem/58':.02,'chem/55':.67,'chem/66':.75,'chem/88':1,'chem/90':1,'english/17':.5})[`${name}/${i}`]??.53
+    const square=name==='english',large=name==='geoPlus'&&!item.is3d
+    const [x,y,bw,bh]=square?[24,88,304,306]:large?[18,75,864,360]:hero&&name==='geoPlus'&&i===2?[42,54,512,380]:hero?[0,49,606,406]:[0,53,606,398]
+    const scale=Math.min(w/bw,h/bh)
+    cc.fillStyle='#fff';cc.fillRect(0,0,w,h)
+    cc.save();cc.translate((w-bw*scale)/2,(h-bh*scale)/2);cc.scale(scale,scale);cc.translate(-x,-y)
+    cc.beginPath();cc.rect(x,y,bw,bh);cc.clip()
+    modules.get(name).draw(cc,i,t,0,opts);cc.restore()
+  }
+  let shelfKey='',shelfFrame=0,observer=null
+  const pending=new Set(),previews=new Map()
+  function releaseShelf(){
+    if(shelfFrame)cancelAnimationFrame(shelfFrame)
+    shelfFrame=0;observer?.disconnect();observer=null;pending.clear();previews.clear();shelfKey=''
+    $('shelf-grid').replaceChildren()
+  }
+  function paintNearby(){
+    shelfFrame=0;if(!landing)return
+    const start=performance.now()
+    for(const canvas of pending){
+      pending.delete(canvas)
+      const item=previews.get(canvas);if(!item)continue
+      cover(canvas,item);canvas.dataset.ready='1'
+      if(performance.now()-start>=9)break
+    }
+    if(pending.size)shelfFrame=requestAnimationFrame(paintNearby)
+  }
+  function queueNearby(changes){
+    for(const {target,isIntersecting} of changes){
+      if(!previews.has(target))continue
+      if(isIntersecting){if(!target.dataset.ready)pending.add(target)}
+      else{
+        pending.delete(target)
+        // Drop distant backing stores. The original vector scene is redrawn on demand.
+        if(target.dataset.ready){target.width=1;target.height=1;target.dataset.ready=''}
+      }
+    }
+    if(pending.size&&!shelfFrame)shelfFrame=requestAnimationFrame(paintNearby)
+  }
+  function renderShelf(){
+    const query=normalize($('discover').value),root=$('shelf-grid'),token=`${shelf}/${!!globe}/${query}`
+    if(token!==shelfKey){
+      releaseShelf();shelfKey=token
+      if(typeof IntersectionObserver==='function')observer=new IntersectionObserver(queueNearby,{rootMargin:'550px 0px'})
+    }
+    for(const [n,b] of [...$('shelves').children].entries())b.setAttribute('aria-pressed',String(n===shelf))
+    let items=shelf===0&&!query?featured.map(id=>catalogue.find(o=>`${o.name}/${o.i}`===id)):catalogue
+    if(shelf===1)items=items.filter(o=>o.is3d)
+    if(shelf>=2&&shelf<6)items=items.filter(o=>o.name===['math','geoPlus','chem','english'][shelf-2])
+    if(query){const tokens=terms(query);items=items.filter(o=>matches(o.search,tokens,o.name))}
+    if(shown<root.childElementCount){releaseShelf();renderShelf();return}
+    $('shelf-count').textContent=`${items.length} 节`
+    if(!items.length)root.textContent='没有找到匹配的课程，试试其他关键词。'
+    for(const item of items.slice(root.childElementCount,shown)){
+      const {name,i,r,is3d}=item,b=button('',()=>{homeTarget=`${name}/${i}`;jump(name,i)}),wrap=document.createElement('figure'),img=document.createElement('canvas')
+      b.dataset.course=`${name}/${i}`
+      img.width=1;img.height=1;img.setAttribute('aria-hidden','true');wrap.append(img)
+      const title=document.createElement('strong'),info=document.createElement('small');title.textContent=r[0]
+      info.textContent=`${subjects[name][0]}　·　${is3d?'3D 实验':name==='english'?'情境阅读':name==='math'?'动手推导':'互动探究'}${answers.get(`${name}/${i}`)===0?'　✓':''}`
+      b.append(wrap,title,info);root.append(b);previews.set(img,item)
+      if(observer)observer.observe(img);else pending.add(img)
+    }
+    $('more').hidden=shown>=items.length
+    if(!observer&&!shelfFrame)paintNearby()
+  }
+  function checkpoint(){const {carry,hover,...snapshot}=view;return snapshot}
+  function remember(){
+    if(!landing&&visited)sessions.set(id(),{t,phase,view:checkpoint(),exam:$('exam').open,explain:$('explain').open})
+  }
+  function showHome(){
+    remember();showSettings(false)
+    pause();drawer(false);if(document.body.classList.contains('focus'))$('focus').click()
+    landing=true;document.body.classList.toggle('home',true);$('lesson').hidden=true;$('landing').hidden=false
+    $('resume').hidden=!visited;$('resume-label').textContent=visited?row()[0]:''
+    document.title='探索 · 星穹课堂';document.documentElement.style.setProperty('--accent','#086bdb')
+    drawShowcase();renderShelf();prepareEarth();window.scrollTo({top:homeScroll,behavior:'instant'})
+    if(visited){
+      const card=[...$('shelf-grid').children].find(b=>b.dataset.course===homeTarget)
+      ;(card||$('resume')).focus({preventScroll:true})
+    }
+  }
+  for(const [n,name] of shelves.entries())$('shelves').append(button(name,()=>{if(shelf===n)return;shelf=n;shown=12;drawShowcase();renderShelf()}))
+  $('find').onclick=()=>{$('discover').scrollIntoView({block:'center'});$('discover').focus({preventScroll:true})}
+  $('discover').oninput=()=>{shown=12;renderShelf()};$('more').onclick=()=>{shown+=12;renderShelf()}
+  $('home').onclick=()=>{homeScroll=0;homeTarget=null;if(landing||hosted)showHome();else location.hash='#home'}
+  $('back').onclick=()=>{if(!landing){if(hosted)showHome();else location.hash='#home'}}
+  $('enter').onclick=()=>{homeTarget=null;entry={...demo,view:{...demo.view}};jump(demo.name,demo.i)}
+  coverButton.onclick=e=>{if(suppressTap&&e?.detail!==0){suppressTap=false;return}$('enter').click()}
+  $('resume').onclick=()=>{homeTarget=null;jump(key,index)}
+  $('credits').onclick=()=>{$('license').hidden=!$('license').hidden}
+  function jump(k,j){
+    if(!modules.has(k)||!Number.isInteger(j)||j<0||j>=modules.get(k).rows.length)return
+    const hash=`#${k}/${j+1}`
+    if(hosted||location.hash===hash)openLesson(k,j);else location.hash=hash
+  }
+  function fromHash(){
+    const match=location.hash.match(/^#(math|geoPlus|chem|english)\/(\d+)$/)
+    if(match&&+match[2]>0&&+match[2]<=modules.get(match[1]).rows.length)openLesson(match[1],+match[2]-1)
+    else showHome()
+  }
+  const solvedWords=new Map()
+  function chooseEvidence(j){
+    if(!view.seeking){setT(j/2);return}
+    const [,answer,hint,reason]=row()[13]
+    pause();view.evidenceTry=j;changeValue(j/2);oldBeat=-1;paint()
+    $('word-feedback').textContent=j===answer?`找到了。${reason}`:hint
+  }
+  function clues(beat){
+    const bank=$('word-bank'),caption=$('word-feedback'),solutions=solvedWords.get(id())||[]
+    bank.replaceChildren();caption.textContent=''
+    $('evidence').hidden=!view.seeking
+    if(view.match)return
+    if(view.seeking){
+      const [prompt,answer,hint,reason]=row()[13];$('evidence').textContent=prompt
+      if(view.evidenceTry!==undefined)caption.textContent=view.evidenceTry===answer?`找到了。${reason}`:hint
+      for(let j=0;j<3;j++){
+        const btn=button(`第 ${j+1} 句`,()=>chooseEvidence(j))
+        if(view.evidenceTry===j)btn.setAttribute('aria-pressed','true');bank.append(btn)
+      }
+      return
+    }
+    if(!view.hide)return
+    const options=row()[12],next=[1,2,0].map(k=>(beat+k)%3).find(k=>!solutions.includes(k))
+    if(solutions.includes(beat)){
+      caption.textContent=solutions.length===3?'三幕全部还原，回到原文核对句意。':`正确，已还原 ${solutions.length} / 3 幕。`
+      if(next!==undefined)bank.append(button('下一处空缺',()=>setT(next/2)))
+      else bank.append(button('再练一次',()=>{solvedWords.delete(id());oldBeat=-1;setT(0)}))
+      return
+    }
+    for(const k of [[1,0,2],[2,1,0],[0,2,1]][index%3]){
+      const b=button(options[k][0],()=>{
+        if(k!==beat){b.className='wrong-word';caption.textContent=`这个词组表示“${options[k][1]}”，再看看这一句。`;return}
+        solvedWords.set(id(),[...solutions,k]);oldBeat=-1;paint()
+      });bank.append(b)
+    }
+    caption.textContent=`结合图和句意，补全第 ${beat+1} 幕。已还原 ${solutions.length} / 3 幕。`
+  }
+  function put(node,text){if(node.textContent!==text)node.textContent=text}
+  let paired=false,refStamp=null
+  function setPair(enabled){
+    paired=enabled&&records.has(id());refStamp=null
+    $('reference-wrap').hidden=!paired;$('reference').hidden=!paired;$('pair-label').hidden=!paired;$('frame').classList.toggle('paired',paired)
+    $('split').setAttribute('aria-pressed',String(paired));$('split').textContent=paired?'结束对照':'并排对照'
+    if(paired&&zoom!==1)zoomTo(1);else paint()
+  }
+  function metricDisplay(el,detail,frozen){
+    if(el.dataset.type!=='values'){
+      el.replaceChildren();el.dataset.type='values'
+      for(let k=0;k<2;k++){
+        const group=document.createElement('div');group.append(document.createElement('small'),document.createElement('strong'));el.append(group)
+      }
+      for(const name of ['extra','caption','step']){const line=document.createElement('p');line.className=`reading-${name}`;el.append(line)}
+      if(!frozen){
+        const steps=document.createElement('section');steps.className='derivation';steps.setAttribute('aria-label','选择推导步骤')
+        for(let n=1;n<=3;n++){
+          const btn=button('',()=>selectStep(n)),number=document.createElement('span');number.textContent=n
+          btn.append(number,document.createElement('span'));steps.append(btn)
+        }
+        el.append(steps)
+      }
+    }
+    for(let k=0;k<2;k++){
+      const group=el.children[k],values=detail.metrics?.[k];group.hidden=!values
+      if(values){put(group.children[0],String(values[0]));put(group.children[1],String(values[1]))}
+    }
+    put(el.children[2],detail.extra||'');put(el.children[3],detail.caption||'')
+    put(el.children[4],detail.step?`${detail.step} / 3　${detail.steps[detail.step-1]}`:detail.goal||'')
+    if(!frozen&&detail.steps)for(const [j,b] of [...el.children[5].children].entries()){
+      put(b.children[1],detail.steps[j]);b.setAttribute('aria-pressed',String(detail.step===j+1))
+    }
+  }
+  function chooseLine(j,beat){
+    pause()
+    if(!view.match||beat!==Math.min(2,Math.floor(t*3)))return
+    if(j===beat){view.matched=(view.matched||0)|(1<<beat);delete view.miss}
+    else view.miss=j
+    paint()
+  }
+  function pictureQuiz(el,opts,beat,frozen){
+    const matched=opts.matched||0,done=matched===7,hit=!!(matched&(1<<beat))
+    const count=[0,1,2].filter(n=>matched&(1<<n)).length
+    const [word,meaning]=row()[12][beat]
+    const feedback=document.createElement('p');feedback.className='image-prompt';feedback.setAttribute('role','status')
+    put(feedback,hit?`${done?'三幕全部配对':'配对正确'}　${word} · ${meaning}`:opts.miss!=null?'再看看图中的线索，换一句试试。':`哪一句和画面相符？　已完成 ${count} / 3`);el.append(feedback)
+    const orders=[[1,2,0],[2,0,1],[2,1,0],[0,2,1],[1,0,2],[0,1,2]]
+    const order=orders[(index*5+beat*2+(opts.round||0))%orders.length]
+    for(const [place,j] of order.entries()){
+      const answer=hit&&j===beat,node=frozen?document.createElement('p'):button('',()=>chooseLine(j,beat))
+      node.className='story-line'+(answer?' match-answer':opts.miss===j?' match-wrong':'')
+      node.disabled=hit;node.lang='en';const mark=document.createElement('span');mark.textContent=answer?'✓':opts.miss===j?'×':'ABC'[place]
+      node.append(mark,document.createTextNode(row()[11][j]));el.append(node)
+    }
+    if(hit&&!frozen){
+      const next=button(done?'换个顺序再练':'下一幅图',()=>{
+        if(done){view.round=(view.round||0)+1;view.matched=0;delete view.miss}
+        setT([1,2,0].map(k=>(k+beat)%3).find(k=>!(view.matched&(1<<k)))/2)
+      });next.className='quiet';el.append(next)
+    }
+  }
+  function storyDisplay(el,opts,v,state,frozen){
+    const beat=Math.min(2,Math.floor(v*3)),r=row(),identity=id()+'/'+beat+'/'+!!opts.seeking+'/'+!!opts.hide+'/'+(opts.solved||[]).join()+'/'+[opts.match,opts.matched,opts.miss,opts.round].join(':')
+    if(el.dataset.type===identity)return
+    el.dataset.type=identity;el.replaceChildren()
+    if(opts.match){pictureQuiz(el,opts,beat,frozen);return}
+    const clue=document.createElement('p');clue.className='reading-extra'
+    const title=document.createElement('strong');title.lang='en';title.textContent=draw().titles[index]
+    clue.append(title,document.createTextNode(state.replace(/^第 [123] 幕 · /,'')));el.append(clue)
+    for(const [j,text] of r[11].entries()){
+      const b=frozen?document.createElement('p'):button('',()=>chooseEvidence(j)),num=document.createElement('span')
+      b.className='story-line';b.lang='en';num.textContent=pad(j+1);b.append(num);b.setAttribute('aria-pressed',String(j===beat))
+      const word=r[12][j][0],at=text.search(new RegExp('\\b'+word+'\\b','i')),blank=opts.hide&&!opts.solved?.includes(j)
+      const sentence=document.createElement('span');b.append(sentence)
+      if(at<0||(!blank&&(beat!==j||opts.seeking)))sentence.append(document.createTextNode(text))
+      else{
+        const mark=document.createElement('mark');mark.textContent=blank?'_______':text.slice(at,at+word.length)
+        sentence.append(document.createTextNode(text.slice(0,at)),mark,document.createTextNode(text.slice(at+word.length)))
+      }
+      el.append(b)
+    }
+  }
+  function renderBoard(canvas,g,ratio,v,seconds,opts,data,frozen){
+    const [x,y,w,h]=viewport
+    if(canvas.dataset.aspect!==`${w}/${h}`){canvas.dataset.aspect=`${w}/${h}`;canvas.style.setProperty('--frame-ratio',`${w} / ${h}`)}
+    const width=Math.max(w,Math.ceil(canvas.getBoundingClientRect().width*ratio)),height=Math.round(width*h/w)
+    if(frozen&&refStamp===records.get(id())&&canvas.width===width&&canvas.height===height)return
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    g.setTransform(width/w,0,0,height/h,-x*width/w,-y*height/h);g.save()
+    const detail={}
+    let state
+    try{state=draw()(g,index,v,seconds,{...opts,detail,globe,clean:true,modelOnly:true})}finally{g.restore()}
+    data.hidden=false
+    if(key==='english')storyDisplay(data,opts,v,state,frozen)
+    else metricDisplay(data,detail,frozen)
+    return state
+  }
+  function showSettings(open){
+    $('settings').hidden=!open;$('display').setAttribute('aria-expanded',String(open))
+  }
+  $('display').onclick=()=>showSettings($('settings').hidden)
+  $('split').onclick=()=>{pause();setPair(!paired)}
+  function paint(){
+    if(landing)return
+    const ratio=Math.max(1,devicePixelRatio||1),frame=$('frame'),width=$('active-wrap').getBoundingClientRect().width
+    const matching=key==='english'&&!!view.match
+    frame.classList.toggle('matching',matching)
+    const crop=key==='english'?picture:key==='geoPlus'&&!camera()?diagram:model
+    if(viewport!==crop||!frame.dataset.aspect){
+      viewport=crop;frame.dataset.aspect=`${crop[2]} / ${crop[3]}`;frame.style.setProperty('--canvas-aspect',frame.dataset.aspect)
+    }
+    frame.classList.toggle('condensed',true);frame.classList.toggle('story',viewport===picture)
+    frame.classList.toggle('bench',viewport===model&&!paired&&width>=620)
+    frame.classList.toggle('diagram',viewport===diagram)
+    frame.classList.toggle('proof',key==='math')
+    const saved=records.get(id())
+    if(paired&&saved){
+      const image=$('reference')
+      renderBoard(image,image.getContext('2d',{alpha:false}),ratio,saved.t,saved.phase,{...saved.view,solved:saved.solved},$('reference-data'),true)
+      image.setAttribute('aria-label',`已记录 · ${saved.state}`);refStamp=saved
+    }
+    targets.length=0
+    const state=renderBoard(board,ctx,ratio,t,phase,{...view,targets,solved:solvedWords.get(id())},$('active-data'),false)
+    if(view.tracked!==undefined&&!targets.some(q=>q.kind==='gas'&&q.id===view.tracked))delete view.tracked
+    for(const update of syncTools)update()
+    reviewPair()
+    if($('status').textContent!==state){$('status').textContent=state;$('control').setAttribute('aria-valuetext',state)}
+    showRange($('control'),Math.round(t*1000),0,1000)
+    $('reduce').disabled=nextValue(-1)===t;$('increase').disabled=nextValue(1)===t
+    if(key==='math'&&$('challenge').children.length===3){
+      const controls=$('challenge').children
+      for(let k=0;k<2;k++)controls[k+1].setAttribute('aria-pressed',String(!!view.variant===!!k))
+      const guessing=index===1&&view.guess,building=index===3&&view.puzzle
+      if(index===3)put($('guide'),building?'先看直角的位置，再比较两条直角边的长短。':row()[2])
+      if(index===3){
+        for(let j=1;j<=2;j++)controls[j].hidden=!!building
+        if(building){
+          put(controls[0],view.placed===7?'三块都归位了。试着改变直角边，观察两块金色面积的和。':'保留左上角的一块。把右边三块平移到空位，不能旋转。')
+          return
+        }
+      }
+      if(index===1){
+        for(let j=1;j<3;j++)controls[j].hidden=!!guessing
+        put(controls[1],view.pips?'基础 · 把 5 点面盖到 2 点面上方':`基础 · ${row()[11][0]}`)
+      }
+      put(controls[0],guessing?state.includes('已达成')?'找对了！点重新选面，再选一组。':'先选一个参照面，再选你认为和它相对的面。':state.includes('已达成')?'操作验证通过，试试另一题。':'选择操作任务，调节模型验证。')
+    }
+    const beat=Math.min(2,Math.floor(t*3))
+    if(key==='english'&&oldBeat!==beat){clues(beat);oldBeat=beat}
+  }
+  function pause(){
+    if(raf)cancelAnimationFrame(raf)
+    raf=0;observeOnly=false;put($('play'),'播放');$('play').setAttribute('aria-pressed','false')
+    if(watchMotion){put(watchMotion,key==='geoPlus'&&index===2?'播放一天':'定值观察');watchMotion.setAttribute('aria-pressed','false')}
+  }
+  function tick(now){
+    const dt=Math.min(.08,Math.max(0,now-lastTime)/1000)*Number($('speed').value);lastTime=now
+    phase+=dt
+    if(observeOnly&&key==='geoPlus'&&index===2&&view.horizon){
+      view.hour=Math.min(24,(view.hour??12)+dt*2)
+      if(view.hour===24){paint();pause();return}
+    }else if(!observeOnly)changeValue(t+dt/12)
+    paint()
+    if(!observeOnly&&t>=1)pause();else raf=requestAnimationFrame(tick)
+  }
+  function toggle(fixed=false){
+    if(raf){const stop=observeOnly===fixed;pause();if(stop)return}
+    observeOnly=fixed
+    if(!fixed){
+      if(t===1){phase=0;changeValue(0)}delete view.step;delete view.unfold
+      put($('play'),'暂停');$('play').setAttribute('aria-pressed','true')
+    }else{
+      if(key==='geoPlus'&&index===2&&view.horizon)view.hour=0
+      put(watchMotion,'暂停观察');watchMotion.setAttribute('aria-pressed','true')
+    }
+    lastTime=performance.now();raf=requestAnimationFrame(tick)
+  }
+  function showRange(el,v,min,max){
+    if(el.dataset.value===String(v)&&Number(el.value)===v)return
+    el.value=v;el.dataset.value=String(v);el.style.setProperty('--fill',`${100*(v-min)/(max-min)}%`)
+  }
+  function setT(v){pause();changeValue(Math.round(v*1000)/1000);paint()}
+  function turn(y,p){pause();view.yaw=(view.yaw??(key==='geoPlus'&&[2,9,14].includes(index)?-.27:0))+y;view.pitch=clamp((view.pitch||0)+p,-.6,.75);paint()}
+  function reset(){pause();view={};phase=0;t=0;oldBeat=-1;if(zoom!==1)zoomTo(1);else paint()}
+  function reviewPair(){
+    const task=draw().comparison?.(index,{t,view},records.get(id()))
+    $('compare-task').hidden=!task
+    if(!task)return
+    const {step,instruction,ready}=task
+    const control=$('keep')
+    put($('compare-step'),['','对照实验　1 / 2','对照实验　2 / 2','已完成对照'][step])
+    put($('compare-tip'),instruction)
+    control.disabled=step===1&&!ready;put(control,step===1?'记录第一组':'重新做实验')
+    control.onclick=()=>{
+      if(step===1){$('pin').click();return}
+      records.delete(id());compare();reset()
+    }
+  }
+  function challenges(){
+    const node=$('challenge');node.replaceChildren()
+    if(key!=='math')return
+    const heading=document.createElement('p');heading.className='note';heading.textContent='选择操作任务，调节模型验证。'
+    node.append(heading)
+    for(const [n,title] of row()[11].entries()){
+      const b=button(`${n?'变式':'基础'} · ${title}`,()=>{pause();view={variant:!!n,...(index===1?{pips:view.pips}:{})};phase=0;paint()})
+      b.style.width='100%';b.style.marginTop='8px';b.style.fontSize='15px';b.style.textAlign='left';node.append(b)
+    }
+  }
+  function compare(){
+    reviewPair()
+    const saved=records.get(id()),area=$('snapshot');area.replaceChildren()
+    $('pin').textContent=saved?'更新读数':'记下读数'
+    $('split').hidden=!saved;if(paired){if(!saved)setPair(false);else paint()}
+    if(!saved)return
+    const caption=document.createElement('p');caption.textContent=`上次记录　${saved.state}`
+    const actions=document.createElement('div');actions.className='group'
+    actions.append(button('还原条件',()=>{pause();t=saved.t;phase=saved.phase;view={...saved.view};oldBeat=-1;if(view.match&&zoom!==1)zoomTo(1);else paint()}),button('清除',()=>{records.delete(id());compare()}))
+    area.append(caption,actions)
+  }
+  function zoomTo(value){
+    if(value!==1&&paired)setPair(false)
+    const lens=$('lens'),cx=zoom===1?.5:(lens.scrollLeft+lens.clientWidth/2)/lens.scrollWidth,cy=zoom===1?.5:(lens.scrollTop+lens.clientHeight/2)/lens.scrollHeight
+    zoom=value;put($('display-hint'),zoom>1?`${zoom}×`:'')
+    const frame=$('frame');frame.classList.toggle('zoom',value!==1);frame.style.setProperty('--zoom',`${100*value}%`)
+    for(const [id,v] of [['fit',1],['zoom150',1.5],['zoom200',2]])$(id).setAttribute('aria-pressed',String(zoom===v))
+    $('touch').textContent=zoom!==1?'拖动画面查看局部，按 Esc 或点「适应宽度」恢复模型操作。':$('touch').dataset.normal
+    paint()
+    lens.scrollLeft=zoom===1?0:lens.scrollWidth*cx-lens.clientWidth/2
+    lens.scrollTop=zoom===1?0:lens.scrollHeight*cy-lens.clientHeight/2
+  }
+  function selectStep(n){
+    pause();view.step=n;if(index===3)view.dissection=n===3?1:0;paint()
+  }
+  function tools(){
+    const bar=$('viewbar');bar.replaceChildren();syncTools.length=0;watchMotion=null
+    showSettings(false);$('camera-tools').replaceChildren();$('camera-tools').hidden=!camera()
+    function mode(label,prop,defaultValue=false){
+      const b=button(label,()=>{pause();view[prop]=!(view[prop]??defaultValue);paint()})
+      syncTools.push(()=>b.setAttribute('aria-pressed',String(view[prop]??defaultValue)));bar.append(b)
+    }
+    function range(label,prop,low,high,initial,step=.01){
+      const node=document.createElement('label'),input=document.createElement('input');input.type='range';input.min=low;input.max=high;input.step=step
+      input.setAttribute('aria-label',label);input.oninput=e=>{pause();view[prop]=e.target.valueAsNumber;paint()}
+      node.className='fine';node.append(document.createTextNode(label),input);bar.append(node);syncTools.push(()=>{showRange(input,view[prop]??initial,low,high)})
+      return node
+    }
+    board.classList.toggle('direct',!camera()&&((key==='math'&&[4,6].includes(index))||(key==='chem'&&[7,80].includes(index))))
+    board.classList.toggle('orbit',camera());oldBeat=-1
+    $('touch').textContent=camera()?'拖动模型转动视角，滑杆单独控制教学变量。':'在图上左右拖动，也可以用滑杆与方向键调节。'
+    if(key==='math'){
+      $('touch').textContent=['点数轴上的终点反推拍数','点选任意面查找它的对面，拖动纸盒转动观察，调节折角收拢各面','沿河岸拖动橙色取水点','拖动上方分割点，比较中间面积','上下拖动橙色点改变斜率','抓住橙色过棱点滑动，拖动面转动视角','沿圆上半部拖动 P 点','拖动最低点，比较虚线与蓝线','点缺角处的方格补齐，再点最后一格可以撤销','拖动矩形右上角，观察面积保持不变','拖动左侧圆锥调整视角，拖右侧扇形改变半径','拖动 B 在数轴上的位置改变乘数'][index]+'。选择推导步骤，逐步验证。'
+      for(let n=1;n<=3;n++){
+        const b=button(`推导 ${n}`,()=>selectStep(n));b.className='guide-step'
+        syncTools.push(()=>b.setAttribute('aria-pressed',String(view.step===n)));bar.append(b)
+      }
+      if([4,7,9].includes(index)){
+        const inspect=button('取点读数',()=>{pause();view.inspect=!view.inspect;paint()})
+        const back=button('向左取点',()=>moveTrace(-.1)),next=button('向右取点',()=>moveTrace(.1))
+        bar.append(inspect,back,next)
+        const normal=$('touch').textContent
+        syncTools.push(()=>{
+          const active=!!view.inspect
+          inspect.setAttribute('aria-pressed',String(active));put(inspect,active?'结束取点':'取点读数')
+          back.hidden=next.hidden=!active
+          if(index!==4)board.classList.toggle('direct',active)
+          $('touch').dataset.normal=active?'沿横轴拖动紫点，滑杆仍可改变原条件。点「结束取点」恢复原操作。':normal
+          if(zoom===1)put($('touch'),$('touch').dataset.normal)
+        })
+      }
+      if(index===0){
+        $('touch').textContent='点数轴选择终点，或点下方拍数反推终点。开启定值观察，可反复看一组跳跃。'
+      }
+      if(index===11){
+        mode('连接轨迹','paths',true)
+        for(const v of [-2,0,2])bar.append(button(`同乘 ${v}`,()=>setT(.5+v/6)))
+        $('touch').textContent='拖动下方的 A 或 B，另一个点会跟着变化。两点重合时，拖动按 A 计算。'
+      }
+      if(index===1){
+        for(const [prop,title] of [['guess','我来找对面'],['pips','骰子点数']]){
+          const b=button(title,()=>{pause();view.guess=prop==='guess'&&!view.guess;view.pips=prop==='pips'&&!view.pips;delete view.face;delete view.candidate;paint()})
+          bar.append(b);syncTools.push(()=>b.setAttribute('aria-pressed',String(!!view[prop])))
+        }
+        for(const face of 'ABCDEF'){
+          const b=button(face,()=>pickFace(face));b.setAttribute('aria-label',`选择 ${face} 面`);bar.append(b)
+          syncTools.push(()=>{b.hidden=!view.guess;b.setAttribute('aria-pressed',String(view.face===face||view.candidate===face))})
+        }
+        const undo=button('重新选面',()=>{pause();delete view.face;delete view.candidate;paint()});bar.append(undo);syncTools.push(()=>{undo.hidden=!view.face})
+      }
+      if(index===6){
+        range('圆心角','arc',40,150,100,1)
+        for(const a of [60,100,120]){
+          const b=button(`${a}°`,()=>{pause();view.arc=a;paint()})
+          bar.append(b);syncTools.push(()=>b.setAttribute('aria-pressed',String((view.arc??100)===a)))
+        }
+        $('touch').textContent='拖动 P 验证同弧所对圆周角相等，再调整圆心角改变绿色弧长。可记录读数并排对比。'
+      }
+      if(index===8){
+        mode('自由拼放','free')
+        syncTools.push(()=>board.classList.toggle('direct',!!view.free))
+        $('touch').textContent='点任意格可补到该格。开启自由拼放后，逐格点选或滑过多格放入，反向操作从已填的格子开始。'
+      }
+      if(index===3){
+        range('平移拼图','dissection',0,1,0)
+        const motion=bar.children[3],normal=$('touch').textContent
+        const puzzle=button('自己拼图',()=>{
+          pause();const was=view.puzzle
+          if(was){
+            const done=view.placed===7
+            view={variant:view.variant,round:view.round,squares:view.squares,step:done?3:1,dissection:done?1:0}
+          }else view={puzzle:true,variant:view.variant,round:view.round||0,placed:0,step:1}
+          paint()
+        })
+        bar.append(puzzle);mode('数方格','squares')
+        const repeat=button('换序再拼',()=>{pause();view={puzzle:true,variant:view.variant,round:((view.round||0)+1)%6,placed:0,step:1};paint()})
+        for(const n of [1,2,3]){
+          const b=button(String(n),()=>pickPiece(targets.find(q=>q.kind==='piece'&&q.n===n)?.k));b.setAttribute('aria-label',`选择第 ${n} 块三角形`)
+          b.className='piece-button';bar.append(b)
+          syncTools.push(()=>{const piece=targets.find(q=>q.kind==='piece'&&q.n===n);b.hidden=!view.puzzle;b.disabled=!piece;b.setAttribute('aria-pressed',String(!!piece&&view.chosen===piece.k))})
+        }
+        for(const letter of 'ABC'){
+          const b=button(`放入 ${letter}`,()=>placePiece(letter));b.className='slot-button';bar.append(b)
+          syncTools.push(()=>{b.hidden=!view.puzzle;b.disabled=!view.chosen||!targets.some(q=>q.kind==='slot'&&q.letter===letter)})
+        }
+        bar.append(repeat)
+        syncTools.push(()=>{
+          const active=!!view.puzzle
+          put(puzzle,active?'回到证明':'自己拼图');puzzle.setAttribute('aria-pressed',String(active))
+          board.classList.toggle('direct',active);motion.hidden=active;repeat.hidden=!active
+          $('touch').dataset.normal=active?'把三角形拖到空位，也可以先选数字，再点字母。选错可直接换位置。':normal
+          if(zoom===1)put($('touch'),$('touch').dataset.normal)
+        })
+      }
+      if(index===10){
+        range('展开纸帽','open',0,1,0)
+        mode('辅助线','wire');mode('沿弧测量','measuring')
+        const segment=range('量取比例','mark',0,1,.5,1/120)
+        const start=button('整条弧',()=>{pause();view.mark=1;paint()}),half=button('半条弧',()=>{pause();view.mark=.5;paint()})
+        bar.append(half,start)
+        syncTools.push(()=>{
+          const measuring=!!view.measuring
+          segment.hidden=start.hidden=half.hidden=!measuring
+          $('touch').dataset.normal=measuring?'沿纸帽边缘或右侧圆弧拖动绿点，对照同一段纸边。虚线表示背面的边。':'拖左边的模型转动视角，拖右侧金色弧端点改变帽口半径。滑动「展开纸帽」观察纸面展平。'
+          if(zoom===1)put($('touch'),$('touch').dataset.normal)
+        })
+      }
+      if(index===5)bar.append(button('立体 / 平面',()=>{pause();view.unfold=(view.unfold??(phase>=2.5?1:0))?0:1;paint()}))
+    }
+    const hasGlobe=key==='geoPlus'&&[2,9,14].includes(index)
+    $('map-info').hidden=!hasGlobe
+    if(hasGlobe){
+      if(!$('map-info').textContent)$('map-info').textContent='地球纹理来自 Solar System Scope，按 CC BY 4.0 使用，已添加光照和经纬线。光照为教学模拟。'
+      prepareEarth()
+      const switchView=index===2?button('地面日照',()=>{pause();view.horizon=!view.horizon;paint()}):null
+      if(switchView)bar.append(switchView)
+      const first=bar.childElementCount
+      mode('经纬网','grid',true);mode('昼夜','light',true);mode('云层','clouds',true)
+      if(index===14){
+        mode('气流方向','wind',true)
+        for(const a of [15,45,75])bar.append(button(`北纬 ${a}°`,()=>setT(a/90)))
+        $('touch').textContent='点选北半球纬度，比较近地面风向。南半球的点会取相同度数的北纬。'
+      }else{
+        bar.append(button('清除标记',()=>{pause();delete view.probe;paint()}))
+        $('touch').textContent=index===2?'转动地球，点选地点。点「地面日照」在同一纬度观察一天的太阳与影子。':'单击某地读取太阳地方时，拖动转动地球。甲港设在东经 105°。'
+        if(switchView){
+          const onGlobe=[...bar.children].slice(first),normal=$('touch').textContent
+          range('太阳地方时','hour',0,24,12,.25)
+          watchMotion=button('播放一天',()=>toggle(true));watchMotion.setAttribute('aria-pressed','false')
+          bar.append(watchMotion,button('正午',()=>{pause();view.hour=12;paint()}))
+          for(const [place,label] of [[0,'赤道'],[30,'北纬 30°'],[75,'北纬 75°']]){
+            bar.append(button(label,()=>{pause();view.probe={lat:place,lon:view.probe?.lon??0};paint()}))
+          }
+          const onGround=[...bar.children].slice(first+onGlobe.length)
+          for(const [n,label] of ['春分','夏至','秋分','冬至'].entries())bar.append(button(label,()=>setT(n/4)))
+          syncTools.push(()=>{
+            const active=!!view.horizon
+            switchView.setAttribute('aria-pressed',String(active));put(switchView,active?'返回地球':'地面日照')
+            for(const node of onGlobe)node.hidden=active
+            for(const node of onGround)node.hidden=!active
+            $('touch').dataset.normal=active?'拖动金色轨迹改变时刻，拖动盘面转动观察。下方主滑杆调整季节。理论昼长按水平地平线估算，忽略大气折射。':normal
+            if(zoom===1)put($('touch'),$('touch').dataset.normal)
+          })
+        }
+      }
+    }
+    if(key==='geoPlus'&&index===0){
+      mode('隐藏水体','bare');mode('河床基准','baseline',true)
+      for(const out of [20,60,100])bar.append(button(`出沙 ${out} 份`,()=>setT((out-20)/80)))
+      $('touch').textContent='蓝色为上游来沙，绿色为下游出沙。对比原先的虚线和现在的河床高度。'
+    }
+    if(key==='geoPlus'&&[3,4].includes(index)){
+      mode(index===3?'显示洋流':'风与上升流','flow',true)
+      $('touch').textContent=index===3?'沿虚线拖船，拖动其他区域旋转模型。红色为暖流，蓝色为寒流。':'深蓝色箭头为信风，浅蓝色箭头为东部冷水上涌。比较东西两侧的温跃层深度。'
+    }
+    if(key==='geoPlus'&&index===5){
+      mode('长波辐射','infrared',true)
+      for(const a of [30,70])bar.append(button(`反射率 ${a}%`,()=>setT((a-10)/80)))
+      $('touch').textContent='黄色为入射短波，蓝色为反射短波，绿色表示地面吸收。积雪范围只作示意。'
+    }
+    if(key==='geoPlus'&&index===6){
+      mode('完整山体','whole')
+      for(const [k,name] of [[1,'落水洞'],[4,'地下暗河'],[6,'山脚泉口']]){
+        bar.append(button(name,()=>{if(k===4)view.whole=false;setT(k/7)}))
+      }
+      $('touch').textContent='点洞口、泉口和地下通道上的白点，让示踪水停在指定位置。切换完整山体，比较地表能看到的现象。'
+    }
+    if(key==='geoPlus'&&index===12){
+      mode('交换高低压','reverse');mode('测距线','ruler',true)
+      for(const d of [200,100,50])bar.append(button(`${d} 千米`,()=>setT((200-d)/150)))
+      $('touch').textContent='拖动蓝点观察红箭头，交换高低压判断受力方向。注意力的方向和真实风向有区别。'
+    }
+    if(key==='geoPlus'&&index===13){
+      mode('隐藏水流','dry');$('touch').textContent='拖动街区查看地表和土层。用滑杆改变铺装范围，对照径流和下渗。'
+    }
+    if(key==='geoPlus'&&[8,10].includes(index)){
+      range('分层间距','layers',0,1,0);$('touch').textContent='拖动转动模型，增加分层间距观察内部，再合拢对照。'
+    }
+    if(key==='chem'){
+      if(index===13){
+        for(const [j,name] of ['缺可燃物','缺氧','温度不足','条件齐备'].entries())bar.append(button(name,()=>setT(j/3)))
+        $('touch').textContent='点三角形的一个顶点，查看该条件缺少的情况。点中间恢复全部条件。'
+      }else if(index===55){
+        range('分离距离','gap',0,.85,.24);mode('标出切面','cuts')
+        $('touch').textContent='拖动模型转动视角。把分离距离拉至零，再慢慢分开，对比暴露面积。'
+      }else if(index===90){
+        for(const [n,title] of ['钠','钾','混合样本'].entries())bar.append(button(title,()=>setT(n/2)))
+        mode('参照线','referenceLines')
+        for(const [k,label] of ['左侧谱线','中间谱线','右侧谱线'].entries()){
+          const b=button(label,()=>{pause();identifyLine(k)});bar.append(b)
+          syncTools.push(()=>{b.disabled=!targets.some(q=>q.kind==='spectrum'&&q.k===k);b.setAttribute('aria-pressed',String(!!(view.scanned&(1<<k))))})
+        }
+        bar.append(button('清除标注',()=>{pause();delete view.scanned;paint()}))
+        $('touch').textContent='点亮线给它标上元素名称。可打开参照线，比较三个样本。切换样本会清空当前标注。'
+      }else if(draw().volumeLab.includes(index)){
+        mode('剖开前壁','section')
+        if(index===8)mode('原始轮廓','original',true)
+        const labels=({0:['原有空气','参与结合','重新合计'],1:['不漏气','漏入 5 格','漏入 10 格'],5:['氧尚未转移','转移一半','转移完成'],8:['初始','中途','末态']})[index]
+        for(const [n,label] of labels.entries())bar.append(button(label,()=>setT(n/2)))
+        $('touch').textContent=({0:'点下方的阶段名称。金色代表含氧部分，比较活塞高度和气相体积。',1:'点右侧的放大刻度选择水位，调节漏入的空气，比较理论刻线和实际读数。',5:'转动舱体核对氧从气体向固体转移。金色标记表示氧的质量份数。',8:'转动瓶身，从不同方向观察凹陷。对照虚线查看原始宽度。'})[index]
+      }else if(draw().fountains.includes(index)){
+        mode('粒子标记','gasDots',true);mode('气压方向','force',true);mode('剖开前壁','section')
+        const points=index===88?['气体来源','水柱上升','溶液显色']:['初始','中途','末态']
+        for(const [k,label] of points.entries())bar.append(button(label,()=>setT(k/2)))
+        $('touch').textContent='转动球体，比较绿色气相标记和水中的标记。箭头表示外界气压的作用方向。喷泉是现象示意。'
+      }else if(draw().cells.includes(index)){
+        mode('剖开前壁','section');mode('电荷标记','charge',true)
+        const electrolytic=[67,87,98].includes(index)
+        for(const side of [-1,1]){
+          const btn=button((electrolytic?['阳极','阴极']:['锌负极','铜正极'])[side>0?1:0],()=>{pause();selectPole(side)})
+          syncTools.push(()=>btn.setAttribute('aria-pressed',String(view.pole===side)));bar.append(btn)
+        }
+        const positions=({49:['断开','接通'],66:['1 组','3 组'],67:['0 对','2 对'],87:['氯化铜','食盐水'],91:['单液','分杯','接入盐桥'],98:['阳极室','隔膜','阴极室']})[index]
+        positions.forEach((name,k)=>bar.append(button(name,()=>setT(index===66?[.25,.75][k]:index===67?k*2/3:k/(positions.length-1)))))
+        $('touch').textContent='点电极查看作用，拖动模型观察内部。导线颜色对应下方图例，金色亮点表示外电路电子。'+(index===49?'点上方开关可切换通路。':'')
+      }else if(draw().chambers.includes(index)){
+        mode('打开前壁','section')
+        if(index===10)mode('隔板原位','plane',true)
+        const isolate=button('突出选中',()=>{pause();view.isolate=!view.isolate;paint()})
+        const clear=button('取消标记',()=>{pause();delete view.tracked;delete view.isolate;paint()})
+        bar.append(isolate,clear);syncTools.push(()=>{isolate.disabled=clear.disabled=view.tracked==null;isolate.setAttribute('aria-pressed',String(!!view.isolate&&view.tracked!=null))})
+        $('touch').textContent='拖动舱体旋转，点粒子选中，再点取消。定值观察时滑杆保持不变。'+([10,89].includes(index)?'左右半区按舱体坐标划分，转动视角不改变归属。':'位次仅用于观察当前样本，条件改变后按新组成排布。')
+      }else if(draw().vessels.includes(index)){
+        mode('剖开前壁','section')
+        $('touch').textContent='拖动器材，从上方或侧面观察。选择“剖开前壁”检查内部。'+([20,22,28,30,84].includes(index)?'点选各杯可比较现象。':'')
+      }else if(camera()){
+        mode('元素符号','symbols');mode('比例放大','packed')
+        $('touch').textContent='拖动旋转，点任一原子查看元素和个数。'
+        if(bondAngle()){
+          mode('辅助线','frame');bar.append(button('清除选择',()=>{pause();delete view.atom;delete view.pair;paint()}))
+          $('touch').textContent='点外侧两个原子测量键角，拖动模型比较不同视角。点中心原子清除测量。'
+        }
+      }else if([11,18,24,65,76,78,92].includes(index))$('touch').textContent='点曲线或沿横轴拖动读数，在感兴趣的位置记下数据。'
+      else if([9,20,22,23,28,30,84].includes(index))$('touch').textContent='直接点选样品，比较不同组的观察结果。'
+    }
+    if((key==='math'&&[0,11].includes(index))||(key==='chem'&&(draw().chambers.includes(index)||draw().cells.includes(index)||draw().fountains.includes(index)||draw().volumeLab.includes(index)||[14,20,36,39,90].includes(index)))||(key==='geoPlus'&&[0,1,3,4,5,7,11,13,14].includes(index))){
+      watchMotion=button('定值观察',()=>toggle(true));watchMotion.setAttribute('aria-pressed','false');watchMotion.title='只播放运动，固定当前滑杆值';bar.append(watchMotion)
+    }
+    if(camera()){
+      const left=button('向左转',()=>turn(-.35,0)),right=button('向右转',()=>turn(.35,0))
+      $('camera-tools').append(left,right,button('还原视角',()=>{pause();delete view.yaw;delete view.pitch;paint()}))
+    }
+    $('evidence').hidden=true;$('word-bank').replaceChildren();$('word-feedback').textContent=''
+    if(key==='english'){
+      if(index===17)prepareEarth()
+      const toggle=button('选词还原',()=>{pause();view.hide=!view.hide;view.match=false;view.seeking=false;oldBeat=-1;paint()})
+      bar.append(toggle);syncTools.push(()=>{toggle.setAttribute('aria-pressed',String(!!view.hide));toggle.textContent=view.hide?'回到精读':'选词还原'})
+      const seek=button('找证据',()=>{pause();view.seeking=!view.seeking;view.match=false;delete view.evidenceTry;view.hide=false;oldBeat=-1;paint()})
+      bar.append(seek);syncTools.push(()=>{seek.setAttribute('aria-pressed',String(!!view.seeking));put(seek,view.seeking?'结束找证据':'找证据')})
+      const match=button('看图选句',()=>{
+        pause();view.match=!view.match;view.hide=view.seeking=false;delete view.miss;oldBeat=-1
+        if(zoom!==1)zoomTo(1);else paint()
+      })
+      bar.append(match);syncTools.push(()=>{
+        match.setAttribute('aria-pressed',String(!!view.match));put(match,view.match?'回到故事':'看图选句')
+        $('touch').dataset.normal=view.match?'先观察插画，再选对应原句。三幅图全部完成后可换顺序再练。':'点短文中的句子或选择一幕，核对原文。'
+        if(zoom===1)put($('touch'),$('touch').dataset.normal)
+      })
+      $('touch').textContent='点短文中的句子或选择一幕，核对原文。'
+      for(let n=0;n<3;n++){
+        bar.append(button(`第 ${n+1} 幕`,()=>setT(n/2)))
+      }
+    }
+    $('touch').dataset.normal=$('touch').textContent
+    if(!bar.children.length)for(const [x,name] of [[0,'起点'],[.5,'中点'],[1,'终点']])bar.append(button(name,()=>setT(x)))
+  }
+  function choiceView(){
+    const list=$('options'),r=row(),selected=answers.get(id()),order=[[0,2,1],[2,1,0],[1,0,2],[1,2,0],[0,1,2],[2,0,1]][(index+key.length)%6]
+    list.replaceChildren();$('feedback').textContent=selected===0?'回答正确，展开解析再核对一次。':selected===undefined?'':'可以再试一次，回到图中寻找证据。'
+    $('feedback').style.color=selected===0?'#006849':'#9d4218'
+    order.forEach((answer,pos)=>{
+      const b=button('',()=>{
+        answers.set(id(),answer);choiceView();lessonList();list.children[pos]?.focus({preventScroll:true});$('explain').open=answer===0
+      })
+      const letter=document.createElement('b');letter.textContent='ABC'[pos];b.append(letter,document.createTextNode(r[5+answer]));b.setAttribute('aria-pressed',String(selected===answer))
+      if(answer===selected)b.className=answer===0?'correct':'incorrect'
+      list.append(b)
+    })
+  }
+  function openLesson(k,j){
+    if(paired)setPair(false)
+    if(coverFrame){cancelAnimationFrame(coverFrame);coverFrame=0}gesture=null
+    if(landing)homeScroll=window.scrollY||0
+    else remember()
+    landing=false;visited=true;releaseShelf();document.body.classList.toggle('home',false)
+    $('landing').hidden=true;$('lesson').hidden=false;$('resume').hidden=true;$('resume-label').textContent='';$('exam').open=false
+    pause();drawer(false);drag=null;flushPoint();if(k!==key)$('search').value='';key=k;index=j;lastCourse.set(k,j)
+    const [title,hook,tip,reason,quiz,,,,name,low,high]=row(),[subject,total,color]=subjects[k]
+    document.documentElement.style.setProperty('--accent',color)
+    document.title=`${title} · 星穹课堂`;$('meta').textContent=`${subject}　${pad(j+1)} / ${total}`;put($('present-title'),title)
+    for(const [id,sign] of [['reduce','减小'],['increase','增大']])$(id).setAttribute('aria-label',k==='english'?(id==='reduce'?'上一幕':'下一幕'):sign+name)
+    $('prev').disabled=j===0;$('next').disabled=j===total-1;$('explain').open=false
+    for(const [field,value] of Object.entries({name:title,question:hook,guide:tip,reason,quiz,variable:name,low,high}))$(field).textContent=value
+    board.setAttribute('aria-label',`${subject} · ${title}。${tip}`)
+    folderState();listSubject(key);tools();challenges()
+    const returnState=sessions.get(id())
+    if(returnState){
+      t=returnState.t;phase=returnState.phase;view={...returnState.view};$('exam').open=returnState.exam;$('explain').open=returnState.explain
+    }else{t=0;phase=0;view={}}
+    if(entry&&key===entry.name&&index===entry.i){t=entry.t;phase=0;view=entry.view;$('exam').open=false;$('explain').open=false}
+    entry=null;compare();zoomTo(1);choiceView();window.scrollTo({top:0,behavior:'instant'})
+    if(document.activeElement!==$('prev')&&document.activeElement!==$('next'))$('name').focus({preventScroll:true})
+  }
+  for(const [k,[label,n]] of Object.entries(subjects)){
+    const b=button(label,()=>narrow.matches?listSubject(k):jump(k,lastCourse.get(k)??0));b.dataset.name=k;const count=document.createElement('small');count.textContent=n;b.append(count);$('subjects').append(b)
+  }
+  $('pin').onclick=()=>{pause();records.set(id(),{t,phase,view:checkpoint(),solved:solvedWords.get(id()),state:$('status').textContent});compare()}
+  $('fit').onclick=()=>zoomTo(1);$('zoom150').onclick=()=>zoomTo(1.5);$('zoom200').onclick=()=>zoomTo(2)
+  const narrow=matchMedia('(max-width:830px)')
+  function folderState(){
+    const open=narrow.matches?document.body.classList.contains('browse'):!document.body.classList.contains('folded')
+    $('folder-label').textContent=narrow.matches?'课程目录':open?'收起目录':'课程目录';$('folder').setAttribute('aria-expanded',String(open))
+  }
+  narrow.addEventListener?.('change',()=>{drawer(false);folderState()})
+  $('folder').onclick=()=>{if(narrow.matches)drawer(true);else{const hidden=document.body.classList.toggle('folded');folderState();if(!hidden)lessonList(true);paint()}};$('close').onclick=$('shade').onclick=()=>{drawer(false);$('folder').focus()}
+  $('focus').onclick=()=>{const on=document.body.classList.toggle('focus');$('focus-label').textContent=on?'退出演示':'放大演示';$('focus').setAttribute('aria-pressed',String(on));paint();window.scrollTo({top:0,behavior:'instant'})}
+  for(const [id,list] of [['search','contents'],['discover','shelf-grid']]){
+    $(id).onkeydown=e=>{
+      if(e.isComposing||e.keyCode===229)return
+      if(e.key==='Enter'&&$(list).childElementCount===1){e.preventDefault();$(list).children[0].click()}
+      if(e.key==='Escape'&&$(id).value){e.preventDefault();e.stopPropagation();$(id).value='';$(id).oninput()}
+    }
+  }
+  $('search').oninput=()=>{lessonList();$('contents').scrollTop=0};$('prev').onclick=()=>jump(key,index-1);$('next').onclick=()=>jump(key,index+1)
+  $('play').onclick=()=>toggle();$('reset').onclick=reset;$('control').oninput=e=>setT(e.target.valueAsNumber/1000)
+  $('reduce').onclick=()=>nudge(-1);$('increase').onclick=()=>nudge(1)
+  $('control').onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+    e.preventDefault();nudge(e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:1,e.shiftKey)
+  }
+  function tileStroke(x,y){
+    const mask=view.tiles??((1<<Math.round(t*9))-1),d=drag.tiles
+    let bits=mask
+    const n=Math.max(1,Math.ceil(Math.hypot(x-d.x,y-d.y)/12))
+    for(let k=1;k<=n;k++){
+      const cell=draw().cellAt(d.x+(x-d.x)*k/n,d.y+(y-d.y)*k/n)
+      if(cell>=0)bits=d.erase?bits&~(1<<cell):bits|(1<<cell)
+    }
+    d.x=x;d.y=y
+    if(bits!==mask){view.tiles=bits;t=bits.toString(2).replaceAll('0','').length/9;paint()}
+  }
+  function sunlightAt(x,y,radius){
+    let nearest=null
+    for(const q of targets)if(q.kind==='sunpath'){
+      const d=Math.hypot(q.x-x,q.y-y)
+      if(d<radius){radius=d;nearest=q.hour}
+    }
+    return nearest
+  }
+  function moveTrace(delta,from){
+    pause()
+    const [x]=draw().tracePoint(index,t,view.traceX??1)
+    let raw=from===undefined?x+delta:(from-300)/(index===9?26:38)
+    if(index===9&&from===undefined&&Math.abs(raw)<1)raw=-Math.sign(x)
+    view.traceX=draw().tracePoint(index,t,raw)[0];paint()
+  }
+  board.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    if(zoom!==1){
+      if(e.pointerType==='touch')return
+      const lens=$('lens');drag={pan:true,id:e.pointerId,x:e.clientX,y:e.clientY,left:lens.scrollLeft,top:lens.scrollTop}
+      board.setPointerCapture(e.pointerId);return
+    }
+    const rect=board.getBoundingClientRect();pause()
+    const [x,y]=pointer(e)
+    const letter=key==='math'&&index===11?targets.filter(q=>q.kind==='number').sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]?.letter:undefined
+    const pos=position(x,y,letter)
+    drag={letter,precise:pos!==null&&!(camera()&&key==='chem'),id:e.pointerId,x:e.clientX,y:e.clientY,w:rect.width,h:rect.height,t,yaw:view.yaw??(key==='geoPlus'&&[2,9,14].includes(index)?-.27:0),pitch:view.pitch||0}
+    board.setPointerCapture(e.pointerId)
+    if(key==='math'&&index===10&&view.measuring){
+      const hit=draw().rimHit(x,y,targets)
+      if(hit){drag.rim=hit.side;view.mark=hit.fraction;paint();return}
+      if(x>=268){drag.rim='flat';return}
+    }
+    if(key==='math'&&index===3&&view.puzzle){
+      const tile=draw().trayHit(x,y,targets)
+      drag.puzzle=tile?.kind||'none'
+      if(tile?.kind==='piece')pickPiece(tile.k)
+      return
+    }
+    if(key==='geoPlus'&&index===2&&view.horizon){
+      const hit=sunlightAt(x,y,17)
+      if(hit!==null){drag.sun=true;view.hour=hit;paint();return}
+    }
+    if(key==='math'&&view.inspect&&x<589&&y>62&&y<445){drag.trace=true;moveTrace(0,x);return}
+    if(key==='math'&&index===8&&view.free&&drag.precise){
+      const mask=view.tiles??((1<<Math.round(t*9))-1)
+      drag.tiles={x,y,erase:!!(mask&(1<<draw().cellAt(x,y)))};tileStroke(x,y);return
+    }
+    if(drag.precise)setT(pos)
+  }
+  let pointerFrame=0,pendingPointer=null
+  function flushPoint(){
+    if(pointerFrame)cancelAnimationFrame(pointerFrame)
+    pointerFrame=0
+    const latest=pendingPointer;pendingPointer=null
+    if(latest)movePoint(latest)
+  }
+  board.onpointermove=e=>{
+    if(!drag||e.pointerId!==drag.id)return
+    pendingPointer=e
+    if(!pointerFrame)pointerFrame=requestAnimationFrame(flushPoint)
+  }
+  function movePoint(e){
+    if(!drag||e.pointerId!==drag.id)return
+    if(drag.pan){const lens=$('lens');lens.scrollLeft=drag.left+drag.x-e.clientX;lens.scrollTop=drag.top+drag.y-e.clientY;return}
+    const dx=(e.clientX-drag.x)/drag.w,dy=(e.clientY-drag.y)/drag.h
+    if(drag.rim){
+      const hit=draw().rimHit(...pointer(e),targets,drag.rim,46)
+      if(hit&&hit.fraction!==view.mark){view.mark=hit.fraction;paint()}
+      return
+    }
+    if(drag.puzzle){
+      if(drag.puzzle!=='piece'||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
+      const [x,y]=pointer(e);view.carry=[x,y];view.hover=draw().trayHit(x,y,targets)?.letter;paint();return
+    }
+    if(drag.sun){const hit=sunlightAt(...pointer(e),42);if(hit!==null){view.hour=hit;paint()}return}
+    if(drag.trace){moveTrace(0,pointer(e)[0]);return}
+    if(drag.tiles){tileStroke(...pointer(e));return}
+    if(drag.precise){
+      if(key==='math'&&index===8)return
+      const pos=position(...pointer(e),drag.letter);if(pos!==null)setT(pos);return
+    }
+    if(camera()){if(Math.hypot(dx*drag.w,dy*drag.h)<5)return;view.yaw=drag.yaw+dx*5;view.pitch=clamp(drag.pitch-dy*2,-.6,.75);paint()}
+    else if(Math.abs(dx)>.005)setT(drag.t+dx*1.7)
+  }
+  board.onpointerup=e=>{
+    if(!drag||e.pointerId!==drag.id)return
+    flushPoint()
+    if(drag.pan||drag.rim){movePoint(e);drag=null;return}
+    if(drag.puzzle){
+      const hit=draw().trayHit(...pointer(e),targets),from=drag.puzzle;drag=null
+      placePiece(from==='none'?null:hit?.letter);return
+    }
+    if(drag.sun){const hit=sunlightAt(...pointer(e),42);drag=null;if(hit!==null){view.hour=hit;paint()}return}
+    if(drag.trace){drag=null;moveTrace(0,pointer(e)[0]);return}
+    if(drag.tiles){tileStroke(...pointer(e));drag=null;return}
+    const click=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6,[x,y]=pointer(e)
+    drag=null
+    if(!click)return
+    if(draw().faceAt){const face=draw().faceAt(x,y,targets);if(face){pickFace(face);return}}
+    if(camera()&&key==='chem'){const v=position(x,y);if(v!==null){setT(v);return}}
+    const hit=targets.findLast(item=>item.kind==='atom'&&Math.hypot(item.x-x,item.y-y)<item.r)
+    if(hit){atomPick(hit);return}
+    const spectral=targets.find(q=>q.kind==='spectrum'&&Math.abs(q.x-x)<33&&Math.abs(q.y-y)<100)
+    if(spectral){identifyLine(spectral.k);return}
+    const pole=targets.findLast(q=>q.kind==='electrode'&&Math.hypot((q.x-x)/q.w,(q.y-y)/q.h)<1)
+    if(pole){selectPole(pole.side);return}
+    const particle=targets.findLast(q=>q.kind==='gas'&&Math.hypot(q.x-x,q.y-y)<q.r)
+    if(particle){
+      if(view.tracked===particle.id){delete view.tracked;delete view.isolate}else view.tracked=particle.id
+      paint();return
+    }
+    const stop=targets.filter(q=>q.kind==='water-stop').map(q=>[Math.hypot(q.x-x,q.y-y),q.t]).sort((a,b)=>a[0]-b[0])[0]
+    if(stop&&stop[0]<19){setT(stop[1]);return}
+    if(draw().locate){const probe=draw().locate(x,y,targets);if(probe){if(index===14)setT(Math.abs(probe.lat)/90);else{view.probe=probe;paint()}return}}
+  }
+  board.onpointercancel=board.onlostpointercapture=()=>{
+    const carrying=drag?.puzzle;drag=null;pendingPointer=null;flushPoint()
+    if(carrying){delete view.carry;delete view.hover;paint()}
+  }
+  board.onkeydown=e=>{
+    if(zoom!==1&&e.key.startsWith('Arrow')){
+      const lens=$('lens'),step=e.shiftKey?140:48;e.preventDefault()
+      lens.scrollLeft+=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0
+      lens.scrollTop+=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0
+      return
+    }
+    if(key==='math'&&index===3&&view.puzzle){
+      if(/^[1-3]$/.test(e.key)){e.preventDefault();pickPiece(targets.find(q=>q.kind==='piece'&&q.n===Number(e.key))?.k);return}
+      if(/^[abc]$/i.test(e.key)){e.preventDefault();placePiece(e.key.toUpperCase());return}
+    }
+    if(e.key===' '){e.preventDefault();if(raf)pause();else toggle()}
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();nudge(e.key==='ArrowLeft'?-1:1,e.shiftKey)}
+    if(camera()&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();turn(0,e.key==='ArrowUp' ? .12 : -.12)}
+  }
+  if(window.history)window.history.scrollRestoration='manual'
+  addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return
+    if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName)){
+      e.preventDefault()
+      if(landing){$('find').click();return}
+      if(narrow.matches)drawer(true)
+      else{
+        if(document.body.classList.contains('focus'))$('focus').click()
+        if(document.body.classList.contains('folded'))$('folder').click()
+      }
+      $('search').focus();return
+    }
+    if(e.key!=='Escape')return
+    if(hosted)e.preventDefault()
+    if(document.body.classList.contains('browse')){$('close').click();return}
+    if(landing){if(hosted)$('exit-practice').click();return}
+    if(paired)setPair(false)
+    else if(zoom!==1)zoomTo(1)
+    else if(!$('settings').hidden){showSettings(false);$('display').focus()}
+    else if(document.body.classList.contains('focus'))$('focus').click()
+    else if(hosted&&!raf)$('exit-practice').click()
+    else pause()
+  })
+  addEventListener('hashchange',fromHash);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  if(motion.matches)$('speed').value='.5'
+  let previousWidth=-1
+  new ResizeObserver(()=>{
+    const w=$('active-wrap').getBoundingClientRect().width
+    if(w!==previousWidth){previousWidth=w;paint()}
+  }).observe($('active-wrap'))
+  let resizeFrame=0
+  addEventListener('resize',()=>{
+    if(resizeFrame)cancelAnimationFrame(resizeFrame)
+    resizeFrame=requestAnimationFrame(()=>{
+      resizeFrame=0
+      if(!landing){paint();return}
+      drawShowcase()
+      for(const canvas of previews.keys())if(canvas.dataset.ready)pending.add(canvas)
+      if(pending.size&&!shelfFrame)shelfFrame=requestAnimationFrame(paintNearby)
+    })
+  })
+  if(hosted){
+    document.body.classList.toggle('hosted',true)
+    const leave=$('exit-practice'),send=action=>window.parent.postMessage({scope:'orbit-activities',action},'*')
+    leave.hidden=false;leave.onclick=()=>{pause();remember();send('leave')}
+    put($('back-name'),'探索首页');$('back').setAttribute('aria-label','探索首页')
+    addEventListener('message',e=>{
+      if(e.source!==window.parent||e.data?.scope!=='orbit-activities')return
+      const {action,group,number,label}=e.data
+      if(action==='suspend'){pause();remember();return}
+      if(action!=='open')return
+      put($('exit-name'),label||'返回课堂');drawer(false)
+      // Keep the experiment values, but start a new visit with the teaching panel visible.
+      if(document.body.classList.contains('focus'))$('focus').click()
+      if(group)jump(group,number);else showHome()
+      leave.focus({preventScroll:true});send('showing')
+    })
+    send('ready')
+  }else fromHash()
+})()
+</script></body></html>

@@ -1,0 +1,702 @@
+/* Local library and search share a neutral toolbar and opaque reading surface. */
+#folio,
+#finder {
+  --lib-ink: #1d1d1f;
+  --lib-smoke: #f5f5f7;
+  --lib-action: #0066df;
+  --lib-dim: #555965;
+  --lib-edge: #e4e5e9;
+  --sline: 1px solid var(--lib-edge);
+  --sub: var(--lib-dim);
+  color: var(--lib-ink);
+  background: white;
+  border: 0;
+  border-radius: 24px;
+  box-shadow:
+    0 20px 84px #131d3738,
+    0 0 0 1px #23304d0a;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+#folio::backdrop,
+#finder::backdrop {
+  background: #1015224f;
+  backdrop-filter: none;
+}
+:is(#folio, #finder) :is(input, textarea, select, button) {
+  font-family: inherit;
+}
+:is(#folio, #finder) :focus-visible {
+  outline: 3px solid #007aff8a;
+  outline-offset: 1px;
+}
+:is(#folio, #finder) button {
+  min-height: 38px;
+  border-radius: 11px;
+  touch-action: manipulation;
+  font-weight: 500;
+}
+:is(#folio, #finder) button:disabled {
+  opacity: 0.38;
+}
+#folio .fHead {
+  height: 68px;
+  gap: 12px;
+  padding: 12px 20px 12px 24px;
+  background: white;
+  flex: none;
+}
+#folio .fHead b,
+#folio .fBar,
+#folio .fAside,
+#finder .qJump,
+#finder .qTop input {
+  color: var(--lib-ink);
+}
+#folio .fHead b {
+  font-size: 19px;
+  gap: 8px;
+}
+#folio .fHead b svg,
+#folio .fTag {
+  color: var(--lib-action);
+}
+#folio :is(select, textarea, #pageNo) {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--lib-ink);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--lib-smoke);
+}
+#folio .fHead select {
+  max-width: clamp(250px, 30vw, 490px);
+  font-weight: 550;
+  height: 40px;
+}
+#folio .fHead button {
+  height: 40px;
+  color: #4d5260;
+  flex-shrink: 0;
+}
+#folio .fHead button:hover,
+#folio .fBar button:not(:disabled):hover {
+  color: var(--lib-action);
+  background: #eaf3ff;
+}
+#folio .fHead [data-b='import'],
+#finder .qFoot [data-q='plan'] {
+  border: 0;
+  background: var(--lib-action);
+  color: white;
+  border-radius: 22px;
+  font-weight: 600;
+  padding-inline: 17px;
+}
+#folio .fHead [data-b='import']:hover,
+#finder .qFoot [data-q='plan']:hover {
+  background: #0057ca;
+}
+#folio .fHead [data-b='close'],
+#finder [data-q='close'],
+#folio #e8-link [data-drop] {
+  background: #eeeef1;
+  color: #565964;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+}
+#folio .fHead [data-b='close']:hover,
+#finder [data-q='close']:hover,
+#folio #e8-link [data-drop]:hover {
+  background: #e2e3e7;
+  color: #17181a;
+}
+#folio .fHead [data-b='remove']:hover {
+  color: #c32224;
+  background: #fff0ef;
+}
+#folio .fHead [data-b='aside'][aria-expanded='true'] {
+  background: #e9f2ff;
+  color: var(--lib-action);
+}
+#folio .fBody {
+  grid-template-columns: minmax(0, 1fr) clamp(306px, 25vw, 415px);
+}
+#folio .fMain {
+  container: lib-main / inline-size;
+}
+#folio .fBar {
+  background: #fcfcfd;
+  gap: clamp(8px, 1vw, 18px);
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+#folio .fBar > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+#folio .fBar > div + div {
+  position: relative;
+  padding-inline-start: 15px;
+}
+#folio .fBar > div + div::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  border-left: var(--sline);
+}
+#folio .fBar button {
+  color: #343740;
+  padding: 8px 10px;
+  min-width: 38px;
+  gap: 6px;
+}
+#folio .fBar button svg {
+  width: 18px;
+  height: 18px;
+}
+#folio #pageNo {
+  width: 53px;
+  height: 33px;
+  background: white;
+  border-color: #dddfe4;
+  border-radius: 9px;
+  font-weight: 600;
+}
+#folio #total,
+#folio #zoom {
+  color: #5c5f67;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#folio .fBar #zoom {
+  min-width: 38px;
+  text-align: center;
+}
+#folio .fBar button[data-b='cutout'] {
+  background: #eaf3ff;
+  color: var(--lib-action);
+}
+#folio .fBar button.active,
+#folio .fBar button.active:hover,
+#folio .fBar button[data-b='cutout'].active {
+  background: var(--lib-action);
+  color: white;
+}
+#folio .fBar [data-b='star'].active {
+  background: #fff2cd;
+  color: #966000;
+}
+#folio .fBar [data-b='star'].active svg {
+  fill: #ffcb58;
+}
+#folio .paperWell {
+  background: #f1f2f5;
+  padding-block: clamp(17px, 2.8vh, 38px);
+  scrollbar-color: #bfc3ca transparent;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable both-edges;
+}
+#folio #sheet {
+  box-shadow:
+    0 5px 22px #121d320c,
+    0 0 0 1px #dfe1e8;
+  border-radius: 3px;
+}
+#folio .spread {
+  background: white;
+  color: var(--lib-ink);
+  font-size: 2.5cqw;
+  letter-spacing: 0;
+  padding: 5cqw 7cqw;
+  line-height: 1.75;
+}
+#folio .fMast {
+  color: var(--lib-dim);
+  font-weight: 550;
+  font-family: inherit;
+  font-size: 1.91cqw;
+  letter-spacing: 0.025em;
+  line-height: 1.55;
+  border-bottom: 0.15cqw solid var(--lib-edge);
+  padding-bottom: 1.9cqw;
+}
+#folio .fMast b {
+  color: var(--lib-action);
+}
+#folio .spread h1 {
+  font: inherit;
+  font-size: 4.9cqw;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--lib-ink);
+  line-height: 1.35;
+  margin: 3.3cqw 0 1.7cqw;
+}
+#folio .spread p {
+  color: #393b44;
+}
+#folio .fPhoto {
+  border-radius: 2.1cqw;
+  margin-block: 3.3cqw;
+  height: 39cqw;
+}
+#folio .fPhoto canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#folio .fPhoto span {
+  border-radius: 2cqw;
+  background: #111b31b8;
+  line-height: 1.74;
+  padding: 0.25cqw 1.6cqw;
+  color: white;
+  font-size: 1.84cqw;
+}
+#folio .fQuestion {
+  padding-block: 1.8cqw;
+  grid-template-columns: 12cqw minmax(0, 1fr);
+  margin: 0;
+  gap: 1.8cqw;
+  align-items: start;
+}
+#folio .fQuestion + .fQuestion {
+  border-top: 0.13cqw solid #e6e7ec;
+}
+#folio .fQuestion b {
+  color: #0560cb;
+}
+#folio .spread > small {
+  border-top: 0.15cqw solid #e6e7ec;
+  color: #666975;
+}
+#folio .pin {
+  background: var(--lib-action);
+  box-shadow:
+    0 4px 14px #14499545,
+    0 0 0 5px #3388ff26;
+}
+#folio .e8-rect {
+  border-radius: 6px;
+}
+#folio .e8-rect:hover {
+  background: #2d7fff17;
+}
+#folio .fAside {
+  min-width: 0;
+  background: white;
+  padding: clamp(18px, 1.7vw, 30px);
+  scrollbar-color: #bfc3ca transparent;
+  scrollbar-width: thin;
+}
+#folio .fTag {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+#folio .fAside h2 {
+  font-size: clamp(20px, 1.64vw, 26px);
+  line-height: 1.36;
+  letter-spacing: -0.02em;
+  margin: 8px 0 15px;
+  color: var(--lib-ink);
+}
+#folio .fAside select {
+  height: 40px;
+}
+#folio .fAside :is(#fStatus, .fPrivacy, .fLink small, .suggestions p) {
+  color: var(--lib-dim);
+}
+#folio .fAside #fStatus {
+  margin: 13px 0 19px;
+}
+#folio .fAside .suggestHead {
+  padding: 15px 0 9px;
+}
+#folio .fAside [data-b='choose'] {
+  background: #eef4ff;
+  color: #005ecc;
+  border: 0;
+  border-radius: 20px;
+  font-size: 13px;
+  min-height: 34px;
+  padding-inline: 12px;
+}
+#folio .suggestions {
+  background: #f6f7f9;
+  padding-inline: 13px;
+  border-radius: 16px;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#folio .fAside .fLink {
+  border: 0;
+  color: var(--lib-ink);
+  background: transparent;
+  border-radius: 0;
+  min-width: 0;
+  padding: 12px 3px;
+}
+#folio .fAside .fLink + .fLink {
+  border-top: var(--sline);
+}
+#folio .fAside .fLink svg {
+  color: #797e8c;
+}
+#folio .fAside .fLink:hover,
+#folio .fAside .fLink:hover svg {
+  color: #055fcf;
+  background: none;
+}
+#folio .fAside .fLink b {
+  font-size: 15px;
+  font-weight: 600;
+}
+#folio .fAside .linked .fLink {
+  background: #edf5ff;
+  padding: 11px 14px;
+  color: #095cbc;
+  border-radius: 12px;
+}
+#folio .linked button:is([data-cut], [data-removebox]) {
+  background: var(--lib-smoke);
+  color: #535864;
+  min-width: 36px;
+}
+#folio .linked button:is([data-cut], [data-removebox]):hover {
+  color: #c32224;
+  background: #fff0ef;
+}
+#folio .fAside .fNote {
+  color: var(--lib-ink);
+  font-weight: 600;
+  border-top: var(--sline);
+  padding-top: 18px;
+}
+#folio .fAside textarea {
+  color: var(--lib-ink);
+  line-height: 1.65;
+  font-weight: 400;
+  min-height: 110px;
+  padding: 13px;
+}
+#folio :is(input, textarea)::placeholder,
+#finder input::placeholder {
+  color: #737581;
+  opacity: 1;
+}
+#folio.fReading .fBody {
+  grid-template-columns: 1fr;
+  display: flex;
+}
+#folio.fReading .fMain {
+  height: 100%;
+  width: 100%;
+}
+#folio.fReading .fAside {
+  display: none;
+}
+#folio #e8-link {
+  background: white;
+  border-radius: 21px;
+  box-shadow: 0 16px 50px #0f183d33;
+  padding: 23px;
+  color: var(--lib-ink);
+}
+#folio #e8-link .e8-links button {
+  color: #0060ce;
+  background: #edf4ff;
+}
+#folio #e8-link .e8-links button:hover {
+  background: #dcecff;
+}
+#finder {
+  width: min(760px, 95vw);
+  max-height: 92dvh;
+}
+#finder .qTop {
+  color: var(--lib-dim);
+  padding: 15px 20px 15px 24px;
+}
+#finder .qTop input {
+  font-weight: 500;
+  outline: 0;
+  font-size: 19px;
+}
+#finder .qFilter {
+  padding: 15px 22px 6px;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #c0c5cf transparent;
+}
+#finder .qFilter button {
+  background: var(--lib-smoke);
+  color: #474955;
+  border-radius: 18px;
+  font-size: 14px;
+  padding-inline: 16px;
+  min-height: 35px;
+}
+#finder .qFilter button:hover {
+  background: #ebebef;
+}
+#finder .qFilter .on,
+#finder .qFilter .on:hover {
+  background: var(--lib-action);
+  color: white;
+}
+#finder .qInfo {
+  padding: 13px 26px;
+  font-size: 13px;
+}
+#finder .qInfo b {
+  font-weight: 550;
+}
+#finder .qResults {
+  overscroll-behavior: contain;
+  scrollbar-color: #c4cad4 transparent;
+}
+#finder .qRow {
+  color: #535967;
+  border: 0;
+  border-radius: 15px;
+}
+#finder .qRow.chosen {
+  background: #eaf3ff;
+}
+#finder .qRow:hover {
+  background: #f1f4f9;
+}
+#finder .qRow.chosen:hover {
+  background: #e7f0ff;
+}
+#finder .qRow [data-q='add'] {
+  background: #e1edff;
+  color: #065fce;
+}
+#finder .qJump small {
+  font-size: 13px;
+  color: var(--lib-dim);
+  margin-top: 3px;
+}
+#finder .qJump i {
+  color: #0861c6;
+  background: #deecff;
+}
+#finder .qJump i.lab {
+  color: #047763;
+  background: #dcf4ed;
+}
+#finder .qJump i.rig {
+  color: #6444b6;
+  background: #eeeaff;
+}
+#finder .qJump > span {
+  flex: 1;
+  min-width: 0;
+}
+#finder .qFoot {
+  background: #fbfbfc;
+  gap: 9px;
+  padding: 12px 20px;
+}
+#finder .qFoot [data-q='book'] {
+  color: #434855;
+}
+#finder .qRow button:not(.qJump):hover,
+#finder .qFoot [data-q='book']:hover {
+  color: #075bc1;
+  background: #d7e9ff;
+}
+@container lib-main (max-width:840px) {
+  #folio .fBar {
+    gap: 8px;
+    padding-inline: 7px;
+  }
+  #folio .fBar > div {
+    gap: 1px;
+  }
+  #folio .fBar button {
+    padding-inline: 7px;
+    min-width: 35px;
+  }
+  #folio .fBar > div + div {
+    padding-inline-start: 9px;
+  }
+  #folio .fBar button[data-b='pen'] span,
+  #folio .fBar button[data-b='marker'] span {
+    display: none;
+  }
+}
+@container lib-main (max-width:620px) {
+  #folio .fBar {
+    justify-content: space-evenly;
+    padding: 5px 6px;
+    gap: 2px 4px;
+  }
+  #folio .fBar > div.fMarkup {
+    width: 100%;
+    justify-content: center;
+    padding: 0;
+  }
+  #folio .fBar .fMarkup::before {
+    display: none;
+  }
+  #folio .fBar button {
+    min-width: 40px;
+    min-height: 39px;
+  }
+  #folio .fBar #pageNo {
+    width: 44px;
+  }
+  #folio .fBar .fMarkup {
+    gap: 3px;
+  }
+}
+@container lib-main (max-width:354px) {
+  #folio .fBar button {
+    padding-inline: 3px;
+    min-width: 36px;
+  }
+  #folio .fBar .fMarkup {
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  #folio {
+    border-radius: 0;
+  }
+  #folio .fHead {
+    padding: 9px 13px;
+    gap: 7px;
+    height: 60px;
+  }
+  #folio .fMain {
+    height: 70dvh;
+    min-height: 326px;
+  }
+  #folio .fBody {
+    scrollbar-width: thin;
+  }
+  #folio .fAside {
+    padding: 20px;
+    overflow: visible;
+    border: 0;
+    border-top: var(--sline);
+  }
+  #folio .paperWell {
+    padding-block: 16px;
+    scrollbar-gutter: auto;
+  }
+  #folio .fAside .suggestions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #folio .fHead select {
+    max-width: 52vw;
+  }
+}
+@media (max-width: 630px) {
+  #folio .fHead {
+    padding: 8px 9px;
+    gap: 4px;
+  }
+  #folio .fHead button {
+    padding: 7px;
+    width: 36px;
+  }
+  #folio .fHead b {
+    margin-right: 3px;
+    font-size: 16px;
+  }
+  #folio .fHead [data-b='import'] {
+    padding: 7px;
+    border-radius: 50%;
+  }
+  #folio .fHead select {
+    font-size: 13px;
+    padding: 8px;
+    height: 37px;
+  }
+  #folio .fAside {
+    padding: 16px;
+  }
+  #finder .qTop {
+    padding: 11px 13px;
+    gap: 9px;
+  }
+  #finder .qTop input {
+    font-size: 16px;
+  }
+  #finder .qFilter {
+    padding: 10px 12px 6px;
+    gap: 4px;
+  }
+  #finder .qFilter button {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  #finder .qInfo {
+    padding: 10px 15px;
+  }
+  #finder .qResults {
+    max-height: 55dvh;
+  }
+  #finder .qRow {
+    padding-inline: 5px;
+    gap: 2px;
+  }
+  #finder .qRow button:not(.qJump) {
+    min-width: 37px;
+    min-height: 39px;
+  }
+  #finder .qJump small {
+    font-size: 12px;
+  }
+  #finder .qFoot {
+    padding: 8px 10px;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #finder .qFoot span {
+    font-size: 12px;
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+@media (max-height: 510px) {
+  #finder .qTop,
+  #finder .qFoot,
+  #finder .qFilter,
+  #finder .qInfo {
+    padding-block: 5px;
+  }
+  #finder .qInfo {
+    display: none;
+  }
+  #finder .qResults {
+    min-height: 66px;
+  }
+  #finder .qFoot span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #folio[open],
+  #finder[open],
+  #e8-link[open] {
+    animation: none;
+  }
+}

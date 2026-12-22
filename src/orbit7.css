@@ -1,0 +1,1368 @@
+/* Keep exits visible in the classroom and leave the variable-height prompt outside the canvas. */
+body.instrument:not(.teaching) #app #world.lab #stage {
+  top: var(--lesson-top, 120px);
+}
+#app header .brand.return7 {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+  padding: 0 14px 0 9px;
+  min-height: 39px;
+  color: #065fc3;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: #edf4ff;
+  border-radius: 22px;
+}
+#app header .return7 strong {
+  font-weight: inherit;
+}
+#app header .brand.return7:hover {
+  background: #dceaff;
+}
+#app header nav button[data-do='practice'],
+#studio .labTop .labNav button[data-lab='practice'] {
+  color: #0066d4;
+  font-weight: 650;
+}
+#studio .labTop .labNav {
+  gap: clamp(12px, 1.55vw, 29px);
+}
+#app #experiments button {
+  flex-shrink: 0;
+}
+@media (max-width: 1320px) {
+  #studio .labTop .labNav {
+    gap: 11px;
+  }
+  #app header {
+    gap: 1.35vw;
+  }
+  #app header nav {
+    gap: 1.2vw;
+  }
+}
+@media (max-width: 1080px) {
+  #studio .labTop .labNav {
+    gap: 6px;
+  }
+  #studio .labTop .labNav button {
+    font-size: 13px;
+  }
+  #app header .return7 strong {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  #app header .brand.return7 {
+    width: auto;
+    padding: 0 7px 0 2px;
+    font-size: 13px;
+    gap: 0;
+    min-height: 32px;
+  }
+  #app header .return7 svg {
+    width: 16px;
+  }
+  #studio .labTop .labNav {
+    gap: 0;
+  }
+  #studio .labTop .labNav button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 530px) {
+  #app header {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #app header nav {
+    gap: 3px;
+  }
+  #app header nav button {
+    width: 26px;
+  }
+  #app .header-actions {
+    gap: 3px;
+  }
+  #app .header-actions button {
+    padding: 0 2px;
+  }
+  #app .header-actions .primary {
+    padding: 0 6px;
+  }
+  #studio .labTop .labNav button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 435px) {
+  #app header nav [data-do='stars'],
+  #app header .header-actions [data-do='help'] {
+    display: none;
+  }
+  #app header nav {
+    justify-content: space-around;
+    flex: 1;
+  }
+  #app header .header-actions button.primary {
+    padding-inline: 7px;
+    min-width: 31px;
+  }
+  #app header .header-actions button.primary svg {
+    display: block;
+    width: 16px;
+  }
+  #app header .header-actions button.primary span {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #app header nav button {
+    width: 21px;
+  }
+  #app header nav button svg {
+    width: 16px;
+  }
+}
+#practicum {
+  --ink: #18263b;
+  --muted: #51637b;
+  --blue: #0065da;
+  --border: #dfe6ef;
+  --milk: #f4f7fb;
+  --gap7: clamp(14px, 1.55vw, 26px);
+  --pad7: clamp(20px, 3.4vw, 72px);
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: 0;
+  background: #f4f6fa;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  color-scheme: light;
+  box-shadow: none;
+  user-select: none;
+  scrollbar-width: thin;
+  transform: none;
+  animation: none;
+}
+#practicum::backdrop {
+  background: white;
+  backdrop-filter: none;
+}
+#practicum :is(button, p, h1, h2, small) {
+  letter-spacing: normal;
+  text-shadow: none;
+  line-height: 1.5;
+}
+#practicum button {
+  min-height: 40px;
+  gap: 7px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 560;
+  padding: 0 14px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#practicum button:hover:enabled {
+  background: #e6f0ff;
+  color: #004fbf;
+}
+#practicum :is(button, input):focus-visible {
+  outline: 3px solid #318bf3;
+  outline-offset: 3px;
+}
+#practicum button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+#practicum p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+#practicum h2 {
+  font-size: clamp(19px, 1.5vw, 24px);
+  line-height: 1.45;
+  font-weight: 680;
+  color: #16253a;
+  display: block;
+  margin: 0;
+}
+#practicum .pa-top,
+.pa-logo,
+.pa-actions,
+.pa-links,
+.pa-head,
+.pa-foot,
+.pa-foot > span,
+.pa-tabs,
+.pa-toolbox,
+.pa-logtop,
+.pa-kicker,
+.pa-success {
+  display: flex;
+  align-items: center;
+}
+#practicum .pa-top {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: #fffe;
+  border-bottom: 1px solid var(--border);
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  padding: 10px var(--pad7);
+}
+.pa-logo {
+  font-size: 21px;
+  font-weight: 720;
+  gap: 9px;
+  white-space: nowrap;
+  color: #172136;
+}
+.pa-logo img {
+  width: 37px;
+  height: 37px;
+}
+.pa-logo small {
+  font-size: 12px;
+  color: #065dc4;
+  background: #eef4ff;
+  border-radius: 7px;
+  padding: 2px 6px;
+}
+.pa-tabs {
+  padding: 4px;
+  gap: 3px;
+  border-radius: 16px;
+  background: #eef1f6;
+}
+#practicum .pa-tabs button {
+  min-height: 36px;
+  padding: 0 clamp(12px, 1.5vw, 24px);
+  color: #50617a;
+  font-weight: 600;
+}
+#practicum .pa-tabs button[aria-pressed='true'] {
+  color: #035ecc;
+  background: white;
+  box-shadow:
+    0 2px 5px #13213813,
+    0 0 0 1px #00000005;
+}
+.pa-actions {
+  justify-self: end;
+  gap: 10px;
+}
+.pa-actions button {
+  color: #344359;
+}
+#practicum .pa-back {
+  background: #eef1f5;
+  color: #223247;
+  border-radius: 24px;
+}
+.pa-wrap,
+.pa-log {
+  max-width: 1810px;
+  margin: auto;
+  padding: clamp(18px, 3vh, 42px) var(--pad7) 18px;
+}
+.pa-head {
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: clamp(16px, 2.6vh, 28px);
+}
+.pa-kicker {
+  color: #0761c4;
+  font-size: 14px;
+  font-weight: 620;
+  gap: 8px;
+}
+.pa-kicker i {
+  color: #9aadc4;
+  font-weight: 400;
+}
+#practicum h1 {
+  font-size: clamp(27px, 2.25vw, 42px);
+  font-weight: 730;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 8px 0;
+  color: #142136;
+}
+#practicum .pa-head p {
+  font-size: clamp(15px, 1.15vw, 19px);
+}
+.pa-head p b {
+  color: #0065d6;
+  font-weight: 650;
+}
+.pa-links {
+  align-self: end;
+  gap: 9px;
+}
+.pa-links button,
+.pa-logtop button {
+  background: #fff;
+  color: #28476d;
+  border: 1px solid #dae2ee;
+}
+.pa-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(346px, 27.7vw, 438px);
+  gap: var(--gap7);
+  min-height: clamp(472px, calc(100dvh - 298px), 840px);
+}
+.pa-board,
+.pa-guide,
+.pa-log .pa-row {
+  background: white;
+  border: 1px solid #17264b0e;
+  box-shadow:
+    0 3px 7px #23354f04,
+    0 8px 30px #18234804;
+  border-radius: 26px;
+  overflow: hidden;
+  min-width: 0;
+}
+.pa-board {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.pa-visual {
+  position: relative;
+  background: radial-gradient(ellipse at 53% 41%, #fff 4%, #eaf4ff 65%, #dae8ff);
+  min-height: 350px;
+}
+#practicum[data-course='dilute'] .pa-visual {
+  background:
+    linear-gradient(115deg, #eefaff0a, #a4cbe428),
+    var(--photo7) center/cover no-repeat;
+}
+#practicum[data-course='projectile'] .pa-visual {
+  background:
+    linear-gradient(#b1cdef38 1px, transparent 1px),
+    linear-gradient(90deg, #b1cdef38 1px, transparent 1px), linear-gradient(140deg, #fafdff, #e8f4ff);
+  background-size:
+    34px 34px,
+    34px 34px,
+    cover;
+}
+.pa-scene {
+  position: absolute;
+  inset: 4% 1.5% 0;
+}
+.pa-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  overflow: visible;
+}
+.pa-object,
+.pa-art[data-object],
+#practicum[data-course='molecules'] .pa-art {
+  cursor: grab;
+}
+.pa-object:active {
+  cursor: grabbing;
+}
+.pa-toolbox {
+  position: absolute;
+  top: 15px;
+  right: 16px;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 21px;
+  background: #fffffff2;
+  box-shadow: 0 2px 12px #142d500f;
+}
+#practicum .pa-toolbox button {
+  font-size: 13px;
+  min-height: 32px;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 18px;
+  color: #25436a;
+}
+.pa-toolbox svg {
+  width: 16px;
+}
+.pa-values {
+  padding: clamp(14px, 2.05vh, 25px) 2%;
+  display: flex;
+  background: white;
+  border-top: 1px solid #e3ebf5;
+}
+.pa-values > div {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.pa-values > div + div {
+  border-left: 1px solid #dfe8f3;
+}
+.pa-values small {
+  color: #56667c;
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+}
+.pa-values strong {
+  font-size: clamp(19px, 1.72vw, 30px);
+  display: block;
+  font-weight: 660;
+  line-height: 1.42;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pa-values div:last-child strong {
+  color: var(--blue);
+}
+.pa-values strong span {
+  font-size: 0.62em;
+  font-weight: 550;
+  margin-left: 5px;
+}
+.pa-guide {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(15px, 2.35vh, 26px);
+  padding: clamp(18px, 1.86vw, 32px);
+}
+.pa-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+.pa-steps:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+  background: #dce5f0;
+}
+.pa-steps div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: #677589;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 580;
+}
+.pa-steps div:first-child {
+  padding-left: 0;
+}
+.pa-steps div:last-child {
+  padding-right: 0;
+}
+.pa-steps b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: #eef2f8;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.pa-steps .active {
+  color: #0065cf;
+}
+.pa-steps .active b {
+  background: #066cdf;
+  color: white;
+}
+.pa-steps .done {
+  color: #087755;
+}
+.pa-steps .done b {
+  background: #e1f7ef;
+}
+.pa-body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11px, 1.65vh, 18px);
+  flex: 1;
+  padding-top: clamp(15px, 2.5vh, 26px);
+  border-top: 1px solid #e6ebf3;
+}
+.pa-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #0767c8;
+}
+.pa-predict {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+#practicum .pa-predict button {
+  justify-content: start;
+  min-height: clamp(46px, 6.1vh, 65px);
+  text-align: left;
+  white-space: normal;
+  font-size: 15px;
+  border: 1px solid #dce4ef;
+  gap: 13px;
+}
+.pa-predict button b {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #f1f4f8;
+  color: #56657b;
+  width: 27px;
+  height: 27px;
+  font-size: 14px;
+  flex: none;
+}
+#practicum .pa-predict button[aria-pressed='true'],
+#practicum :is(.pa-choices, .pa-sites) button[aria-pressed='true'] {
+  background: #ecf5ff;
+  color: #055dc2;
+  border-color: #3284f2;
+  box-shadow: 0 0 0 0.5px #3284f2;
+}
+.pa-predict button[aria-pressed='true'] b {
+  background: #0670db;
+  color: white;
+}
+#practicum button.pa-primary,
+#practicum button.pa-primary:hover:enabled {
+  background: #0069da;
+  color: white;
+  font-size: 16px;
+  font-weight: 630;
+  min-height: 48px;
+  margin-top: auto;
+  box-shadow: 0 3px 9px #0057cd14;
+}
+#practicum button.pa-primary:hover:enabled {
+  background: #005ac2;
+}
+#practicum button.pa-accent {
+  background: #e6f2ff;
+  color: #005abd;
+  border-color: #c7dcfa;
+  flex: 1.65;
+}
+#practicum .pa-minor {
+  font-size: 14px;
+  min-height: 32px;
+  color: #0663c7;
+}
+.pa-help {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  padding: 13px 15px;
+  color: #435d80;
+  font-size: 14px;
+  line-height: 1.65;
+  background: #f2f6fc;
+  border-radius: 14px;
+}
+.pa-help svg {
+  flex: none;
+  color: #1566c2;
+  margin-top: 2px;
+}
+.pa-help.warning {
+  background: #fff5e4;
+  color: #814617;
+}
+.pa-help.warning svg {
+  color: #af5c00;
+}
+.pa-review {
+  background: #f2f6fa;
+  padding: 14px;
+  border-radius: 13px;
+  color: #475c76;
+  line-height: 1.85;
+  font-size: 14px;
+}
+.pa-review b {
+  color: #123864;
+}
+.pa-gauge {
+  background: #d7e1f0;
+  border-radius: 8px;
+  height: 7px;
+  overflow: hidden;
+  margin: 9px auto;
+}
+.pa-gauge i {
+  background: #007af3;
+  height: 100%;
+  transition: width 0.2s;
+}
+.pa-pair,
+.pa-choices,
+.pa-sites {
+  display: flex;
+  gap: 8px;
+}
+#practicum :is(.pa-pair, .pa-choices, .pa-sites) button {
+  flex: 1;
+  padding-inline: 7px;
+  border: 1px solid #d7e1f0;
+  min-height: 44px;
+  font-size: 15px;
+  gap: 4px;
+}
+#practicum .pa-sites button {
+  font-size: 13px;
+  padding-inline: 4px;
+}
+.pa-success {
+  color: #007453;
+  font-size: 16px;
+  font-weight: 660;
+  gap: 10px;
+}
+.pa-foot {
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 17px;
+  flex-wrap: wrap;
+}
+.pa-foot > span {
+  color: #576b83;
+  font-size: 13px;
+  gap: 7px;
+}
+.pa-foot svg {
+  flex: none;
+}
+.pa-range,
+.pa-input {
+  font-size: 15px;
+  color: #384e69;
+  font-weight: 560;
+}
+.pa-range b {
+  color: var(--blue);
+  float: right;
+}
+#practicum input[type='range'] {
+  width: 100%;
+  display: block;
+  margin-top: 9px;
+  appearance: auto;
+  -webkit-appearance: auto;
+  accent-color: #066bce;
+  height: 27px;
+  cursor: ew-resize;
+  background: transparent;
+}
+#practicum .pa-input input {
+  font-size: 16px;
+  display: block;
+  color: #162c47;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid #bbccdf;
+  background: white;
+  width: 100%;
+}
+.pa-log {
+  max-width: 1080px;
+}
+.pa-logtop,
+.pa-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.pa-logtop {
+  margin: 5px 0 20px;
+  justify-content: space-between;
+}
+.pa-log .pa-row {
+  margin-top: 16px;
+  padding: 20px 25px;
+  border-radius: 17px;
+  color: #48607c;
+  user-select: text;
+}
+.pa-log .pa-row p {
+  margin: 6px 0 !important;
+}
+.pa-row > span {
+  white-space: nowrap;
+  background: #fff3d9;
+  color: #995314;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.pa-row .ok {
+  color: #026146;
+  background: #dff8ee;
+}
+.pa-row b {
+  font-size: 17px;
+  color: #1b365b;
+}
+.pa-row small {
+  font-size: 13px;
+}
+.pa-empty {
+  text-align: center;
+  padding: 16vh 20px;
+  color: #4a6182;
+}
+#practicum.pa-expanded :is(.pa-head, .pa-foot) {
+  display: none;
+}
+#practicum.pa-expanded .pa-layout {
+  min-height: calc(100dvh - 118px);
+}
+@media (max-height: 830px) and (min-width: 901px) {
+  #practicum .pa-top {
+    min-height: 59px;
+    padding-block: 7px;
+  }
+  .pa-wrap {
+    padding-top: 16px;
+  }
+  .pa-head {
+    margin-bottom: 14px;
+  }
+  #practicum h1 {
+    font-size: 28px;
+    margin: 4px 0;
+  }
+  .pa-guide {
+    padding: 18px;
+    gap: 14px;
+  }
+  .pa-body {
+    padding-top: 13px;
+    gap: 10px;
+  }
+  .pa-help {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+  .pa-layout {
+    min-height: max(445px, calc(100dvh - 238px));
+  }
+  .pa-values {
+    padding: 12px 1%;
+  }
+  .pa-foot {
+    margin-top: 11px;
+  }
+  .pa-visual {
+    min-height: 318px;
+  }
+  #practicum .pa-predict button {
+    min-height: 45px;
+  }
+  #practicum button.pa-primary {
+    min-height: 43px;
+  }
+  .pa-review {
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 1140px) {
+  #practicum {
+    --pad7: 20px;
+  }
+  .pa-actions {
+    gap: 4px;
+  }
+  #practicum .pa-actions button {
+    padding-inline: 10px;
+  }
+  .pa-links {
+    gap: 5px;
+  }
+  .pa-guide {
+    padding: 18px;
+  }
+  .pa-tabs button {
+    padding-inline: 10px;
+  }
+  .pa-values small {
+    font-size: 13px;
+  }
+  .pa-scene {
+    inset: 6% 1% 0;
+  }
+  .pa-logo {
+    font-size: 19px;
+  }
+  .pa-logo small {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  #practicum .pa-actions [data-pr='log'] span {
+    display: none;
+  }
+  .pa-links button {
+    font-size: 13px !important;
+    padding-inline: 10px !important;
+  }
+}
+@media (max-width: 900px) {
+  .pa-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-visual {
+    min-height: 0;
+    height: clamp(265px, 51vw, 460px);
+  }
+  .pa-guide {
+    gap: 17px;
+  }
+  .pa-label {
+    display: none;
+  }
+  .pa-body {
+    padding-top: 16px;
+    gap: 13px;
+  }
+  .pa-values {
+    padding: 11px 0;
+  }
+  .pa-head {
+    align-items: center;
+  }
+  .pa-links {
+    flex-direction: column;
+    align-self: center;
+  }
+  .pa-links button {
+    width: 100%;
+    font-size: 12px !important;
+  }
+  .pa-predict {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pa-tabs button {
+    font-size: 13px !important;
+  }
+  .pa-steps {
+    max-width: 520px;
+    width: 100%;
+    margin: auto;
+  }
+  .pa-scene {
+    inset: 6% 2% 0;
+  }
+  .pa-wrap {
+    padding-top: 18px;
+  }
+  .pa-head {
+    margin-bottom: 14px;
+  }
+  #practicum.pa-expanded .pa-visual {
+    height: 58dvh;
+  }
+  .pa-foot {
+    gap: 13px;
+  }
+  .pa-guide,
+  .pa-board {
+    border-radius: 19px;
+  }
+  #practicum .pa-top {
+    gap: 5px;
+  }
+  .pa-logo {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .pa-logo img {
+    width: 30px;
+  }
+  .pa-toolbox {
+    top: 8px;
+    right: 9px;
+  }
+}
+@media (max-width: 760px) {
+  #practicum {
+    --pad7: 13px;
+  }
+  #practicum .pa-top {
+    grid-template-columns: 1fr auto;
+    row-gap: 7px;
+    padding-block: 6px 8px;
+  }
+  #practicum .pa-tabs {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #practicum .pa-tabs button {
+    flex: 1;
+    padding: 0 4px;
+    min-height: 33px;
+  }
+  #practicum .pa-actions button {
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .pa-head {
+    gap: 7px;
+  }
+  .pa-links button {
+    padding-inline: 7px !important;
+    min-height: 35px !important;
+  }
+  .pa-links svg {
+    width: 15px;
+  }
+  .pa-logo small {
+    display: block;
+  }
+  .pa-predict {
+    grid-template-columns: 1fr;
+  }
+  #practicum .pa-predict button {
+    min-height: 43px;
+  }
+  .pa-toolbox {
+    gap: 0;
+    padding: 2px;
+  }
+  #practicum .pa-toolbox button {
+    font-size: 12px;
+    min-height: 29px;
+    padding: 0 7px;
+  }
+  .pa-visual {
+    height: 60vw;
+  }
+  .pa-scene {
+    inset: 30px 0 0;
+  }
+  .pa-kicker {
+    font-size: 12px;
+  }
+  .pa-wrap {
+    padding-top: 10px;
+  }
+  #practicum h1 {
+    font-size: 22px;
+    margin: 4px 0;
+  }
+  #practicum .pa-head p {
+    font-size: 13px;
+  }
+  .pa-values small {
+    font-size: 12px;
+  }
+  .pa-values strong {
+    font-size: 17px;
+  }
+  .pa-guide {
+    gap: 12px;
+    padding: 16px;
+  }
+  .pa-body {
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .pa-predict {
+    gap: 7px;
+  }
+  .pa-help {
+    font-size: 13px;
+  }
+  .pa-logtop {
+    gap: 5px;
+  }
+  .pa-logtop button {
+    padding: 0 8px !important;
+    font-size: 13px !important;
+  }
+  .pa-log .pa-row {
+    padding: 13px;
+    gap: 9px;
+    font-size: 13px;
+    align-items: start;
+  }
+  .pa-row > span {
+    padding: 5px 7px;
+  }
+  .pa-foot {
+    margin: 12px 3px;
+  }
+  .pa-foot > span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 500px) {
+  #practicum .pa-head {
+    display: block;
+  }
+  #practicum .pa-links {
+    margin-top: 7px;
+    flex-direction: row;
+    justify-content: start;
+    gap: 16px;
+  }
+  #practicum .pa-links button {
+    padding: 0 !important;
+    background: transparent;
+    border: none;
+    color: #005fc5;
+    min-height: 24px !important;
+    width: auto;
+  }
+  #practicum .pa-layout {
+    gap: 10px;
+  }
+  .pa-head {
+    margin-bottom: 8px;
+  }
+  .pa-values small {
+    font-size: 11px;
+  }
+  .pa-values strong {
+    font-size: 16px;
+  }
+  .pa-values strong span {
+    margin-left: 2px;
+  }
+  .pa-visual {
+    height: 61vw;
+  }
+  .pa-tabs svg {
+    width: 16px;
+  }
+  .pa-kicker {
+    display: none;
+  }
+  .pa-actions span {
+    display: inline;
+  }
+  #practicum .pa-steps div {
+    font-size: 13px;
+  }
+  #practicum .pa-top {
+    position: sticky;
+  }
+  #practicum .pa-board,
+  #practicum .pa-guide {
+    border-radius: 17px;
+  }
+  #practicum .pa-help {
+    padding: 9px 12px;
+  }
+  .pa-foot > span {
+    align-items: start;
+  }
+  .pa-values {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .pa-logo small {
+    display: none;
+  }
+  #practicum .pa-top .pa-tabs button {
+    font-size: 12px !important;
+    gap: 4px;
+  }
+  #practicum .pa-top .pa-actions button {
+    padding: 0 6px;
+  }
+  .pa-logtop h2 {
+    font-size: 16px !important;
+  }
+  .pa-visual {
+    height: 65vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #practicum * {
+    transition: none !important;
+  }
+}
+.pa-logtop > div,
+.pa-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pa-logtop > div button:first-child {
+  background: #0668d3;
+  color: #fff;
+}
+.pa-total {
+  margin: 16px 0;
+  padding: 16px 0;
+  border-radius: 18px;
+  background: #fff;
+}
+.pa-total > div {
+  text-align: center;
+  flex: 1;
+  color: #465c75;
+}
+.pa-total strong {
+  display: block;
+  color: #075bc4;
+  font-size: 24px;
+}
+.pa-total > div + div {
+  border-left: 1px solid #dee6f0;
+}
+.pa-row > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.pa-row button {
+  color: #055ab9;
+  background: #eef5ff;
+}
+#practicum .pa-art {
+  overflow: hidden;
+}
+#practicum .pa-toolbox {
+  background: #fff;
+  box-shadow: 0 1px 9px #1c385d16;
+}
+@media (max-width: 740px) {
+  .pa-log .pa-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .pa-log .pa-row > div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .pa-row > span {
+    justify-self: start;
+  }
+  .pa-logtop {
+    flex-wrap: wrap;
+  }
+  .pa-logtop > div {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 9px;
+  }
+  .pa-logtop > div button {
+    flex: 1;
+  }
+  .pa-total {
+    gap: 0;
+  }
+  .pa-total small {
+    font-size: 12px;
+  }
+  .pa-total > div:last-child {
+    flex: 1.6;
+  }
+  .pa-total strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 900px) and (min-width: 600px) and (max-height: 520px) {
+  .pa-layout {
+    grid-template-columns: minmax(0, 1fr) 285px;
+    gap: 10px;
+  }
+  .pa-visual {
+    height: auto;
+    min-height: 300px;
+  }
+  .pa-guide {
+    padding: 13px;
+    gap: 8px;
+  }
+  .pa-predict {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #practicum .pa-predict button {
+    min-height: 38px;
+  }
+  .pa-head p,
+  .pa-kicker,
+  .pa-label {
+    display: none;
+  }
+  .pa-links {
+    flex-direction: row;
+  }
+  .pa-wrap {
+    padding: 7px 12px;
+  }
+  .pa-head {
+    margin-bottom: 5px;
+  }
+  #practicum h1 {
+    font-size: 19px;
+  }
+  #practicum h2 {
+    font-size: 16px;
+  }
+  .pa-help {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pa-body {
+    padding-top: 7px;
+    gap: 6px;
+  }
+  .pa-values small {
+    font-size: 11px;
+  }
+  .pa-values strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 750px) {
+  #practicum .pa-actions button[data-pr='log'] span {
+    display: inline;
+  }
+}
+@media (max-width: 370px) {
+  #practicum .pa-actions button[data-pr='log'] span {
+    display: none;
+  }
+}
+#practicum .pa-row .pa-rowtools {
+  display: flex;
+  gap: 7px;
+  flex: none;
+  flex-wrap: wrap;
+  grid-row: 1;
+  grid-column: 2;
+  justify-content: end;
+}
+#practicum .pa-rowtools button {
+  font-size: 13px;
+  padding: 0 12px;
+}
+.pa-rowtools button:first-child {
+  background: #f0f4f8;
+  color: #344e6b;
+}
+.pa-replay {
+  background: white;
+  overflow: hidden;
+  border-radius: 21px;
+  border: 1px solid #dce4f1;
+}
+.pa-replay .pa-visual {
+  height: clamp(290px, 50vh, 550px);
+  min-height: 0;
+}
+.pa-replay .pa-scene {
+  inset: 0;
+}
+.pa-replay .pa-art {
+  pointer-events: none;
+  touch-action: auto;
+}
+.pa-timeline,
+.pa-readback {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 24px;
+}
+.pa-readback {
+  justify-content: space-between;
+  background: #edf4ff;
+  font-size: 15px;
+  color: #204372;
+  font-variant-numeric: tabular-nums;
+}
+.pa-timeline button {
+  background: #f0f4fa;
+  color: #24507c;
+}
+.pa-timeline button:first-child {
+  background: #076cd2;
+  color: white;
+  min-width: 95px;
+}
+.pa-timeline input {
+  min-width: 40px;
+  margin: 0 !important;
+}
+.pa-evidence {
+  margin: 15px 5px;
+  line-height: 1.85;
+}
+.pa-evidence b,
+.pa-evidence strong {
+  color: #12365b;
+}
+@media (max-width: 780px) {
+  #practicum .pa-rowtools button {
+    min-height: 34px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .pa-timeline,
+  .pa-readback {
+    gap: 5px;
+    padding: 9px 10px;
+    flex-wrap: wrap;
+  }
+  .pa-readback {
+    font-size: 13px;
+  }
+  .pa-timeline input {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .pa-timeline button {
+    flex: 1;
+  }
+  .pa-replay .pa-visual {
+    height: 51vw;
+    min-height: 0;
+  }
+  .pa-row .pa-rowtools svg {
+    width: 14px;
+  }
+  .pa-log .pa-row {
+    grid-template-columns: auto 1fr;
+  }
+  .pa-logtop small {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  #practicum .pa-row .pa-rowtools button svg {
+    display: none;
+  }
+}

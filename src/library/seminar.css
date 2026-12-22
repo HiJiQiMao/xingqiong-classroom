@@ -1,0 +1,123 @@
+/* Leave the construction and the argument in one continuous field of view. */
+#lesson12.seminar{background:white;--margin:clamp(22px,3.2vw,80px)}
+#lesson12.seminar .l12-header{padding-inline:var(--margin);min-height:66px}
+#lesson12.seminar .l12-content{max-width:none;padding:0;gap:0;grid-template-columns:minmax(0,1fr) clamp(370px,30vw,525px)}
+#lesson12.seminar :is(.l12-view,.l12-control,.l12-aside){border:0;box-shadow:none;border-radius:0}
+#lesson12.seminar .l12-left{gap:0}
+#lesson12.seminar .l12-aside{border-left:1px solid var(--stroke);background:linear-gradient(135deg,#fcfdff,#f5f9ff 76%,#f3f8ff)}
+#lesson12.seminar .l12-tabs{border:0;gap:22px;padding:15px 7% 0;justify-content:space-between}
+#lesson12.seminar .l12-tabs button{flex:none;min-height:42px;font-size:16px;letter-spacing:.02em;font-weight:540}
+#lesson12.seminar .l12-tabs button[aria-pressed=true]:after{width:100%;height:2px}
+#lesson12.seminar .l12-scroll{padding:clamp(18px,2.1vw,38px) 7%;scrollbar-gutter:auto}
+#lesson12.seminar .l12-stage-tools{padding:clamp(16px,2.6vh,42px) var(--margin) 7px}
+#lesson12.seminar .l12-kind{display:grid;gap:8px;text-wrap:pretty}
+#lesson12.seminar .l12-kind small{font-size:14px;color:#1966dc;letter-spacing:.025em;font-weight:540;display:flex;align-items:center;gap:10px}
+#lesson12.seminar .l12-kind i{width:3px;height:3px;background:#759bd0;border-radius:4px}
+#lesson12.seminar .l12-kind strong{font-size:clamp(19px,1.6vw,31px);color:#152d4a;font-weight:590;line-height:1.55}
+#lesson12.seminar .l12-playground{margin:0 clamp(12px,2.5vw,58px)}
+#lesson12.seminar .l12-summary{padding:12px var(--margin) 18px;border:0}
+#lesson12.seminar .l12-control{padding:16px var(--margin);border-top:1px solid var(--stroke);display:flex;gap:clamp(12px,1.95vw,34px);align-items:center}
+#lesson12.seminar .l12-range-title{gap:10px;margin:0;display:flex}
+#lesson12.seminar .l12-range-title b{font-size:15px}
+#lesson12.seminar .l12-range-mini{font-size:15px;padding:4px 9px}
+#lesson12.seminar [data-act=reset]{border:0;padding:0;min-width:27px;color:#6884a3}
+#lesson12.seminar [data-act=record]{color:var(--tint);background:#eef5ff;min-height:40px}
+#lesson12.seminar .l12-track{flex:1;min-width:0;gap:17px}
+#lesson12.seminar .l12-footer{border-top:1px solid #e5edf8;padding:21px 7%}
+#lesson12.seminar .l12-footer .l12-cta{font-size:16px;font-weight:550}
+#lesson12.seminar.l12-cinema .l12-kind{display:none}
+#lesson12.seminar.l12-cinema .l12-stage-tools{justify-content:end}
+#lesson12.seminar.l12-cinema .l12-content{grid-template-columns:minmax(0,1fr)}
+.m12-stage-count{display:flex;justify-content:space-between;font-size:14px;color:#426184;letter-spacing:.04em}
+.m12-stage-count span+span{color:#266de0;font-size:14px;font-weight:550;letter-spacing:.045em}
+.m12-stage-count i{font-weight:400;color:#9db4d1;margin:0 4px;font-style:normal}
+.m12-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 clamp(18px,3vh,41px)}
+#lesson12 .m12-nav button{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px 0;color:#607796;font-size:14px;min-width:0;line-height:1.35;border-radius:7px 7px 0 0;font-weight:500}
+#lesson12 .m12-nav button[aria-pressed=true]{background:none;color:#005fe8;font-weight:630}
+#lesson12 .m12-nav button i{width:100%;height:4px;border-radius:4px;background:#dfe8f5}
+#lesson12 .m12-nav button[data-ok=true] i{background:#57c4b3}
+#lesson12 .m12-nav button[aria-pressed=true] i{background:#106aff}
+#lesson12 .m12-flow h2{font-size:clamp(22px,1.73vw,34px);margin:0 0 15px;font-weight:600;line-height:1.38}
+#lesson12 .m12-flow>p{font-size:clamp(16px,1.19vw,22px);line-height:1.85;color:#324e6c}
+.m12-equation{font:500 clamp(21px,1.63vw,30px)/1.49 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;letter-spacing:.003em;color:#075edf;margin:clamp(18px,3vh,35px) 0;text-wrap:balance}
+.m12-goal{border-top:1px solid #dce7f6;padding:clamp(12px,2.3vh,31px) 0 0}
+.m12-goal>div,.m12-goal>div b{display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:15px;font-weight:580;color:#193e64}
+.m12-goal>div svg{color:#0f6ae7}
+#lesson12 .m12-goal [data-act=showMove]{font-size:14px;min-height:32px;padding-inline:8px;margin-right:0;color:#115dd2}
+#lesson12 .m12-goal>p{font-size:clamp(15px,1.13vw,20px);color:#223f64;line-height:1.77}
+#lesson12 .m12-goal [data-goal-status]{display:flex;align-items:flex-start;gap:7px;color:#04786a;font-size:15px;margin-top:17px}
+#lesson12 .m12-goal [hidden]{display:none}
+.m12-goal [data-goal-status] svg{flex:none;margin-top:5px}
+#lesson12.seminar-3d .m12-nav{margin-top:0}
+@media (max-height:780px),(max-width:1140px){
+ #lesson12.seminar .l12-header{padding-block:8px;min-height:54px}
+ #lesson12.seminar .l12-content{grid-template-columns:minmax(0,1fr) clamp(324px,32vw,415px)}
+ #lesson12.seminar .l12-scroll{padding:20px 6%}
+ #lesson12.seminar .l12-tabs{padding-top:7px}
+ #lesson12.seminar .l12-control{padding-block:9px;gap:13px}
+ #lesson12.seminar .l12-footer{padding-block:14px}
+ #lesson12.seminar .l12-stage-tools{padding-top:17px}
+ #lesson12.seminar .l12-kind{gap:4px}
+ #lesson12.seminar .l12-summary{padding-block:7px 13px}
+ #lesson12.seminar .l12-touch{display:none}
+ .m12-nav{margin:8px 0 19px}
+ .m12-equation{font-size:21px;margin:13px 0 19px}
+ .m12-goal{padding-top:13px}
+}
+@media (max-width:900px) and (min-height:541px),(max-width:680px){
+ #lesson12.seminar{--margin:18px}
+ #lesson12.seminar .l12-view{height:calc(min(56vw,50dvh) + 162px);max-height:none;min-height:353px}
+ #lesson12.seminar .l12-view.paired{height:calc(min(108vw,83dvh) + 191px)}
+ #lesson12.seminar .l12-playground{margin:0 6px}
+ #lesson12.seminar .l12-kind small{font-size:12px}
+ #lesson12.seminar .l12-kind strong{font-size:16px}
+ #lesson12.seminar .l12-aside{border:0}
+ #lesson12.seminar .l12-scroll{padding:16px var(--margin)}
+ #lesson12.seminar .l12-summary{padding:6px var(--margin) 7px}
+ #lesson12.seminar .l12-control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;padding:7px var(--margin);border-bottom:1px solid var(--stroke)}
+ #lesson12.seminar .l12-track{grid-row:2;grid-column:1/-1}
+ #lesson12.seminar [data-act=record]{min-height:32px;font-size:13px}
+ #lesson12.seminar .l12-range-mini{font-size:13px}
+ #lesson12.seminar .l12-tabs{padding-inline:var(--margin)}
+ #lesson12.seminar .l12-footer{padding:12px var(--margin) 18px}
+ #lesson12 .m12-flow h2{font-size:21px;margin-bottom:8px}
+ #lesson12 .m12-flow>p{font-size:16px;line-height:1.77}
+ #lesson12 .m12-goal>p{font-size:15px}
+ .m12-stage-count{display:none}
+ .m12-nav{margin:0 0 18px}
+}
+@media (max-height:540px) and (min-width:681px){
+ #lesson12.seminar{--margin:12px}
+ #lesson12.seminar .l12-header{min-height:42px;padding-block:2px}
+ #lesson12.seminar .l12-content{grid-template-columns:minmax(0,1fr) 272px}
+ #lesson12.seminar .l12-kind strong{font-size:14px}
+ #lesson12.seminar .l12-kind small,.m12-stage-count,#lesson12.seminar [data-act=record] span{display:none}
+ #lesson12.seminar .l12-summary,#lesson12.seminar .l12-control,#lesson12.seminar .l12-footer,#lesson12.seminar .l12-stage-tools{padding-block:4px}
+ #lesson12.seminar .l12-tabs{padding-top:0}
+ #lesson12.seminar .l12-tabs button{min-height:34px;font-size:14px}
+ #lesson12.seminar .l12-scroll{padding:10px 14px}
+ #lesson12 .m12-flow h2{font-size:17px;margin:7px 0 0}
+ #lesson12 .m12-flow p{font-size:14px;line-height:1.64}
+ #lesson12 .m12-nav button{font-size:13px;gap:6px}
+ .m12-nav{margin:0 0 9px}
+ .m12-equation{margin:10px 0;font-size:18px}
+}
+#lesson12 .l12-header h1{text-shadow:none;background:none;box-shadow:none}
+#lesson12 .m12-stage-count span{display:inline-flex;gap:5px;align-items:center;flex-flow:row nowrap;white-space:nowrap}
+#lesson12 .m12-nav{display:grid;width:100%;align-items:stretch;justify-items:stretch}
+#lesson12 .m12-nav button{justify-self:stretch;width:100%;max-width:none}
+#lesson12 .m12-nav button i{display:block;max-width:none;margin:0}
+#lesson12 .m12-goal [data-goal-status] span{display:inline}
+#lesson12.seminar .l12-tabs button{min-width:48px}
+#lesson12.seminar .l12-tabs button i:empty{margin-right:0;position:absolute;right:0;top:8px}
+#lesson12.seminar .l12-tabs button i.pass:empty,#lesson12.seminar .l12-tabs button i.miss:empty{margin:0;right:0;top:8px}
+@media(max-width:360px),(max-height:540px) and (min-width:681px){#lesson12.seminar .l12-tabs{gap:9px}}
+@media(max-height:540px) and (min-width:681px){#lesson12.seminar .l12-footer{padding:6px 9px;gap:5px}#lesson12.seminar .l12-footer button{padding-inline:7px;font-size:13px}}
+
+#lesson12 .m12-equation{display:grid;gap:7px;letter-spacing:0;font-variant-numeric:tabular-nums}
+#lesson12 .m12-equation>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:12px}
+#lesson12 .m12-equation small{white-space:nowrap;font:inherit;font-size:13px;font-weight:500}
+#lesson12 .m12-equation span{display:block;overflow-wrap:anywhere}
+#lesson12 .m12-example{font-size:clamp(16px,1.15vw,20px);color:#415c79}
+#lesson12 .m12-current{font-size:clamp(18px,1.42vw,24px);color:#065ed6}
+@media(max-width:500px){#lesson12 .m12-equation{gap:4px}#lesson12 .m12-equation>div{gap:9px}#lesson12 .m12-example{font-size:15px}#lesson12 .m12-current{font-size:17px}}

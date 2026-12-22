@@ -1,0 +1,359 @@
+#app header [data-do='explore'] {
+  color: #0567d7;
+  font-weight: 650;
+}
+@media (max-width: 1450px) {
+  #app header [data-do='stars'] span,
+  #app header [data-do='log'] span {
+    display: none;
+  }
+  #app header nav {
+    gap: clamp(5px, 1vw, 15px);
+  }
+}
+@media (max-width: 1150px) {
+  #app header [data-do='explore'] span,
+  #app header [data-do='practice'] span {
+    display: none;
+  }
+}
+/* Same spacing and touch targets on the classroom and experiment navigation bars. */
+#app header,
+#studio .labTop {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  border-color: #e5e9f0;
+}
+#app header nav,
+#studio .labNav {
+  min-width: 0;
+  align-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: #bac8dc transparent;
+}
+#app header nav {
+  gap: clamp(4px, 0.75vw, 15px);
+}
+#app header nav button,
+#studio .labTop .labNav button {
+  border-radius: 11px;
+  height: 40px;
+  min-width: 33px;
+  padding: 0 4px;
+}
+#app header nav button:hover,
+#studio .labTop .labNav button:not(.here):hover {
+  background: #ebf3ff;
+  color: #005cc5;
+}
+#studio .labTop .labNav button.here {
+  background: #e9f2ff;
+  padding-inline: 11px;
+  border-radius: 22px;
+}
+#studio .labTop .labNav button[data-lab='practice'],
+#app header nav button[data-do='practice'] {
+  color: #303642;
+  font-weight: 500;
+}
+#app header nav button[data-do='explore'] {
+  color: #005fce;
+}
+#app .panel,
+#app #world .bg,
+#studio .labScene,
+#studio .labConsole {
+  border-radius: 22px;
+}
+#app .panel {
+  box-shadow: 0 2px 6px #13264b05;
+  border: 1px solid #1830560c;
+}
+#app .panel h2 {
+  font-weight: 650;
+}
+#app .panel h2 svg,
+#app #adjust label > span svg {
+  color: #146bd5;
+}
+#app #strip .shot {
+  border-radius: 15px;
+}
+#app #strip .shot.active {
+  background: #f5f9ff;
+  border-color: #0071e9;
+}
+#modal,
+.lab-popup {
+  border-radius: 22px;
+}
+#modal .modal-head,
+.lab-popup .modal-head {
+  background: #fffffff5;
+  backdrop-filter: blur(14px);
+}
+@media (max-width: 1390px) {
+  #studio .labTop .labNav {
+    gap: clamp(3px, 0.53vw, 8px);
+  }
+  #app header nav {
+    gap: 5px;
+  }
+}
+@media (max-width: 1190px) {
+  #app header nav,
+  #studio .labTop .labNav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    flex: 1;
+    justify-content: flex-start;
+  }
+  #app header nav button,
+  #studio .labTop .labNav button {
+    flex: none;
+  }
+  #app header {
+    gap: 9px;
+  }
+  #app header .header-actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 900px) {
+  #app header nav {
+    gap: 2px;
+  }
+  #app header nav button {
+    min-width: 40px;
+  }
+  #studio .labTop .labNav button.here {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 740px) {
+  #app header {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  #app header nav {
+    scroll-snap-type: x proximity;
+    mask-image: linear-gradient(to right, black calc(100% - 9px), transparent);
+  }
+  #app header nav button,
+  #app header nav [data-do='stars'],
+  #app header nav [data-do='log'],
+  #app header nav [data-do='find'] {
+    display: inline-flex;
+    height: 42px;
+    width: 42px;
+    min-width: 42px;
+    padding: 0;
+    scroll-snap-align: start;
+  }
+  #app header nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+  #app header nav button span {
+    display: none;
+  }
+  #app header .header-actions button,
+  #app header .header-actions button.primary {
+    height: 39px;
+    min-width: 38px;
+  }
+  #app header .brand.return7 {
+    min-height: 38px;
+  }
+  #studio .labTop .labNav {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  #studio .labTop .labNav button {
+    min-height: 37px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 379px) {
+  #studio .labTop .labNav button,
+  .labTop .labNav button.here {
+    padding-inline: 4px;
+  }
+  #studio .labTop .labNav {
+    scroll-snap-type: x proximity;
+    padding-right: 10px;
+  }
+  #studio .labTop .labNav button {
+    scroll-snap-align: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#app, #modal, #studio, .lab-popup) * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+#folio .fBar {
+  justify-content: safe center;
+}
+#folio .fBar button[data-b='cutout'] {
+  background: #e9f2ff;
+  color: #0866dd;
+}
+#folio .fBar button[data-b='cutout'] span {
+  display: inline;
+}
+#folio .fBar button[data-b='cutout'].active {
+  background: #0866dd;
+  color: white;
+}
+#folio .e8-rect {
+  padding: 0;
+  position: absolute;
+  border-radius: 5px;
+  min-height: 0;
+  min-width: 0;
+  background: #1b79fc0c;
+  border: 2px dashed #2474ea;
+  pointer-events: auto;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+#folio .e8-rect span {
+  background: #0866dd;
+  color: white;
+  border-radius: 6px 6px 0 0;
+  font-size: 12px;
+  padding: 4px 8px;
+  transform: translateY(-100%);
+}
+#folio .e8-rect.selecting,
+#folio .marking .pinLayer > * {
+  pointer-events: none;
+}
+#folio .e8-rect.selecting {
+  background: #1978ff28;
+}
+#e8-link {
+  background: white;
+  color: #152638;
+  padding: 20px;
+  max-width: 94vw;
+  width: 540px;
+}
+#e8-link > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#e8-link::backdrop {
+  background: #0f233963;
+  backdrop-filter: blur(4px);
+}
+#e8-link section {
+  margin: 14px 0;
+  max-height: 33vh;
+  overflow: auto;
+  border: 1px solid #e1e7f3;
+}
+#e8-link img {
+  display: block;
+  width: 100%;
+}
+#e8-link p {
+  color: #57677e;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 14px 0;
+}
+#e8-link .e8-links button {
+  background: #eef5ff;
+  color: #0965d5;
+  border-radius: 10px;
+  flex: auto;
+  min-height: 43px;
+  padding-inline: 12px;
+}
+
+#app header [data-do='more'] {
+  display: none;
+}
+#modal .classMenu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(122px, 100%), 1fr));
+  gap: 10px;
+  padding: 16px;
+}
+#modal .classMenu button {
+  padding: 14px 4px;
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 16px;
+  background: #f1f5fc;
+  font-weight: 520;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#modal .classMenu button svg {
+  width: 21px;
+  height: 21px;
+}
+@media (max-width: 740px) {
+  #app header nav {
+    mask-image: none;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  #app header nav [data-do='more'] {
+    display: inline-flex;
+    background: #f1f3f6;
+    color: #005fc9;
+    border-radius: 50%;
+    height: 37px;
+    min-width: 37px;
+    width: 37px;
+  }
+  #app header nav button:is([data-do='stars'], [data-do='plan'], [data-do='log'], [data-do='arena']),
+  #app header .header-actions [data-do='help'] {
+    display: none;
+  }
+}
+@media (max-width: 419px) {
+  #app header nav button[data-do='catalog'] {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  #app header nav button[data-do='practice'] {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #studio .labTop .labNav {
+    padding: 0;
+    gap: 0;
+  }
+  #studio
+    .labTop
+    .labNav
+    button:is([data-lab='practice'], [data-lab='progress'], [data-lab='arena'])
+    span {
+    font-size: 0;
+  }
+  #studio .labTop .labNav button[data-lab='practice'] span::after {
+    font-size: 12px;
+    content: '实操';
+  }
+  #studio .labTop .labNav button[data-lab='arena'] span::after {
+    font-size: 12px;
+    content: '竞答';
+  }
+  #studio .labTop .labNav button[data-lab='progress'] span::after {
+    font-size: 12px;
+    content: '学情';
+  }
+}

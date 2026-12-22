@@ -1,0 +1,25 @@
+.orbit-practising,.orbit-practising body{overflow:hidden}
+#orbit-practice{inset:0;padding:0;border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:#fff;overflow:hidden;color:#182841}
+#orbit-practice::backdrop{background:#fff}
+#orbit-practice iframe{display:block;border:0;width:100%;height:100%;background:#fff}
+#orbit-practice aside:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#fff}
+#orbit-practice aside button,#desktop10 [data-hub=practice],#lesson12 .l12-header [data-act=practice]{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;color:#075ec4;background:#eaf4ff;border:0;border-radius:12px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;cursor:pointer;white-space:nowrap}
+#desktop10 [data-hub=practice]:hover,#lesson12 .l12-header [data-act=practice]:hover{background:#dbeeff;color:#034891}
+#desktop10 .o12-showcase .v11-band{flex-wrap:wrap;gap:10px}
+#desktop10 .o12-showcase [data-hub=practice]{margin-left:auto}
+#desktop10 .o12-rail [data-hub=practice]{margin-left:auto;font-size:14px}
+#desktop10 .o12-rail .o12-layout{margin-left:0}
+@media(max-width:850px){#lesson12 .l12-header [data-act=practice]{padding:6px 8px;font-size:13px}#lesson12 .l12-header [data-act=practice] svg{display:none}#lesson12 .l12-header [data-act=practice] span{display:inline}}
+@media(max-width:660px){#desktop10 .o12-rail{flex-wrap:wrap}#desktop10 .o12-rail [data-hub=practice]{padding:6px 8px;font-size:12px}#desktop10 .o12-rail [data-hub=practice] svg{display:none}#desktop10 .o12-showcase [data-hub=practice]{padding:7px 9px;font-size:13px}#desktop10 .o12-showcase .v11-band{gap:7px}}
+#lesson12 .l12-header [data-act=practice]{gap:0}
+#lesson12 .l12-header [data-act=practice] svg{margin-right:6px}
+#lesson12.w12 .l12-header .l12-actions button[data-act=practice]{width:auto;min-width:0}
+@media(max-width:680px){#lesson12 .l12-header [data-act=practice] span,#lesson12 .l12-header [data-act=practice] svg{display:none}#lesson12 .l12-header .l12-actions button[data-act=practice]{padding:6px 7px;width:auto;min-width:40px}}
+@media(max-width:480px){#desktop10 .o12-showcase [data-hub=practice] svg{display:none}}
+#desktop10 .o12-card:has(.o12-practice-hit){display:flex;flex-direction:column}
+#desktop10 .o12-card:has(.o12-practice-hit) .o12-open{height:auto;flex:1;position:relative}
+#desktop10 .o12-card .o12-practice-hit{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 13px 12px;padding:10px 11px;text-align:left;min-width:0;border-radius:10px;background:#f1f7ff;color:#075cc5;font-size:14px;line-height:1.4}
+#desktop10 .o12-practice-hit span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#desktop10 .o12-card .o12-practice-hit:hover{background:#e2efff;color:#004aab}
+#desktop10 .o12-grid[data-layout=list] .o12-practice-hit{margin:0;border-radius:0;padding-inline:18px}
+@media(max-width:660px){#desktop10 .o12-rail .o12-layout{margin-left:0}#desktop10 .o12-card .o12-practice-hit{font-size:13px}}
