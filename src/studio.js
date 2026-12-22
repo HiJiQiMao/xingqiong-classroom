@@ -203,7 +203,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
   })
   frame.innerHTML = `
   <div class="labTop">
-    <button class="labBrand" data-lab="exit" title="进入课堂"><img src="${logo}" alt="">星穹课堂 <em>12.0</em></button>
+    <button class="labBrand" data-lab="exit" title="进入课堂"><img src="${logo}" alt="">星穹课堂 <em>1.0</em></button>
     <div class="labNav">${button('practice', '动手实验', Hand)}${button('stations', '3D 实验室', Rings, 'here')}${button('catalog', '课件库', BookOpen)}${button('shelf', '教材', LibraryBig)}${button('plan', '备课单', CalendarDays)}${button('arena', '分组竞答', Trophy)}${button('progress', '学情分析', ChartNoAxesCombined)}</div>
     <div class="rigOut"><button type="button" data-home10 class="home10-inline" title="回到星穹桌面">⌂ 桌面</button>${button('find', '快搜', Search, 'launchFinder')}${document.getElementById('orbit-engine') ? button('pack', '导出课件', Download) : ''}${button('exit', '进入课堂', MonitorPlay, 'outlined')}</div>
   </div>
@@ -541,7 +541,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     d = stations[id]
     frame.dataset.rig = id
     model.canvas.setAttribute('aria-label', d.name + '，方向键旋转，加减键缩放，Home 键复位视角，可用实验参数面板调节装置')
-    document.title = d.name + ' · 星穹课堂 12.0'
+    document.title = d.name + ' · 星穹课堂 1.0'
     redo = []
     switchPanel(false)
     settings[id] ??= {

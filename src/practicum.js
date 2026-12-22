@@ -254,7 +254,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
         : '返回课堂'
     frame.dataset.course = id
     frame.innerHTML = `<div class="pa-top">
-      <div class="pa-logo"><img alt="" src="${logo}">星穹课堂<small>12.0</small></div><button type="button" data-home10 class="home10-inline" title="回到星穹桌面">⌂ 桌面</button>
+      <div class="pa-logo"><img alt="" src="${logo}">星穹课堂<small>1.0</small></div><button type="button" data-home10 class="home10-inline" title="回到星穹桌面">⌂ 桌面</button>
       <div class="pa-tabs" role="group" aria-label="切换动手实验">${Object.entries(topics)
         .map(([k, t]) => button('go-' + k, t.name, t.icon, '', `aria-pressed="${k === id}"`))
         .join('')}</div>

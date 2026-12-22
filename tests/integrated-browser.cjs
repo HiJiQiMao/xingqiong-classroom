@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 async function audit(){
  const {chromium}=require('playwright'),args=new Set(process.argv.slice(2)),folder=args.has('--folder'),all=args.has('--all'),phone=args.has('--phone')
- const entry=path.resolve(process.env.ORBIT_INTEGRATED_FILE||`dist/${folder?'index.html':'星穹课堂 12.0.html'}`),base=pathToFileURL(entry).href
+ const entry=path.resolve(process.env.ORBIT_INTEGRATED_FILE||`dist/${folder?'index.html':'星穹课堂 1.0.html'}`),base=pathToFileURL(entry).href
  const results=path.resolve('test-results/integrated'),tag=phone?'mobile':'desktop';fs.mkdirSync(results,{recursive:true})
  const legacy=args.has('--legacy')
  const catalog=JSON.parse(fs.readFileSync('dist/runtime/catalog.json','utf8'))

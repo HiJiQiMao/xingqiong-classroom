@@ -13,7 +13,7 @@ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 地球白天、夜间与云层，太阳、月球、火星、木星、土星与银河。原始地球日间纹理由 8K 缩至 4K。银河纹理参与合成星空背景。渲染包含明暗、颜色与大气效果，模型和预览图为示意。贴图基于 NASA 等影像和数据，经 Solar System Scope 处理，并非实时卫星照片。
 
 首页预览与课程封面
-12.0 首页使用 Three.js 绘制地球、月球、DNA 双螺旋和土星。天体的大小、距离和转速仅供示意。DNA、单摆、土星与水分子封面由本项目用光线追踪程序渲染，其中土星表面取自上述 Solar System Scope 纹理。图中的光点、轨迹、材质与色彩均为教学表达。
+1.0 首页使用 Three.js 绘制地球、月球、DNA 双螺旋和土星。天体的大小、距离和转速仅供示意。DNA、单摆、土星与水分子封面由本项目用光线追踪程序渲染，其中土星表面取自上述 Solar System Scope 纹理。图中的光点、轨迹、材质与色彩均为教学表达。
 
 实拍图集
 NASA Image and Video Library, https://images.nasa.gov/

@@ -40,6 +40,6 @@ html=html.replace(/<script src="\.\/([^"]+)"[^>]*><\/script>/g,(_,name)=>{
 })
 if(Object.keys(scripts).length||!html.includes('id="orbit-pdf"')||!html.includes('id="orbit-player"'))
   throw Error('离线资源不完整')
-const output=join(root,'星穹课堂 12.0.html')
+const output=join(root,'星穹课堂 1.0.html')
 writeFileSync(output,html)
 console.log(output,rows.length+' 课',rows.filter(c=>c.poster).length+' 张封面',(Buffer.byteLength(html)/1048576).toFixed(1)+' MiB')

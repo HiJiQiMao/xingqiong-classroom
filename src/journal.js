@@ -239,7 +239,7 @@ export function createLog({
   }
   function report() {
     const notes = read('notes', {})
-    const lines = ['星穹课堂 12.0　实验报告', new Date().toLocaleString('zh-CN')]
+    const lines = ['星穹课堂 1.0　实验报告', new Date().toLocaleString('zh-CN')]
     for (const q of recent()) {
       const k = keyOf(q)
       lines.push('', getCourse(q).title + ' / ' + lesson(q).name, lesson(q).guide)

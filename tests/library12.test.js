@@ -8,7 +8,7 @@ import {models} from '../src/library/models.js'
 import {engineState,gasState,fluxState,reflect} from '../src/library/rigs/laws.js'
 const lessons=subjectIndex().map(c=>describe(c,models)),keys=new Set(lessons.map(c=>c.id))
 const near=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,`${a} ≠ ${b}`)
-test('12.0 • 新课学科、学段、唯一键及三维封面完整',()=>{
+test('1.0 • 新课学科、学段、唯一键及三维封面完整',()=>{
  assert.equal(lessons.length,294);assert.equal(keys.size,lessons.length)
  assert.equal(new Set(lessons.map(c=>c.subject)).size,6)
  for(const id of Object.keys(models))assert.ok(keys.has(id),id)

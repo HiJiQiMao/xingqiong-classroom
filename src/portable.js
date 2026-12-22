@@ -92,7 +92,7 @@ export async function saveLesson(plan, read, pair, rig = null) {
   if (requiredNodes.some((el) => !el?.textContent?.trim())) throw new Error(missing)
   await loadLibraryForExport()
   // Reuse the bundled assets and license text, never the active DOM or the current page's saved lesson.
-  const shell = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="${window.media['mark.svg']}"><title>星穹课堂 12.0 · 随身课件</title></head><body><div id="app"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`
+  const shell = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="${window.media['mark.svg']}"><title>星穹课堂 1.0 · 随身课件</title></head><body><div id="app"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`
   const sections = [
     shell,
     ...requiredNodes.map((el) => el.outerHTML),

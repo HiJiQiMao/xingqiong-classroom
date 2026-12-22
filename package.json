@@ -1,6 +1,6 @@
 {
   "name": "xingqiong-classroom",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "description": "星穹课堂，面向教师的离线互动教学工具",
   "scripts": {
     "test": "node --test",

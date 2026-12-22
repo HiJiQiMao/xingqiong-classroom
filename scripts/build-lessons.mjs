@@ -45,7 +45,7 @@ async function directory(rows, photo) {
     </a>`
   }
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>星穹课堂 12.0 · 离线单课</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>星穹课堂 1.0 · 离线单课</title>
 <link rel="icon" href="${logo}"><style>${text('src/lesson-directory.css')}</style></head>
 <body><header><section><div><div class="brand"><img src="${logo}" alt="">星穹课堂</div>
 <h1>离线单课</h1><p>选一节课开始演示，也可以把单个课件发给学生。</p></div>

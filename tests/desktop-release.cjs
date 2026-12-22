@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
 async function audit(){
  const {chromium}=require('playwright'),browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
- const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 12.0.html'),url=pathToFileURL(file).href
+ const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html'),url=pathToFileURL(file).href
  const out=path.resolve(process.env.CHECKS||'test-results/desktop12'),issues=[],done=[],mark='仅本机保留的备课笔记_solo_483'
  const courses=JSON.parse(fs.readFileSync('dist/lessons/catalog.json','utf8')).courses
  fs.mkdirSync(out,{recursive:true})

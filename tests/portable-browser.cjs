@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('n
 async function testExport(){
  const {chromium}=require('playwright')
  const folder=process.argv.includes('--folder'),out=path.resolve(process.env.CHECKS||'test-results/portable',folder?'from-folder':'from-file')
- const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||`dist/${folder?'index.html':'星穹课堂 12.0.html'}`)
+ const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||`dist/${folder?'index.html':'星穹课堂 1.0.html'}`)
  const catalog=JSON.parse(fs.readFileSync('dist/runtime/catalog.json','utf8'))
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
  const errors=[],report=[],marker='private_note_export_check_12',base=pathToFileURL(file).href

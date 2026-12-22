@@ -5,7 +5,7 @@ const path=require('node:path'),fs=require('node:fs')
 
 async function run(){
  const {chromium}=require('playwright')
- const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 12.0.html')
+ const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html')
  const base=pathToFileURL(file).href
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  const issues=[]

@@ -125,7 +125,7 @@ export function createExplorer({ read, save, logo, book, afterClose, practice, s
     <div class="e8-actions"><div class="e9-groupname">教学工具</div>
     ${button('book', LibraryBig, '教材')}${button('practice', Hand, '动手实验')}${button('studio', PanelsTopLeft, '3D 实验室')}
     ${button('records', History, '练习记录')}</div></div>
-    <div class="e9-exit">${button('exit', ChevronLeft, '返回课堂')}<small>12.0</small></div>
+    <div class="e9-exit">${button('exit', ChevronLeft, '返回课堂')}<small>1.0</small></div>
   </div>
   <button data-e="veil" aria-label="收起课程目录" hidden></button>
   <div class="e9-desk">
@@ -448,7 +448,7 @@ export function createExplorer({ read, save, logo, book, afterClose, practice, s
     appearance()
     text(q('.e9-titlebar h1'), ch.title)
     text(q('.e8-top small'), `第 ${j + 1} / ${len} 步`)
-    document.title = `${ch.name} · 星穹课堂 12.0`
+    document.title = `${ch.name} · 星穹课堂 1.0`
     all('[data-unit]').forEach((b, n) => active(b, i === n))
     q('.e8-views').innerHTML = ch.views
       .map(

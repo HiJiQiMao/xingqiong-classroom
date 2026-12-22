@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 async function verify(){
  const {chromium}=require('playwright')
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
- const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 12.0.html'),url=pathToFileURL(file).href
+ const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html'),url=pathToFileURL(file).href
  const out=path.resolve(process.env.CHECKS||'test-results/return');fs.mkdirSync(out,{recursive:true})
  const findings=[],checks=[]
  try{

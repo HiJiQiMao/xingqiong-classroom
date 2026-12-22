@@ -47,5 +47,5 @@ function verify(file) {
 }
 if(!process.env.NODE_TEST_CONTEXT && require.main===module) {
   const files=process.argv.slice(2)
-  for(const file of files.length?files:['dist/星穹课堂 12.0.html'])verify(file)
+  for(const file of files.length?files:['dist/星穹课堂 1.0.html'])verify(file)
 }

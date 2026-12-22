@@ -327,7 +327,7 @@ export function createDesktop11({
     if (page === 'plans') cleanup = mountPlans(host, { plan, notify })
     if (page === 'records')
       cleanup = mountRecords(host, { read, notify, launch: launchKey, action: openLog })
-    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 12.0'
+    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 1.0'
   }
   function launchKey(key) {
     const [type, id, index] = key.split(':')
