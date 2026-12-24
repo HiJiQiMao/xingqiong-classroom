@@ -19,6 +19,8 @@
 #desktop10 .v11-hero { background: #f5f8fc; border: 0 }
 #desktop10 .v11-hero[data-sky=dna] { background:#f4f6ff }
 #desktop10 .v11-hero[data-sky=planets] { background:#faf7f2 }
+#desktop10 .v11-hero[data-sky=molecules] { background:#f3f9ff }
+#desktop10 .v11-hero[data-sky=waves] { background:#f4f8fb }
 #desktop10 .v11-view:not(.gl-unavailable):before { display:none }
 #desktop10 .v11-hero.expanded { background: #f5f7fa }
 #desktop10 .v11-hero.expanded h1 { color:var(--text); text-shadow:0 1px 5px #fff }

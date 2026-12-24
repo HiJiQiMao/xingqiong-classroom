@@ -63,7 +63,16 @@ const featured = [
   ['earth', 0, '转动地球，找到白昼与黑夜交接的地方。', '地球', '显示地轴', '地球绕倾斜的地轴自转。金色圆圈是赤道，白线是晨昏线。'],
   ['dna', 0, '顺着两条螺旋链，找出中间的碱基对。', 'DNA', '区分碱基', '橙色 A 与蓝色 T 配对，绿色 G 与紫色 C 配对。'],
   ['planets', 5, '从正面转向侧面，看看土星环会变成什么形状。', '土星', '侧看星环', '从环面侧边看去，宽阔的土星环几乎只剩一条线。'],
+  ['molecules', 0, '旋转分子模型，观察中心原子与四条键的空间关系。', '分子', '显示键角', '四面体构型让每条键都朝向不同的空间方向。'],
+  ['waves', 3, '拖动模型，比较三组波形的振幅与相位变化。', '波动', '显示网格', '同一张空间网格里，三组波形保持不同的相位差。'],
 ]
+const featuredFacts = {
+  earth: ['23.44° 地轴倾角', '昼夜交替', '晨昏线'],
+  dna: ['双螺旋', '碱基配对', '遗传信息'],
+  planets: ['环面视角', '轨道运动', '天体观察'],
+  molecules: ['空间构型', '键角观察', '分子模型'],
+  waves: ['振幅', '相位差', '波形叠加'],
+}
 const picks = ['dna', 'planets', 'molecules', 'waves', 'pendulum', 'solid', 'earth', 'projectile']
 const art = new Set(['dna', 'pendulum', 'planets', 'molecules'])
 const shortcut = (key, ref, title) =>
@@ -145,8 +154,10 @@ export function createDesktop11({
   }
   function heroCopy() {
     const c = active()
+    const facts = featuredFacts[c.id] || []
     return `<div class="v11-kicker">${symbol(Orbit, 19)}${c.subject}课堂<i></i>${c.scenes.length} 个互动场景</div>
       <h1>${esc(c.title)}</h1><p data-sky-caption>${featured[slide][2]}</p>
+      <div class="v11-facts" aria-label="模型知识点">${facts.map((fact) => `<span>${esc(fact)}</span>`).join('')}</div>
       <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">${symbol(Play, 17)}进入课堂</button>${star(c, true)}</div>`
   }
   function shortcuts() {
@@ -165,6 +176,14 @@ export function createDesktop11({
           <small>${symbol(Box, 16)}多学科探究</small>
           <strong>3D 实验室 ${symbol(ChevronRight)}</strong>
           <span>${hub.gallery.count} 个三维模型 · 9 项经典实验</span>
+        </span>
+      </button>
+      <button type="button" class="v11-route" data-d10-page="plans" aria-label="打开教学方案，管理课堂流程">
+        <span class="v11-route-orbit" aria-hidden="true">✦</span>
+        <span class="v11-special-title">
+          <small>${symbol(Layers, 16)}课堂工作台</small>
+          <strong>教学方案 ${symbol(ChevronRight)}</strong>
+          <span>把课程、实验与课后任务排成一条教学路径</span>
         </span>
       </button>
     </section>`

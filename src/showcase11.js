@@ -72,6 +72,17 @@ function mark(parent, pos, radius, color, opacity = 1) {
   parent.add(m)
   return m
 }
+function beam(parent, a, b, radius, color, opacity = 1) {
+  const direction = new T.Vector3().subVectors(b, a)
+  const mesh = new T.Mesh(
+    new T.CylinderGeometry(radius, radius, direction.length(), 16),
+    new T.MeshStandardMaterial({ color, roughness: 0.28, metalness: 0.25, transparent: opacity < 1, opacity }),
+  )
+  mesh.position.copy(a).add(b).multiplyScalar(0.5)
+  mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), direction.normalize())
+  parent.add(mesh)
+  return mesh
+}
 function orbit(group) {
   // A fine guide ellipse, with a separate textured moon. Sizes and distances are illustrative.
   const frame = new T.Group()
@@ -133,7 +144,7 @@ function makeDNA(root) {
         const letter = sequence[j]
         const pair = pairs[Number('CG'.includes(letter))]
         const first = Number('TC'.includes(letter))
-        mesh.setColorAt(j, new T.Color(show ? pair[(k+first)%2] : 0xffffff))
+        mesh.setColorAt(j, new T.Color(show ? pair[(k+first)%2] : natural[k]))
       }
       mesh.instanceColor.needsUpdate = true
     })
@@ -144,6 +155,74 @@ function makeDNA(root) {
     ),
   )
   return strand
+}
+function molecule(root) {
+  const world = new T.Group()
+  root.add(world)
+  world.rotation.set(0.18, -0.28, 0.24)
+  const core = new T.Mesh(
+    new T.SphereGeometry(0.24, 36, 24),
+    new T.MeshStandardMaterial({ color: 0x89a8ff, roughness: 0.2, metalness: 0.42, emissive: 0x182d78, emissiveIntensity: 0.35 }),
+  )
+  world.add(core)
+  const points = [
+    new T.Vector3(0, 0.76, 0),
+    new T.Vector3(0.67, -0.26, 0.08),
+    new T.Vector3(-0.33, -0.26, 0.59),
+    new T.Vector3(-0.33, -0.26, -0.59),
+  ]
+  const colors = [0xffb66e, 0x68e0d1, 0xb58cff, 0xff8fa8]
+  points.forEach((point, i) => {
+    beam(world, new T.Vector3(0, 0, 0), point, 0.034, colors[i], 0.9)
+    mark(world, point, 0.16, colors[i], 0.98)
+    mark(world, point, 0.205, colors[i], 0.15)
+  })
+  const shell = new T.Mesh(
+    new T.TorusGeometry(0.98, 0.008, 8, 96),
+    new T.MeshBasicMaterial({ color: 0x8edcff, transparent: true, opacity: 0.28 }),
+  )
+  shell.rotation.set(0.3, 0.42, 0)
+  world.add(shell)
+  world.userData.inspect = (show) => {
+    shell.material.opacity = show ? 0.72 : 0.28
+    world.children.forEach((child) => {
+      if (child.isMesh && child.geometry.type === 'CylinderGeometry') child.material.emissive?.set(show ? 0x265bd0 : 0x000000)
+    })
+  }
+  return world
+}
+function waveField(root) {
+  const world = new T.Group()
+  root.add(world)
+  world.rotation.set(-0.12, 0.28, -0.2)
+  const colors = [0x6fd9ff, 0xb38cff, 0x7af5d2]
+  colors.forEach((color, row) => {
+    const points = []
+    for (let i = 0; i <= 100; i++) {
+      const x = -1.42 + (i / 100) * 2.84
+      const y = Math.sin(i * 0.18 + row * 1.35) * (0.23 + row * 0.035)
+      points.push(new T.Vector3(x, y + (row - 1) * 0.36, 0))
+    }
+    const line = new T.Line(
+      new T.BufferGeometry().setFromPoints(points),
+      new T.LineBasicMaterial({ color, transparent: true, opacity: 0.88 }),
+    )
+    world.add(line)
+    for (let i = 8; i < 100; i += 16) mark(world, points[i], 0.026, color, 0.9)
+  })
+  const grid = new T.Mesh(
+    new T.PlaneGeometry(3.1, 1.9, 12, 8),
+    new T.MeshBasicMaterial({ color: 0x31577e, wireframe: true, transparent: true, opacity: 0.16 }),
+  )
+  grid.position.z = -0.16
+  world.add(grid)
+  world.userData.inspect = (show) => {
+    world.children.forEach((child) => {
+      if (child.isLine) child.material.opacity = show ? 1 : 0.72
+      if (child.isMesh && child.geometry.type === 'PlaneGeometry') child.material.opacity = show ? 0.35 : 0.16
+    })
+  }
+  return world
 }
 function saturn(root, map) {
   const world = new T.Group()
@@ -296,7 +375,9 @@ export function createShowcase(el, initial) {
       )
       ring.frame.add(moon)
     } else if (id === 'dna') spin = makeDNA(model)
-    else spin = saturn(model, load('2k_saturn.jpg', true))
+    else if (id === 'planets') spin = saturn(model, load('2k_saturn.jpg', true))
+    else if (id === 'molecules') spin = molecule(model)
+    else spin = waveField(model)
     return { id, model, spin, ring, moon, phase: 0, base: spin.rotation.y }
   }
   function inspect(on) {

@@ -334,6 +334,24 @@ body.desktop10-open #toast {
   letter-spacing: 0.04em;
   line-height: 1.8;
 }
+.v11-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  pointer-events: auto;
+}
+.v11-facts span {
+  padding: 6px 10px;
+  border: 1px solid #b8d0f0;
+  border-radius: 999px;
+  color: #315a88;
+  background: #ffffffc7;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 3px 12px #315a8b12;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
 .v11-actions {
   gap: 14px;
   margin-top: clamp(25px, 2.55vw, 44px);
@@ -453,6 +471,9 @@ body.desktop10-open #toast {
   gap: 10px;
 }
 .v11-hero.expanded .v11-copy :is(.v11-kicker, p, .v11-save) {
+  display: none;
+}
+.v11-hero.expanded .v11-facts {
   display: none;
 }
 #desktop10 .v11-hero.expanded h1 {
@@ -1131,7 +1152,7 @@ div.v11-frame {
 
 .v11-direct {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 1.55vw, 26px);
 }
 .v11-direct button {
@@ -1156,6 +1177,34 @@ div.v11-frame {
 .v11-direct .v11-studio {
   background: linear-gradient(120deg, #211c25, #432d1e);
   --tint: #ffda94;
+}
+.v11-direct .v11-route {
+  background:
+    radial-gradient(circle at 76% 26%, #8cd7ff35 0 3%, transparent 19%),
+    linear-gradient(120deg, #122b43, #1d5364 58%, #183b55);
+  --tint: #9feeff;
+}
+.v11-route-orbit {
+  position: absolute;
+  right: 12%;
+  top: 13%;
+  color: #b5f3ff;
+  font-size: clamp(52px, 5vw, 82px);
+  line-height: 1;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 18px #74dfff80);
+  transform: rotate(-12deg);
+}
+.v11-route-orbit::after {
+  content: '';
+  position: absolute;
+  width: 1.8em;
+  height: 0.56em;
+  left: -0.4em;
+  top: 0.27em;
+  border: 1px solid #a6efff88;
+  border-radius: 50%;
+  transform: rotate(-22deg);
 }
 .v11-special-art {
   position: absolute;
@@ -1257,6 +1306,9 @@ div.v11-frame {
   }
 }
 @media (max-width: 1060px) {
+  .v11-direct {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .v11-direct button {
     height: 130px;
   }
@@ -1293,6 +1345,7 @@ div.v11-frame {
 }
 @media (max-width: 620px) {
   .v11-direct {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
   .v11-direct button {
@@ -1410,6 +1463,14 @@ div.v11-frame {
 @media (max-width: 680px) {
   .v11-copy p {
     font-size: 14px;
+  }
+  .v11-facts {
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .v11-facts span {
+    padding: 4px 8px;
+    font-size: 11px;
   }
   .v11-copy {
     margin-bottom: 57px;
