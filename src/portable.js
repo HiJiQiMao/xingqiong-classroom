@@ -1,3 +1,4 @@
+import {chapterKeys,chapterId} from './library/chapters.js'
 import { keyOf } from './arena.js'
 
 // Only carry teaching scenes. The notebook, attendance, results and browser storage stay on this device.
@@ -94,7 +95,7 @@ export async function saveLesson(plan, read, pair, rig = null) {
       : window.OrbitPracticePage
     if (typeof practice !== 'string' || !practice.includes('id="exit-practice"')) throw new Error(missing)
   } catch { throw new Error(missing) }
-  const requiredNodes = ['orbit-pdf', 'orbit-player', 'orbit-credits'].map((elId) => document.getElementById(elId))
+  const requiredNodes = ['orbit-pdf', 'orbit-player', 'orbit-credits', 'orbit-catalog', 'orbit-search', 'orbit-light', ...chapterKeys.map(chapterId)].map((elId) => document.getElementById(elId))
   if (requiredNodes.some((el) => !el?.textContent?.trim())) throw new Error(missing)
   await loadLibraryForExport()
   // Reuse the bundled assets and license text, never the active DOM or the current page's saved lesson.

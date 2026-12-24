@@ -29,9 +29,14 @@ async function testExport(){
   if(n===1){
    await copy.locator('#studio [data-home10]').click();await copy.locator('.o12-showcase').waitFor()
    await copy.evaluate(()=>document.querySelector('[data-d10-page=courses]').click())
-   for(const id of ['math-3','english-17','physics-43']){
+   for(const id of ['math-3','english-17','physics-43','physics-86','chem-4','chem-20']){
     const c=catalog.find(c=>c.id===id);await copy.locator('[data-o12-search]').fill(c.title);await copy.locator(`[data-study="${id}"]`).first().click()
     const lesson=copy.locator('#lesson12');await lesson.locator('.l12-live,.l12-wait [data-act=reload]').first().waitFor();assert.equal(await lesson.locator('[data-act=reload]').count(),0,`export failed to reopen ${id}`)
+    if(id==='physics-86'){
+     await lesson.locator('[data-moment="1"]').click();assert.match(await lesson.locator('.l12-readout').textContent(),/粘连后.*总动量 6 /)
+     await lesson.locator('[data-tab="1"]').click();assert.match(await lesson.locator('.l12-why').textContent(),/动能从 18 J 减至 6 J/)
+    }
+    if(id==='math-3')assert.equal(await lesson.locator('[data-reason]').count(),4)
     if(c.practice){const f=copy.frameLocator('#orbit-practice iframe');await lesson.locator('[data-act=practice]').click();await f.getByRole('heading',{name:c.practice.title,exact:true}).first().waitFor();await f.locator('#exit-practice').click();await copy.locator('#orbit-practice').waitFor({state:'hidden'})}
     await lesson.locator('[data-act=close]').first().click()
    }
@@ -39,7 +44,9 @@ async function testExport(){
    await copy.locator('.v11-studio').first().click();await copy.locator('[data-section="经典实验"]').click()
    await copy.locator('[data-d10-rig=pendulum]').first().click()
   }
-  assert.deepEqual(assets,{subjects:7,books:20,posters:93,practice:true});return copy
+  const expected=catalog.filter(c=>c.poster).map(c=>c.id).sort()
+  assert.deepEqual(await copy.evaluate(()=>Object.keys(window.OrbitLocal.poster).sort()),expected)
+  assert.deepEqual(assets,{subjects:7,books:20,posters:expected.length,practice:true});return copy
  }
  try{
   let p=await visit(base,!folder);await p.locator('.v11-studio').first().click();await p.locator('[data-section="经典实验"]').click();await p.locator('[data-d10-rig=pendulum]').first().click()

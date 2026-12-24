@@ -1,66 +1,276 @@
-import {T,PI,TAU,C,D,fmt,span,put,point,vec,sin,cos,sqrt,abs,max,min,clamp,linePoints} from './kit.js'
-function tank(l,y=.38){
- const {box,line,light,cylinder,brushed,glass,group,callout}=l
- l.platform(-2.05,7.09,3.24)
- box([0,(y-1.95)/2,0],[6.19,y+1.95,2.43],glass(0x217ddd,.24))
- for(const z of [-1.23,1.23])for(const x of [-3.11,3.11])cylinder([x,-1.98,z],[x,1.57,z],.028,brushed(0xbbdefb))
- for(const side of [-1,1]){box([side*3.11,-.2,0],[.018,3.53,2.46],glass(C.sky,.095));box([0,-.2,side*1.23],[6.2,3.53,.018],glass(C.sky,.061))}
- const outline=(h,col)=>line([[-3.11,h,1.23],[3.11,h,1.23],[3.11,h,-1.23],[-3.11,h,-1.23],[-3.11,h,1.23]],col)
- outline(1.57,C.chrome);outline(-1.95,C.chrome);outline(y,C.sky);box([0,y,0],[6.16,.012,2.44],light(C.sky,.09))
- for(let j=0;j<9;j++)line([[-2.85+j*.68,y+.011,-1.18],[-2.85+j*.68,y+.011,1.18]],C.sky,undefined,false,.13)
- for(let j=0;j<10;j++)box([-2.78,y-j*.217,1.256],[j%2===0?.26:.14,.022,.008],light(C.pearl,.85))
- return y
+import {scaleReading} from './scales.js'
+import {T,PI,TAU,C,fmt,span,put,point,sin,cos,sqrt,abs,max,clamp,collection,linePoints,platePaint} from './kit.js'
+import {dial} from './instruments.js'
+import {beech} from './forces.js'
+
+// Cylindrical stems displace the same volume per mm, but constant density
+// differences correspond to different distances. Integrate the bulb profile
+// as stacked frusta so each printed mark coincides with the waterline.
+export const floatProfile=[[0,0],[.215,.064],[.333,.178],[.365,.32],[.365,.634],[.341,.782],[.247,.958],[.235,1.05]]
+const neck=.235,neckArea=PI*neck**2,shoulder=1.05
+const bulbVolume=floatProfile.slice(1).reduce((v,[r,h],j)=>{
+ const [a,y]=floatProfile[j];return v+PI*(r*r+a*a+r*a)*(h-y)/3
+},0)
+const wetPerML=(bulbVolume+neckArea*.096)/(200/3)
+export const wetDepth=density=>shoulder+((80000/density)*wetPerML-bulbVolume)/neckArea
+
+function ripples(l,w,d,y,parent){
+ // A still light pattern on the tank floor. One map and one plane, no
+ // environment grab, refraction pass or background rendering loop.
+ const map=l.keep(platePaint((ctx,W,H)=>{
+  const pixels=ctx.createImageData(W,H),c=pixels.data
+  for(let i=0;i<H;i++)for(let j=0;j<W;j++){
+   const x=33*j/W,z=14*i/H,u=x+.71*sin(1.339*z+.586*x),v=z+.67*cos(1.06*x+.91*z)
+   const a=sin(u)+sin(1.6*v+.311*u)+sin(v-u),b=sin(1.41*u+3.01)+cos(v+1.12)-sin(u+.861*v)
+   const f=1/(1+19*a*a)+.72/(1+23*b*b),k=(i*W+j)*4
+   c[k]=75+53*f;c[k+1]=166+36*f;c[k+2]=219+18*f;c[k+3]=122+41*f
+  }
+  ctx.putImageData(pixels,0,0)
+ },512,213))
+ const floor=l.mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}),[0,y,0],parent)
+ floor.rotation.x=-PI/2;floor.renderOrder=-2
+}
+function tank(l,y=.38,mid=0,w=6.26,d=2.64,top=1.613){
+ const {box,line,cylinder,brushed,glass,group}=l,bottom=-1.971,frame=group([mid,0,0]),silver=brushed(),dark=brushed(C.deep),stamp=l.enamel(0x174f8b)
+ l.platform(bottom-.074,w+.736,d+.682,frame)
+ const fluid=l.mat(0x249bd8,.03,.317,{transparent:true,opacity:.203,depthWrite:false,side:T.FrontSide})
+ const fill=box([0,(y+bottom)/2,0],[w-.043,y-bottom,d-.046],fluid,frame)
+ fill.renderOrder=1
+ const skin=box([0,y,0],[w-.026,.008,d-.023],glass(0x8adaff,.274),frame)
+ const wall=glass(0x4ba9d9,.076)
+ for(const s of [-1,1]){
+  for(const z of [-d/2,d/2]){
+   const x=s*w/2
+   cylinder([x,bottom,z],[x,top,z],.022,silver,frame,16)
+   box([x,bottom+.093,z],[.161,.226,.159],stamp,frame,.033)
+   box([x,top-.031,z],[.116,.092,.116],dark,frame,.024)
+  }
+  box([s*w/2,(bottom+top)/2,0],[.021,top-bottom,d],wall,frame)
+  box([0,(bottom+top)/2,s*d/2],[w,top-bottom,.024],wall,frame)
+  for(const h of [bottom,top]){
+   box([0,h,d*s/2],[w,.043,.034],silver,frame)
+   box([s*w/2,h,0],[.033,.044,d],silver,frame)
+  }
+ }
+ const X=w/2,Z=d/2
+ line([[-X,y,Z],[X,y,Z],[X,y,-Z],[-X,y,-Z],[-X,y,Z]],0x037eb7,frame,false,.877)
+ ripples(l,w-.026,d-.038,bottom+.017,frame)
+ return {frame,fluid,skin,bottom,y,w,d}
+}
+function densityRail(l,x,y,z,w){
+ const g=l.group([x,y,z]),blue=l.enamel(0x1561a2),dark=l.brushed(C.steel)
+ l.box([0,0,0],[w+.577,.44,.158],dark,g,.061)
+ l.box([0,0,.083],[w+.489,.352,.042],blue,g,.021)
+ l.box([0,-.034,.109],[w+.068,.063,.016],l.light(0x20334e),g,.02)
+ const ticks=collection(l,new T.BoxGeometry(),l.light(0xcceaff),41,g)
+ for(let j=0;j<=40;j++)ticks.add([w*(j/40-.5),.094,.119],[j%5?.011:.019,j%5?.055:.108,.012])
+ ticks.flush()
+ const handle=l.group([0,-.033,.169],g)
+ l.cylinder([0,0,-.056],[0,0,.057],.148,l.brushed(C.gold),handle,48)
+ l.cylinder([0,0,.051],[0,0,.081],.091,l.light(0xff9917),handle,44)
+ const value=pos=>clamp((pos.x-x)/w+.5)
+ l.drag(g,'沿前方刻度改变液体密度',(_,t,p)=>value(p));l.handle(g,hit=>value(hit.point),'选择密度')
+ return t=>handle.position.x=w*(t-.5)
 }
 export function pressureDepth(l){
- const {group,cylinder,brushed,light,arrow,ball,marker,box,label,callout,line,handle}=l,y=tank(l,.52),x=-.77
- const probe=group([x,y,0]);cylinder([0,0,-.23],[0,0,.12],.284,brushed(),probe,52);cylinder([0,0,.12],[0,0,.15],.236,l.enamel(C.blue),probe);l.hoop([0,0,.16],.215,.012,light(C.mint),probe);marker([0,0,.18],.064,C.mint,probe)
- const hose=line(60,C.pearl),gauge=group([1.51,1.23,0]);cylinder([0,0,-.21],[0,0,.05],.867,brushed(),gauge,80);cylinder([0,0,.05],[0,0,.109],.768,l.mat(0x142a49,.23,.49),gauge,80)
- const start=.8*PI,range=1.6*PI
- for(let j=0;j<=40;j++){let a=start-range*j/40,r=j%4===0?.54:.64;cylinder([cos(a)*r,sin(a)*r,.122],[cos(a)*.72,sin(a)*.72,.122],.011,light(j<30?C.pearl:C.yellow),gauge,8)}
- label([0,-.304,.123],'kPa',.58,.282,gauge);const needle=arrow([0,0,.17],[0,.61,.17],.028,light(C.coral),gauge);ball([0,0,.17],.069,brushed(C.gold),gauge)
- const tag=callout([0,0,.15],'深度',C.mint,probe,[-1.01,-.24]),meter=callout([.72,.24,0],'',C.yellow,gauge,[.68,.38]),h=line(2,C.yellow,undefined,true)
- callout([-2.6,y,-.5],'自由液面',C.sky,undefined,[.04,.87]);l.drag(probe,'上下拖动测压探头',({y},t)=>t-y/2.1);handle(probe,(_,t)=>t>.5?.1:.9,'升降探头')
- return {size:[8.71,5.85],pose:[.21,.19,1],update(t){let z=y-2.1*t;probe.position.y=z;linePoints(h,u=>[x-.32,y-2.1*t*u,0]);const a=start-range*t;needle.between([0,0,.17],[.61*cos(a),.61*sin(a),.17]);tag.text=`深度 ${fmt(t)} m`;meter.text=`${fmt(10*t)} kPa`;linePoints(hose,u=>[x+(1.51-x)*u,z+(1.18-z)*u+1.24*sin(PI*u),-.17]);return `水深 ${fmt(t)} m · 水产生的压强 ${fmt(10*t)} kPa`}}
+ const {group,cylinder,brushed,light,marker,box,label,callout,line,handle}=l
+ const {y}=tank(l,.52,-.097,6.46,2.503,1.173),x=-.77,steel=brushed(),blue=l.enamel(0x015197)
+ const probe=group([x,y,0])
+ cylinder([0,0,-.271],[0,0,.163],.31,steel,probe,56);cylinder([0,0,.126],[0,0,.183],.264,blue,probe,56)
+ l.hoop([0,0,.18],.236,.017,light(C.mint),probe);marker([0,0,.203],.069,C.mint,probe)
+ for(let j=0;j<6;j++){const a=TAU*j/6,u=.18*cos(a),v=.18*sin(a);cylinder([u,v,.168],[u,v,.201],.017,steel,probe,10)}
+ const hose=line(61,0x11395d),gauge=dial(l,[1.51,1.084,.069],.991,'kPa',0,10,5,undefined,C.mint)
+ cylinder([1.51,-1.915,-.34],[1.51,1.136,-.34],.094,steel);cylinder([1.51,-1.994,-.34],[1.51,-1.761,-.34],.379,blue)
+ const ruler=group([-2.226,y,.777]);box([0,-1.046,0],[.768,2.48,.073],l.mat(0xf1f8ff,.09,.31),ruler,.033)
+ const ticks=collection(l,new T.BoxGeometry(),light(0x153859),51,ruler)
+ for(let j=0;j<=50;j++){
+  ticks.add([j%10?.277:.226,-.042*j,.052],[j%10?.143:.246,j%5?.009:.017,.009])
+  if(j%10===0)label([-.141,-.042*j,.056],String(j/50),.343,.182,ruler,'#0e3a5d')
+ }
+ ticks.flush();label([0,.29,.047],'m',.268,.228,ruler,'#0c3651')
+ const tag=callout([0,0,.15],'',C.mint,probe,[.606,-.465]),meter=callout([2.222,1.392,.149],'',C.yellow,undefined,[.739,.523]),h=line(2,0xd47807,undefined,true)
+ callout([-2.775,y,-.5],'自由液面',C.sky,undefined,[.27,.855])
+ l.drag(probe,'上下拖动测压探头',({y},t)=>t-y/2.1);handle(probe,(_,t)=>t>.5?.1:.9,'升降探头')
+ l.drag(ruler,'沿标尺阅读水深',(_,t,p)=>(y-p.y)/2.1);handle(ruler,hit=>clamp((y-hit.point.y)/2.1),'选择水深')
+ return {size:[8.71,5.85],pose:[.21,.19,1],update(t){
+  const z=y-2.1*t;probe.position.y=z;linePoints(h,u=>[-1.873+.855*u,z,.811-.68*u]);gauge.set(10*t)
+  tag.text=`深度 ${fmt(t)} m`;meter.text=`${fmt(10*t)} kPa`
+  linePoints(hose,u=>[x+(1.51-x)*u,z+(1.084-z)*u+1.014*sin(PI*u),-.147-.08*u]);return `水深 ${fmt(t)} m · 水产生的压强 ${fmt(10*t)} kPa`
+ }}
 }
+
 export function buoyancy(l,{index:i}){
- const {box,group,arrow,callout,brushed,light,marker,line,handle}=l,compare=i===30,y=tank(l,.24),x=compare?-1.28:0,root=group([x,0,0]);const width=1.26
- if(!compare)l.drag(root,'拖动金属块浸入水中',({y},t)=>t-y/width)
- const fixed=box([0,0,0],[width,width,width],l.mat(0xc98e36,.52,.24),root,.045)
- for(let j=1;j<=9;j++)box([0,width*(j/10-.5),width/2+.008],[width*.84,.013,.007],light(C.deep),root)
- const tag=callout([-.49,0,.62],'',C.yellow,root,[-1.16,.31]);const force=arrow([0,0,0],[0,1,0],.049,light(C.mint),root),label=callout([0,0,0],'',C.mint,root,[.77,.32]);let twin,weight,gravity
- if(compare){twin=group([1.48,.09,0]);box([0,0,0],[width,width,width],l.glass(C.blue,.47),twin,.052);for(const j of [-1,1]){line([[-width/2,.63*j,.63],[width/2,.63*j,.63],[width/2,.63*j,-.63],[-width/2,.63*j,-.63],[-width/2,.63*j,.63]],C.sky,twin)}weight=arrow([0,0,0],[0,-1,0],.049,light(C.yellow),twin);gravity=callout([0,0,0],'重力',C.yellow,twin,[.92,-.12]);callout([0,.63,0],'等体积液体',C.sky,twin,[.31,.69])}
- else {const line1=l.cylinder([0,.63,0],[0,2.04,0],.017,brushed(),root);handle(fixed,(_,t)=>t>.5?0:1,'改变浸入比例')}
- return {size:[8.51,5.94],pose:[.35,.25,1],update(t){const rho=800+400*t,F=compare?rho/100:10*t,scale=F*.115;root.position.y=compare?-.55:y+width*(.5-t);const start=compare?0:-width*.5+width*t/2
-  force.between([0,start,.72],[0,start+scale,.72]);put(label.anchor,[0,start+scale,.72]);label.text=`浮力 ${fmt(F)} N`;tag.text=compare?'排液 1 L':`浸入 ${fmt(t*100,1)}%`
-  if(compare){weight.between([0,0,.72],[0,-scale,.72]);put(gravity.anchor,[0,-scale,.72]);gravity.text=`重力 ${fmt(F)} N`}
-  return compare?`密度 ${fmt(rho,0)} kg/m³ · 浮力和排液重力均为 ${fmt(F)} N`:`排开 ${fmt(t)} L 水 · 浮力 ${fmt(F)} N`}}
+ const {box,group,arrow,callout,brushed,light,cylinder,hoop,handle}=l,compare=i===30,x=compare?-1.426:0
+ const {y}=tank(l,.295,x,compare?3.213:5.675,2.481,1.026)
+ const block=group([x,0,0]),w=1.26,steel=brushed(),gold=brushed(C.gold),navy=l.enamel(0x0e5483)
+ const cube=box([0,0,0],[w,w,w],compare?brushed(0xc88e5e):beech(l),block,.023)
+ for(let j=1;j<=9;j++){
+  const Y=w*(j/10-.5)
+  box([0,Y,w/2+.004],[1.106,.011,.006],light(0x453827),block)
+  box([0,Y+.012,w/2+.004],[1.106,.006,.006],light(0xe8eff4),block)
+ }
+ const tag=callout([-.494,.02,.629],'',C.yellow,block,[-.884,.329]),force=arrow([0,0,0],[0,1,0],.042,light(0x009672),block),label=callout([0,0,0],'',C.mint,block,[.523,.486])
+ const support=group([x,0,0])
+ cylinder([0,-1.976,-.861],[0,2.14,-.861],.074,steel,support)
+ cylinder([0,-1.97,-.861],[0,-1.787,-.861],.223,navy,support)
+ box([0,2.122,-.404],[.294,.211,1.173],navy,support,.063)
+ const holder=cylinder([0,0,0],[0,1,0],.031,steel,support)
+ cylinder([0,.61,0],[0,.791,0],.091,gold,block);cylinder([0,.628,0],[0,.69,0],.211,steel,block)
+ let weight,gravity,slide
+ if(compare){
+  // Volume in the separate collection vessel is identical to that of the cube.
+  const X=1.805,r=.766,z=-1.603,height=w**3/(PI*r*r),c=group([X,z,0])
+  l.platform(-2.038,2.735,2.865,group([X,0,0]))
+  cylinder([0,-.423,0],[0,-.157,0],1.068,navy,c,80);cylinder([0,-.164,0],[0,0,0],1.012,steel,c,80)
+  cylinder([0,0,0],[0,1.811,0],r+.046,l.glass(C.sky,.103),c,80,true)
+  for(const a of [0,1.811])hoop([0,a,0],r+.045,.029,steel,c,'y')
+  cylinder([0,0,0],[0,height,0],r,l.glass(0x139dd7,.488),c,96);hoop([0,height,0],r,.021,light(0x1a77b8),c,'y')
+  for(let j=1;j<=15;j++)box([.341,j*height/10,.762],[j%5?.133:.211,.012,.009],light(0x123658),c)
+  l.label([-.35,height,.797],'1 L',.351,.223,c,'#132f56')
+  weight=arrow([0,0,0],[0,-1,0],.042,light(0xc76808),c);gravity=callout([0,0,.89],'',C.yellow,c,[.815,-.33]);callout([0,1.73,0],'排出的液体',C.sky,c,[.308,.79])
+  slide=densityRail(l,x,-1.625,1.326,2.176)
+  handle(cube,(_,t)=>t===1?0:t<.5?.5:1,'换一种液体')
+ }else{
+  l.drag(block,'拖动木块改变浸入比例',({y},t)=>t-y/w)
+  handle(cube,(_,t)=>t>.5?0:1,'完全浸入或移出')
+  const ruler=group([-1.765,y,.581]);box([0,-.659,0],[.432,1.982,.046],l.enamel(0xf0f4f7),ruler,.021)
+  for(let j=0;j<=10;j++)box([.09,-j*w/10,.029],[j%5?.116:.216,.014,.012],light(C.deep),ruler)
+  l.label([-.063,.157,.039],'0',.163,.178,ruler,'#142647');l.label([0,-1.473,.039],'1 L',.318,.167,ruler,'#142647')
+  handle(ruler,h=>clamp((y-h.point.y)/w),'选择排水量');l.drag(ruler,'沿标尺选择排水体积',(_,t,p)=>(y-p.y)/w)
+ }
+ return {size:[8.761,6.065],pose:[.253,.221,1],update(t){
+  const rho=800+400*t,F=compare?rho/100:10*t,scale=F*.119
+  block.position.y=compare?-.603:y+w*(.5-t);const start=compare?0:w*(t-1)/2
+  span(holder,[0,2.091,0],[0,block.position.y+.712,0],.039)
+  force.between([0,start,.701],[0,start+scale,.701]);put(label.anchor,[0,start+scale,.701])
+  label.text=`浮力 ${fmt(F)} N`;tag.text=compare?'排液 1 L':`浸入 ${fmt(t*100,1)}%`
+  if(compare){
+   const height=1.261;weight.between([0,height,.89],[0,height-scale,.89]);put(gravity.anchor,[0,height-scale,.89]);gravity.text=`重力 ${fmt(F)} N`;slide(t)
+  }
+  return compare?`密度 ${fmt(rho,0)} kg/m³ · 浮力和排液重力均为 ${fmt(F)} N`:`排开 ${fmt(t)} L 水 · 浮力 ${fmt(F)} N`
+ }}
 }
+
 export function submarine(l){
- const y=tank(l,.75),{group,cylinder,ball,brushed,box,callout,arrow,handle,light}=l
- const boat=group([0,-.61,0]);ball([0,0,0],[1.86,.55,.55],brushed(0x527696),boat,64);box([-.1,.47,0],[.72,.55,.41],l.enamel(0x56789a),boat,.09)
- cylinder([.09,.65,0],[.09,1.01,0],.062,brushed(),boat);cylinder([.09,1.01,0],[.32,1.01,0],.061,brushed(),boat);box([-1.68,0,0],[.32,1.01,.086],brushed(),boat,.041);box([-1.49,0,0],[.57,.08,1.38],brushed(C.chrome),boat,.036)
- for(let j=0;j<6;j++){const x=-1.04+.44*j,z=.54*sqrt(1-(x/1.86)**2);ball([x,.08,z],[.086,.086,.025],light(C.sky),boat);l.hoop([x,.08,z],.09,.017,brushed(C.gold),boat)}
- const vessel=box([0,-.22,.58],[1.83,.24,.08],l.mat(C.deep,.05,.45),boat,.035),ballast=box([0,-.22,.628],[1,.147,.032],light(C.sky),boat)
- const force=arrow([2.23,.18,0],[2.23,1.3,0],.056,light(C.mint)),sign=callout([2.22,.18,0],'',C.mint,undefined,[.76,.24]);callout([-.9,-.8,.63],'压载水量',C.sky,undefined,[-1.04,-.48]);callout([0,.4,0],'排水质量 100 t',C.pearl,undefined,[-.7,1.02]);handle(vessel,()=>.5,'悬浮');handle(ballast,()=>.5,'悬浮')
- return {size:[8.58,5.83],pose:[-.29,.18,1],update(t){const mass=80+40*t,k=1-2*t;ballast.scale.x=max(.01,t*1.74);ballast.position.x=-.87+.87*t;force.between([2.23,-.46,0],[2.23,-.46+1.46*k,0]);put(sign.anchor,[2.23,-.46+1.46*k,0]);sign.text=k===0?'悬浮':k<0?'合力向下':'合力向上';return `总质量 ${fmt(mass)} t · ${sign.text} · 浮力不变`}}
+ tank(l,1.034,0,6.678,2.615,1.365)
+ const {group,cylinder,ball,brushed,box,callout,arrow,handle,light,hoop,enamel}=l
+ const silver=brushed(),navy=enamel(0x132f50),ochre=enamel(0xf4921d),gold=brushed(C.gold),steel=brushed(C.steel)
+ const boat=group([-.142,-.56,0]),hull=ball([0,0,0],[2.113,.683,.682],ochre,boat,84)
+ for(const x of [-1.518,-1.423,1.247,1.337])hoop([x,0,0],.683*sqrt(1-(x/2.113)**2),.031,navy,boat,'x')
+ box([-.15,.632,0],[.68,.445,.43],navy,boat,.081)
+ box([-.156,.893,0],[.72,.087,.471],steel,boat,.04)
+ cylinder([-.128,.905,0],[-.128,1.139,0],.053,silver,boat);cylinder([-.128,1.135,0],[.127,1.135,0],.055,silver,boat)
+ cylinder([.053,1.135,0],[.176,1.135,0],.073,navy,boat)
+ for(const s of [-1,1]){
+  box([-1.779,.315*s,0],[.351,.695,.062],navy,boat,.029).rotation.z=.205*s
+  box([-1.751,0,.497*s],[.479,.074,.768],navy,boat,.031)
+  for(let j=0;j<5;j++){
+   const x=(j-2)*.475,z=s*.682*sqrt(1-(x/2.113)**2-(.119/.683)**2),port=group([x,.119,z],boat)
+   port.rotation.y=(s<0?PI:0)+Math.atan(x*.682**2/(z*2.113**2));port.rotation.x=-.185*s
+   cylinder([0,0,-.016],[0,0,.048],.157,navy,port,36);hoop([0,0,.054],.123,.021,silver,port)
+   ball([0,0,.048],[.116,.116,.039],l.mat(0x076076,.45,.143),port,28)
+   ball([-.023,.039,.086],[.05,.018,.006],light(0x87edff),port,12)
+  }
+ }
+ cylinder([-2.409,0,0],[-1.939,0,0],.108,steel,boat)
+ for(let n=0;n<4;n++){
+  const g=group([-2.317,0,0],boat);g.rotation.x=TAU*n/4
+  const leaf=ball([0,.24,0],[.059,.23,.119],gold,g,20);leaf.rotation.y=.84
+ }
+ const deck=group([0,-.246,.647],boat)
+ box([0,0,0],[2.031,.331,.114],navy,deck,.046)
+ box([0,0,.061],[1.794,.209,.043],l.mat(0xe2edf4),deck,.019)
+ const ballast=box([0,0,.096],[1,.196,.036],light(0x088edc),deck)
+ for(let j=-3;j<=3;j++)box([j*.22,-.086,.132],[.016,j%2?.042:.096,.007],light(C.deep),deck)
+ const thumb=group([0,0,.138],deck);box([0,0,0],[.063,.337,.062],silver,thumb,.024)
+ const force=arrow([0,0,0],[0,1,0],.039,light(0x028068),boat),sign=callout([0,0,0],'',C.mint,boat,[.514,.315])
+ const load=callout([0,0,.05],'',C.yellow,thumb,[-.694,-.662])
+ callout([-.311,.446,0],'排水质量 100 t',C.sky,boat,[-1.258,.67])
+ l.drag(deck,'拖动压载舱的银色滑块',(_,t,pos)=>(pos.x+.142+.891)/1.782)
+ l.drag(hull,'向右拖动艇身增加压载水',(d,t,_,__,memo)=>t+d.dot(memo.right)/2.496,'screen')
+ handle(deck,()=>.5,'调到悬浮');handle(hull,(_,t)=>t<.5?.5:t<1?1:0,'比较浮沉状态')
+ return {size:[8.917,5.872],pose:[-.277,.129,1],clock:true,update(t,time){
+  const s=l.art.trial(31,t).at(time),k=s.net/200
+  boat.position.y=-.56+.284*s.dy;ballast.visible=t>0;ballast.scale.x=1.782*t;ballast.position.x=-.891+.891*t;thumb.position.x=-.891+1.782*t
+  force.between([2.278,0,0],[2.278,1.183*k,0]);put(sign.anchor,[2.278,1.183*k,0])
+  sign.text=s.state;load.text=`压载水 ${fmt(s.mass-80)} t`;return s.reading
+ }}
 }
+
 export function hydrometer(l){
- const {group,cylinder,ball,box,glass,light,brushed,callout,line}=l,y=tank(l,.22),stem=group()
- ball([0,0,0],[.52,.79,.52],glass(C.sky,.44),stem,54);ball([0,-.38,0],[.38,.34,.38],brushed(C.steel),stem)
- cylinder([0,.45,0],[0,2.58,0],.164,l.mat(C.pearl,.1,.4),stem);l.hoop([0,2.56,0],.16,.017,brushed(),stem,'y');for(let j=0;j<19;j++)box([.044,.81+.088*j,.166],[j%3?.12:.206,.019,.015],light(C.deep),stem)
- const tag=callout([0,-.38,0],'',C.yellow,stem,[-1.7,-.36]);const density=callout([0,y,.17],'',C.sky,undefined,[1.51,.58]);line([[-1.4,y,.186],[1.4,y,.186]],C.yellow,undefined,true)
- l.drag(stem,'上下移动密度计，反求液体密度',({y},t)=>(80000/clamp(80000/(800+400*t)-y/.0205,200/3,100)-800)/400)
- return {size:[8.4,6.1],pose:[-.18,.16,1],update(t){const rho=800+400*t,v=80000/rho;stem.position.y=y-.84-.0205*(v-66.66667);tag.text=`排液 ${fmt(v)} cm³`;density.text=`${fmt(rho,0)} kg/m³`;return `漂浮时浮力不变 · 排液体积 ${fmt(v)} cm³`}}
+ const {group,cylinder,ball,box,glass,light,brushed,callout,line}=l
+ const {y}=tank(l,.492,0,5.28,2.475,1.663),stem=group(),top=wetDepth(800)+.211
+ const profile=[...floatProfile,[neck,top],[0,top]].map(p=>new T.Vector2(...p))
+ l.mesh(new T.LatheGeometry(profile,72),glass(0x48c8eb,.323),[0,0,0],stem)
+ ball([0,.279,0],[.277,.223,.278],brushed(C.steel),stem,48)
+ cylinder([0,.517,0],[0,.559,0],.324,brushed(C.gold),stem,64)
+ cylinder([0,.927,0],[0,top-.061,0],.204,l.mat(0xf8faf6,.07,.379),stem,56)
+ l.hoop([0,top,0],neck,.021,brushed(),stem,'y')
+ for(let j=0;j<=20;j++){
+  const rho=800+j*20,Y=wetDepth(rho),large=j%5===0
+  box([.136,Y,.181],[large?.141:.073,large?.013:.008,.011],light(C.deep),stem)
+  if(large)l.label([-.057,Y,.218],String(rho),.242,.106,stem,'#182e48')
+ }
+ const tag=callout([0,.31,0],'',C.yellow,stem,[-1.197,-.486]),density=callout([0,y,.281],'',C.sky,undefined,[1.187,.502])
+ line([[-.936,y,.254],[.889,y,.254]],0xee8115,undefined,true)
+ const slide=densityRail(l,0,-1.642,1.327,3.44)
+ l.drag(stem,'上下移动密度计，反求液体密度',({y},t)=>(80000/clamp(80000/(800+400*t)-y*neckArea/wetPerML,200/3,100)-800)/400)
+ l.handle(stem,(_,t)=>t<.5?.5:t===.5?1:0,'切换样液')
+ return {size:[7.891,5.982],pose:[-.147,.136,1],update(t){
+  const rho=800+400*t,v=80000/rho;stem.position.y=y-wetDepth(rho);slide(t)
+  tag.text=`排液 ${fmt(v)} cm³`;density.text=`${fmt(rho,0)} kg/m³`
+  return `密度 ${fmt(rho,0)} kg/m³ · 排液 ${fmt(v)} cm³ · 浮力 0.8 N`
+ }}
+}
+
+// Scale a deterministic irregular solid to an actual displaced volume. Each
+// vertex with the same coordinates gets the same offset, so the hull is closed.
+export function displacementStone(radius,step){
+ const geo=new T.IcosahedronGeometry(1,3),attr=geo.attributes.position
+ let widest=0,lowest=Infinity,volume=0
+ for(let j=0;j<attr.count;j++){
+  const x=attr.getX(j),y=attr.getY(j),z=attr.getZ(j),u=1+.047*sin(x*5-y*6)*cos(6*z+2*y)+.024*cos(11*y+4*z)+.029*sin(5*z)
+  const X=u*(x+.077*y),Z=u*(z-.06*x),Y=Math.sign(y)*Math.abs(y)**.52*(.59+.41*u)
+  attr.setXYZ(j,X,Y,Z);widest=Math.max(widest,Math.hypot(X,Z));lowest=Math.min(lowest,Y)
+ }
+ const a=point(),b=point(),c=point()
+ for(let j=0;j<attr.count;j+=3){a.fromBufferAttribute(attr,j);b.fromBufferAttribute(attr,j+1);c.fromBufferAttribute(attr,j+2);volume+=a.dot(b.cross(c))/6}
+ const r=.943*radius/widest,h=35*PI*radius*radius*step/(Math.abs(volume)*r*r)
+ geo.translate(0,-lowest,0);geo.scale(r,h,r);geo.computeVertexNormals();geo.computeBoundingBox()
+ return geo
 }
 export function measureRock(l){
- const {cylinder,hoop,brushed,light,glass,marker,box,callout,group,mesh,label}=l
- const x=-.4,y=-1.92,R=.845,scale=.0468
- cylinder([x,y-.23,0],[x,y-.11,0],1.32,brushed(C.steel),undefined,8);l.disk([x,y-.245,0],[1.91,1.84],.76);cylinder([x,y-.11,0],[x,y+4.13,0],R,glass(C.sky,.15),undefined,64,true)
- for(let h of [0,4.13])hoop([x,y+h,0],R,.032,brushed(0xa9daff),undefined,'y')
- const water=cylinder([x,y,0],[x,y+2,0],R-.039,glass(C.blue,.45),undefined,64),lip=hoop([x,0,0],R-.034,.02,light(C.sky),undefined,'y')
- for(let j=0;j<=40;j++){const Y=y+2*j*scale;box([x+.53,Y,.689],[j%5?.118:.25,.015,.018],light(C.pearl));if(j%5===0)label([x+.891,Y,.694],String(2*j),.35,.24)}
- const obj=mesh(new T.DodecahedronGeometry(1,0),l.mat(0xc6946a,.14,.56,{flatShading:true}),[x,y+.44,0]);obj.rotation.set(.21,.42,.54)
- const mark=callout([x,0,0],'',C.sky,undefined,[2,.31]);callout([x,y+scale*40,.79],'原水面 40 mL',C.pearl,undefined,[-1.9,.12]);l.line([[x-1.21,y+scale*40,.85],[x+.77,y+scale*40,.85]],C.pearl,undefined,true)
- l.drag(lip,'拉动液面，反求石块体积',({y},t)=>t+y/(30*scale))
- return {pose:[.09,.17,1],size:[7.4,5.94],update(t){const v=5+30*t,h=y+(v+40)*scale,r=.76*Math.cbrt(v/35);obj.scale.setScalar(r);obj.position.y=y+.95*r;span(water,[x,y,0],[x,h,0],R-.04);lip.position.y=h;put(mark.anchor,[x+.36,h,.62]);mark.text=`${fmt(v+40,1)} mL`;return `示数 ${fmt(v+40,1)} mL · 石块体积 ${fmt(v,1)} cm³`}}
+ const {cylinder,hoop,brushed,light,glass,box,callout,mesh,label}=l
+ const x=0,y=-1.939,R=.915,radius=R-.04,scale=.0477
+ cylinder([x,y-.31,0],[x,y-.146,0],1.38,brushed(C.steel),undefined,8);l.disk([x,y-.313,0],[2.051,1.88],.64)
+ cylinder([x,y-.169,0],[x,y-.09,0],1.26,l.enamel(0x0d4da5),undefined,8)
+ cylinder([x,y-.116,0],[x,y,0],R,glass(0xcdecff,.32),undefined,80)
+ cylinder([x,y-.11,0],[x,y+4.174,0],R,glass(C.sky,.108),undefined,96,true)
+ for(const h of [0,4.174])hoop([x,y+h,0],R,.031,brushed(0x95c9fc),undefined,'y')
+ const water=cylinder([x,y,0],[x,y+2,0],radius,glass(0x2997e2,.342),undefined,96),lip=hoop([x,0,0],radius-.011,.018,light(0x1876c9),undefined,'y')
+ const marks=collection(l,new T.BoxGeometry(),light(0x193f5d),81),X=x+.38
+ for(let j=0;j<=80;j++){
+  const Y=y+j*scale,W=j%10===0?.239:j%5===0?.163:.091
+  marks.add([X-W*.5,Y,.867],[W,j%5?.009:.018,.013]);if(j%10===0)label([x+.553,Y,.853],String(j),.248,.203,undefined,'#153451')
+ }
+ marks.flush();label([x+.428,y+4.033,.857],'mL',.376,.197,undefined,'#163c63')
+ const stone=displacementStone(radius,scale),norm=stone.attributes.normal,colors=new Float32Array(norm.count*3)
+ for(let j=0;j<norm.count;j+=3){
+  const z=.78+.29*sin(j*.287)+.14*cos(j*7.14),tone=new T.Color(j%53===0?0xb4b4ae:j%31===0?0x46546a:0x70665e).multiplyScalar(z)
+  for(let k=0;k<3;k++)tone.toArray(colors,(j+k)*3)
+ }
+ stone.setAttribute('color',new T.BufferAttribute(colors,3))
+ const obj=mesh(stone,l.mat(0xffffff,.036,.93,{vertexColors:true,flatShading:true}),[x,y,0])
+ const mark=callout([x,0,0],'',C.sky,undefined,[1.342,.596]),ref=callout([x-.651,y+scale*40,.79],'原水面 40 mL',C.pearl,undefined,[-.744,-.186])
+ const base=l.line([[x-1.182,y+scale*40,.944],[x+.18,y+scale*40,.944]],0x095785,undefined,true)
+ const line=l.line([[x-.861,0,.944],[X,0,.944]],0x0076ce)
+ const dot=l.marker([x-.689,0,.944],.059,C.yellow)
+ for(const m of [lip,water,obj,dot])l.drag(m,'上下拖动液面，反求石块体积',({y},t)=>t+y/(30*scale))
+ l.handle(obj,(_,t)=>t>=1?0:t+1/3,'换一块石头')
+ return {pose:[.156,.168,1],size:[6.394,5.687],detail:[0,.084,3.116,4.889],update(t,p,show){
+  const {value:v,total,caption}=scaleReading(18,t),h=y+total*scale
+  obj.scale.setScalar(Math.cbrt(v/35));span(water,[x,y,0],[x,h,0],radius);lip.position.y=h
+  line.position.y=dot.position.y=h;dot.visible=base.visible=line.visible=ref.visible=show
+  put(mark.anchor,[x+.353,h,.836]);mark.text=`${total} mL`;return caption
+ }}
 }

@@ -30,3 +30,13 @@ export function chargingState(t){
  const drop=volts*Math.exp(-seconds/tau),u=volts-drop,i=1000*drop/ohms
  return {seconds,tau,u,i,fraction:u/volts,charge:u*farads,energy:farads*u*u/2}
 }
+// The phase-change progress coordinates are teaching intervals. A given
+// horizontal span does not imply a particular quantity of energy or time.
+export function heatState(index,t){
+ const decompress=index===0,melting=index===6,temperature=decompress?90:melting?Math.min(0,40*t-10)+Math.max(0,40*t-30):Math.min(100,20+110*t)
+ const pressure=decompress?100-40*t:101.3,liquid=melting?Math.max(0,Math.min(1,2*t-.5)):1
+ const boiling=decompress?pressure<=70:!melting&&t>=8/11
+ const phase=melting?(liquid===0?'冰':liquid===1?'液态水':'冰水共存'):boiling?'持续沸腾':decompress?'尚未沸腾':'水温上升'
+ return {temperature,pressure,liquid,boiling,phase}
+}
+export function equalHeat(t){const energy=84*t;return {energy,water:energy/4.2,oil:energy/2.1}}

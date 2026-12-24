@@ -11,13 +11,14 @@ const stories=[
  ['physics-42','四冲程发动机','转动曲柄，观察活塞、气门和曲轴怎样配合，在四个冲程中找出做功的一步。','热学',.605],
  ['physics-12','三棱镜与光谱','拖动接收屏，让七色光带在眼前展开，比较红光和紫光偏折的方向。','光学',.72],
  ['physics-52','滑动变阻器','左右拖动蓝色滑片，观察接入的线圈、灯丝亮度和表针怎样一起变化。','电学',.22],
+ ['chem-31','晶体从哪里来','拖动杯身降低温度，转到俯视。观察最初的晶核如何长成有棱面的晶体。','化学',.84],
  ['geo-14','岩层的弯曲','从平坦的地层开始模拟挤压，用横截面追踪相邻岩层的变化。','地理',.7],
 ]
 export const labTitles=new Map(stories.map(([id,title])=>[id,title]))
-const featured=['physics-42','geo-25','physics-12','geo-22','physics-52','geo-8','physics-81','geoPlus-13','physics-62','physics-43','physics-79','physics-97','physics-99','physics-63','physics-35','physics-74','physics-27','physics-96','geo-1','chem-58','math-1','bio-3','physics-20','physics-29','physics-95','physics-60','geo-14','physics-31','math-10','geo-2']
+const featured=['physics-42','geoPlus-7','geo-25','physics-12','physics-15','physics-6','physics-90','physics-107','math-9','physics-31','physics-71','physics-3','physics-73','physics-0','physics-100','physics-86','physics-39','geoPlus-1','math-6','math-3','geo-22','chem-31','chem-21','geoPlus-6','physics-52','geoPlus-11','geo-8','physics-81','geoPlus-13','physics-62','physics-43','physics-79','physics-97','physics-99','physics-63','physics-35','physics-74','physics-27','physics-96','geo-1','chem-58','math-1','bio-3','physics-20','physics-29','physics-95','physics-60','geo-14','physics-17','math-10','geo-2']
 export function makeGallery(root,units,byId,stations){
  const rigs=units.filter(c=>models[c.id]),projects=[...new Set([...featured.map(k=>byId.get(k)).filter(Boolean),...rigs])]
- const options=['全部','力学','光学','热学','流体','电磁','测量','微观结构','地球科学','生命科学','空间几何','经典实验']
+ const options=['全部','力学','光学','声学','热学','流体','电磁','测量','化学实验','微观结构','地球科学','生命科学','空间几何','经典实验']
  let active='全部',selected=0,release=null,filter='',current=[],savedT=null
  const q=s=>root.querySelector(s),stop=()=>{cancelSearch();release?.();release=null}
  const heading=()=>{const [id,title,body,tag]=stories[selected];return `<span class="g12-tag">${ico(Box,17)}${tag}实验</span><h1>${esc(title)}</h1><p>${esc(body)}</p><button data-study="${id}" class="g12-enter">进入实验台 ${ico(ArrowRight,17)}</button>`}

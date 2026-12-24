@@ -1,6 +1,6 @@
 import {bindSearch} from './search.js'
 import {showPractice} from './practice.js'
-import index from 'virtual:subjects'
+import {readDirectory} from './directory.js'
 import {esc} from '../offline.js'
 import {createElement, ArrowUpRight, ArrowRight, Star, Search, BookOpen, ChevronLeft, ChevronRight, Grid2X2, List, RotateCcw, Check, Clock3, NotebookPen, Boxes, Shapes, BookOpenText, SlidersHorizontal, Microscope, HeartPulse, Sparkles, Bookmark, CircleCheck, X, Filter} from 'lucide'
 import {modes,palette,select,describe,nextToReview,normalize} from './course-model.js'
@@ -13,7 +13,9 @@ import {makeGallery,labTitles} from './gallery.js'
 import './day.css'
 const icon=(ref,size=18)=>createElement(ref,{width:size,height:size,'stroke-width':1.8,'aria-hidden':true}).outerHTML
 const types={space:Boxes,plot:SlidersHorizontal,story:BookOpen,read:BookOpenText,classic:Shapes}
-const groupNames=['物理','化学','地理','生物','数学','英语']
+const exhibits={物理:'physics',化学:'chem',地理:'geo',生物:'bio',数学:'math',英语:'english'}
+const groupNames=Object.keys(exhibits)
+const specimen=s=>{const file=`exhibit-${exhibits[s]}.webp`;return `<img class="subject-exhibit" src="${window.media?.[file]||'./covers/'+file}" alt="" decoding="async">`}
 const featured=['math-1','geo-14','physics-12','english-8','bio-0','chem-58','physics-42','geo-2','math-4','chem-65','bio-2','english-17','physics-74','math-10','geo-0','chem-72','bio-3','english-1','physics-88','geo-16','math-2','physics-35','geo-22','chem-48']
 const options=(values,active)=>values.map(([key,text])=>`<option value="${esc(key)}" ${key===active?'selected':''}>${esc(text)}</option>`).join('')
 const labelTime=value=>new Date(value).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})
@@ -22,9 +24,8 @@ const makeFilter=(saved=false)=>({saved,subject:'全部',level:'',book:'',status
 export function library({root,stations,courses,learning,cover,read,save,fav,toggleStar,notify,navigate,launchCourse,subjects}){
  const history=()=>progressMap(read)
  const originals=courses.map(c=>describe({id:c.id,subject:c.subject,level:learning[c.id][0],book:'',title:c.title,question:c.unit,topic:learning[c.id][1],search:[...learning[c.id],...c.scenes.map(s=>s.name+' '+s.question)].join(' '),legacy:c},models))
- const units=index.map(x=>{
-  const item=describe(x,models)
-  if(labTitles.has(x.id))item.keyFull+=' '+normalize(labTitles.get(x.id))
+ const units=readDirectory().map(x=>{
+  const item=describe(x,models,labTitles.get(x.id))
   if(x.poster&&window.OrbitLocal)Object.defineProperty(item,'poster',{enumerable:true,get:()=>window.OrbitLocal.poster[x.id]||x.poster})
   return item
  });const byId=new Map([...units,...originals].map(x=>[x.id,x]))
@@ -92,25 +93,50 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
  function recentStrip(){const r=recent()[0];if(!r)return ''
   const log=history(),status=log[r.id];return `<aside class="o12-resume"><button data-study="${r.id}">${icon(Clock3,17)}<span>继续学习</span><b>${esc(r.title)}</b><small>${r.subject} · ${labelTime(status.date)}</small>${icon(ArrowRight,17)}</button><button data-hub="recent">学习足迹</button></aside>`
  }
- function featureBlock(){
+ function featureBlock(shortcuts='',includeResume=true){
   const log=history();const picks=featured.map(id=>byId.get(id)).filter(Boolean)
-  return `<section class="o12-showcase"><div data-recent-strip>${recentStrip()}</div><div class="v11-band"><h2>学科探索</h2><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ArrowRight,16)}</button></div>
-  <div class="o12-paths">${groupNames.map(s=>`<button data-browse="${s}" style="--tone:${palette[s]}"><b>${icon(subjects[s],20)} ${s}</b><small>${ordered.filter(c=>c.subject===s).length} 门</small></button>`).join('')}</div>
+  const resume=includeResume?`<div data-recent-strip>${recentStrip()}</div>`:''
+  return `<section class="o12-showcase">${resume}<div class="v11-band"><h2>学科探索</h2><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ArrowRight,16)}</button></div>
+  <div class="o12-paths">${groupNames.map(s=>`<button data-browse="${s}" style="--tone:${palette[s]}">${specimen(s)}<span><b>${s}</b><small>${ordered.filter(c=>c.subject===s).length} 门</small></span></button>`).join('')}</div>
+  ${shortcuts}
+  <div class="v11-band"><h2>动手探索</h2><button class="v11-more" data-hub="space">全部三维课 ${icon(ArrowRight,16)}</button></div>
   <div class="o12-grid o12-featured" data-layout="grid">${picks.slice(0,4).map(c=>tile(c,log)).join('')}</div></section>`
  }
  function recordsBlock(){const r=recent(),log=history(),todo=nextToReview(log,units),ok=r.filter(c=>log[c.id]?.correct).length
   return `<section class="o12-rec"><div class="o12-rec-head"><strong>${icon(NotebookPen)}学科课记录</strong><span>学过 ${r.length} 课　已通过 ${ok} 课</span><button data-hub="todo" ${todo.length?'':'disabled'}>待订正 ${todo.length} ${icon(ChevronRight,14)}</button><button data-hub="recent">查看足迹 ${icon(ArrowUpRight,14)}</button></div>${r.length?`<div class="o12-records">${r.slice(0,4).map(c=>`<button data-study="${c.id}"><span style="color:${palette[c.subject]}">${c.subject}</span><b>${esc(c.title)}</b><small>${log[c.id].correct===true?'已通过':log[c.id].correct===false?'待订正':'学习中'}</small></button>`).join('')}</div>`:''}</section>`
+ }
+ // The same lesson can be available in the recent strip and the original grid.
+ // Restore the actual launcher after the grid is refreshed, even after changing lessons.
+ let launcher=null
+ function remember(button){
+  if(!button)return null
+  const part=['.o12-resume','.o12-featured','.o12-records','.g12-heading','.g12-grid','.o12-grid'].find(s=>button.closest(s))
+  if(!part)return null
+  const box=button.getBoundingClientRect()
+  return {part,id:button.dataset.study,y:box.y,inView:box.bottom>pageEl().getBoundingClientRect().top&&box.top<innerHeight}
  }
  function refreshAfterLesson(id){const scroll=pageEl()?.scrollTop||0
   if(gallery.live)gallery.mount()
   if(q('.o12-hub'))show()
   if(q('[data-recent-strip]'))q('[data-recent-strip]').innerHTML=recentStrip()
   if(q('.o12-rec'))q('.o12-rec').outerHTML=recordsBlock()
-  if(q('.o12-showcase')){release?.();q('.o12-showcase').outerHTML=featureBlock();release=hydrate(q('.o12-showcase'),byId)}
-  if(pageEl())pageEl().scrollTop=scroll
-  q(`[data-study="${id}"]`)?.focus({preventScroll:true})
+  if(q('.o12-showcase')){
+   release?.()
+   const log=history()
+   q('.o12-featured').innerHTML=featured.slice(0,4).map(id=>tile(byId.get(id),log)).join('')
+   release=hydrate(q('.o12-showcase'),byId)
+  }
+  const trigger=launcher&&q(`${launcher.part} [data-study="${launcher.id}"]`)
+  const focus=trigger||q(`[data-study="${id}"]`)||q('[data-o12-search]')||q('[data-apparatus]')
+  if(pageEl()){
+   pageEl().scrollTop=scroll
+   if(trigger&&launcher.inView)pageEl().scrollTop+=trigger.getBoundingClientRect().y-launcher.y
+  }
+  if(focus)focus.focus({preventScroll:true})
+  launcher=null
  }
- function open(id,preview=false){const c=byId.get(id);if(!c)return
+ function open(id,preview=false,button){const c=byId.get(id);if(!c)return
+  launcher=remember(button)
   if(!c.group){const z=c.legacy.scenes.findIndex(x=>filter.query.trim()&&x.name.includes(filter.query.trim()));return launchCourse(c.id,Math.max(0,z))}
   if(gallery.live){gallery.stop();return lesson.open(c,gallery.sequence(c),preview?gallery.previewValue(id):undefined)}
   const batch=q('.o12-hub')&&activeSequence.some(x=>x.id===id)?activeSequence:units.filter(x=>x.subject===c.subject)
@@ -122,7 +148,7 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   if(d.practiceId&&byId.get(d.practiceId)?.practice)return showPractice(byId.get(d.practiceId),'返回目录')
   if(d.hub==='practice')return showPractice(null,q('.o12-hub')?'返回目录':'返回桌面')
   if(d.browse)return browse({subject:d.browse})
-  if(d.study)return open(d.study,b.matches('.g12-enter'))
+  if(d.study)return open(d.study,b.matches('.g12-enter'),b)
   if(d.mark){toggleStar(d.mark);if(filter.saved&&q('.o12-hub')){show();return}const on=fav.has(d.mark);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'取消收藏':'收藏')+' · '+byId.get(d.mark).title);return}
   if(d.o12Subject){filter.subject=d.o12Subject;filter.book='';for(const el of root.querySelectorAll('[data-o12-subject]'))el.setAttribute('aria-pressed',String(el===b));books();show(true);return}
   if(d.goPage!=null){page=+d.goPage;show(false,true);return}
@@ -138,5 +164,5 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!e.target.closest('input,select,textarea,[contenteditable]'))){e.preventDefault();e.stopPropagation();find()}
  },true)
  function mount(){if(gallery.live)gallery.mount();else if(q('.o12-hub')){books();show()}else if(q('.o12-showcase'))release=hydrate(q('.o12-showcase'),byId)}
- return {catalog,gallery,featureBlock,recordsBlock,mount,find,open,byId,browse,close:()=>{cancelSearch();gallery.stop();release?.();release=null;lesson.close(false)},get count(){return units.length}}
+ return {catalog,gallery,featureBlock,recordsBlock,mount,find,open,byId,browse,close:()=>{launcher=null;cancelSearch();gallery.stop();release?.();release=null;lesson.close(false)},get count(){return units.length}}
 }

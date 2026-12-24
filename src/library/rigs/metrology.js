@@ -243,3 +243,141 @@ export function pointerMeter(l){
   return caption
  }}
 }
+
+// The working line of the rule is shared by the metal stops and printed film.
+// For the wire exercise, one turn advances axially by the wire diameter.
+function winding(l,body,zero,axis,radius){
+ const turns=20,radial=12,steps=turns*40,geo=new T.BufferGeometry(),verts=new Float32Array((steps+1)*radial*3),p=new T.BufferAttribute(verts,3)
+ const indices=[]
+ for(let i=0;i<steps;i++)for(let j=0;j<radial;j++){
+  const a=i*radial+j,b=i*radial+(j+1)%radial
+  indices.push(a,a+radial,b,b,a+radial,b+radial)
+ }
+ geo.setAttribute('position',p);geo.setIndex(indices)
+ const wire=l.mesh(geo,l.mat(0xe38b49,.754,.218,{side:T.DoubleSide}),[zero,axis,0],body)
+ let last
+ return {wire,adjust(w){
+  if(last===w)return
+  last=w;const d=w/turns,r=.497*d
+  for(let j=0;j<=steps;j++){
+   const k=j/steps,angle=TAU*(k*turns-.25),a=sin(angle),b=cos(angle)
+   for(let n=0;n<radial;n++){
+    const phi=TAU*n/radial,R=radius+r*(1+cos(phi))
+    p.setXYZ(j*radial+n,k*w+r*sin(phi),R*a,R*b)
+   }
+  }
+  p.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
+ }}
+}
+export function steelRule(l,{index:i}){
+ const {group,box,cylinder:rod,brushed,callout,disk,drag,handle}=l
+ const {iron,steel,satin,black,blue,brass,plate,screw}=instrumentShop(l)
+ const coil=i===83,divisions=coil?16:100,unit=7.36/divisions,base=-3.68,first=base+(coil?0:20*unit)
+ const root=group(),guide=group(),stop=group(),origin=group([first,0,0]),axis=.685,R=.375
+ const rail=box([0,-.654,.383],[8.148,1.333,.165],satin,root,.059)
+ const mark=plate([0,-.654,.47],8,1.302,c=>{
+  const major=coil?1:10
+  for(let n=0;n<=divisions;n++){
+   const x=.32+n*unit,m=n%major===0
+   c.fillStyle=m?'#0b2348':darkInk;const sw=m?.018:.01
+   c.fillRect(x-sw/2,0,sw,m?.423:n%5===0?.353:.242)
+   if(m)print(c,String(n/major),x,.587,.223)
+  }
+  c.fillStyle='#51748a';c.fillRect(.32,.837,7.36,.011)
+  print(c,coil?'mm':'cm',4,1.072,.227,azure)
+ },root)
+ for(const side of [-1,1]){
+  const x=3.888*side
+  screw([x,-1.062,.47],.081,root)
+  box([x,-1.351,.093],[.284,.19,.892],iron,root,.06)
+ }
+ box([0,-.386,-.342],[8.116,.543,.184],iron,root,.039)
+ box([0,-.101,-.266],[8.11,.052,.754],steel,root,.015)
+ const rodBody=coil?null:box([0,.309,.12],[1,.486,.427],brass,root)
+ const sample=coil?winding(l,root,first,axis,R):null
+ if(coil){
+  rod([-3.887,axis,0],[3.91,axis,0],R,satin,root,72)
+  for(const s of [-1,1]){
+   rod([s*3.797,axis,0],[s*3.942,axis,0],R*1.08,s>0?iron:blue,root,64)
+   rod([s*3.951,axis,0],[s*4.093,axis,0],R*.621,black,root,64)
+  }
+ }
+ for(const [sign,part] of [[-1,origin],[1,stop]]){
+  const col=sign<0?iron:blue
+  box([.087*sign,.343,.532],[.18,.796,.141],col,part,.029)
+  box([.057*sign,.027,.517],[.119,.124,.224],steel,part,.021)
+  box([0,-.167,.559],[.014,.403,.029],l.light(sign<0?C.deep:C.red),part)
+  if(!coil)box([.086*sign,.379,.042],[.172,.665,.779],col,part,.049)
+  rod([.093*sign,.538,.571],[.093*sign,.538,.628],.073,brass,part)
+  screw([.093*sign,.538,.627],.041,part)
+ }
+ const a=callout([0,.68,.57],coil?'起点 0 mm':'左端 2.00 cm',C.sky,origin,[-.951,.734]),b=callout([0,.68,.57],'',C.yellow,stop,[.858,.771])
+ const caption=callout([0,0,0],coil?'20 匝紧密排列':'',C.mint,guide,[.299,.561])
+ const markLine=l.line(2,C.yellow,undefined,true,.85)
+ function value(x){return ((x-base)/unit-(coil?4:30))/(coil?12:60)}
+ for(const part of [rail,mark]){handle(part,hit=>value(hit.point.x),'点刻度选择右端');drag(part,'沿尺面移动右端',(_,t,p)=>value(p.x))}
+ for(const part of [stop,coil?sample.wire:rodBody])drag(part,coil?'左右拉动蓝色挡块改变总宽度':'左右拖动黄铜条改变长度',(d,t)=>t+d.x/(unit*(coil?12:60)))
+ handle(stop,(_,t)=>t>=1?0:t+(coil?1/12:1/6),'向右移动一大格')
+ disk([0,-1.469,.24],[4.764,1.211],.68)
+ return {pose:[.134,.131,1],size:[9.289,4.563],center:[0,0,0],detail:[0,-.09,8.56,3.196],update(t,p,show){
+  const data=scaleReading(i,t),end=base+unit*(coil?data.total:10*data.right),width=end-first
+  stop.position.x=end
+  if(coil)sample.adjust(width)
+  else{rodBody.scale.x=width;rodBody.position.x=first+width*.5;caption.text=`长度 ${data.reading}`}
+  b.text=coil?`总宽 ${data.total.toFixed(1)} mm`:`右端 ${data.right.toFixed(2)} cm`
+  guide.position.set((first+end)/2,coil?1.344:.992,.081);caption.visible=coil||width>2.7
+  a.visible=true;markLine.visible=show
+  const pos=markLine.geometry.attributes.position
+  pos.setXYZ(0,first,.012,.621);pos.setXYZ(1,end,.012,.621);pos.needsUpdate=true;markLine.computeLineDistances();markLine.geometry.computeBoundingSphere()
+  return data.caption
+ }}
+}
+
+// Readable at oblique angles. Changing mass reuses four small, seven-segment
+// digits and the same sample geometry, with no per-frame material allocation.
+function display(l,p,parent){
+ const g=l.group(p,parent),on=l.light(0x78ffde),off=l.light(0x054454),symbols=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
+ const parts=[['a',0,.227],['b',.122,.113],['c',.122,-.113],['d',0,-.227],['e',-.122,-.113],['f',-.122,.113],['g',0,0]]
+ const cells=Array.from({length:4},(_,k)=>parts.map(([key,x,y])=>{
+  const long=x===0,cell=l.box([x+(k-1.5)*.371+(k>1?.071:0),y,0],long?[.207,.036,.013]:[.033,.184,.013],off,g,.006)
+  return {cell,key}
+ }))
+ l.ball([.028,-.224,0],.028,on,g,12)
+ l.label([1.051,-.153,.002],'g',.22,.29,g,'#b9ffed')
+ return value=>{
+  const s=value.toFixed(2).replace('.','').padStart(4)
+  for(let j=0;j<4;j++)for(const {cell,key}of cells[j])cell.material=s[j]!==' '&&symbols[Number(s[j])].includes(key)?on:off
+ }
+}
+export function precisionScale(l){
+ const {group,brushed,box,cylinder:rod,callout,disk,handle,drag,enamel}=l,{steel,iron,satin,blue,black}=instrumentShop(l)
+ const tray=group(),scale=group(),controls=group(),h=-.366
+ for(const x of [-2.314,2.314])for(const z of [-1.279,1.279]){
+  rod([x,-2.019,z],[x,-1.779,z],.224,black);rod([x,-1.793,z],[x,-1.591,z],.181,steel);disk([x,-2.02,z],[.763,.719],.667)
+ }
+ box([0,-1.591,0],[5.513,.361,3.51],iron,scale,.173)
+ box([0,-1.271,0],[5.571,.882,3.567],enamel(0xe6edf6),scale,.215)
+ box([0,-1.246,1.783],[5.292,.828,.187],blue,scale,.089)
+ box([-.504,-1.239,1.879],[2.69,.723,.097],brushed(C.deep),scale,.045)
+ box([-.504,-1.239,1.924],[2.496,.641,.045],l.mat(0x002d40,.16,.23),scale,.02)
+ const write=display(l,[-.604,-1.239,1.961],scale)
+ for(let j=0;j<3;j++){
+  const x=1.261+j*.522
+  rod([x,-1.236,1.845],[x,-1.236,1.917],.205,iron,controls)
+  const button=rod([x,-1.236,1.918],[x,-1.236,1.965],.17,j===2?enamel(0xe58b13):steel,controls)
+  l.label([x,-1.236,1.972],['−','+','0'][j],.211,.219,controls,'#03142e');handle(button,(_,t)=>j===2?0:t+(j?.05:-.05),['减小体积','增加体积','清空托盘'][j])
+ }
+ for(const [y,Y,r,metal]of [[-.852,-.776,1.514,iron],[-.783,-.552,1.18,steel],[-.56,h,1.625,satin]])rod([0,y,-.11],[0,Y,-.11],r,metal,tray,96)
+ for(const r of [1.517,1.561])l.hoop([0,h,-.11],r,.012,steel,tray,'y')
+ const slug=box([0,0,-.11],[1.927,1.927,1.927],satin,undefined,.039)
+ const sample=callout([0,0,0],'',C.sky,undefined,[.918,.533]),tag=callout([-.183,-1.348,1.936],'',C.mint,undefined,[-1.367,-.357])
+ const slide=(d,t,_,__,memo)=>Math.max(0,Math.cbrt(t)+d.dot(memo.up)/1.927)**3
+ for(const p of [slug,tray]){drag(p,'竖向拖动铝块改变体积',slide,'screen');handle(p,(_,t)=>t>=1?0:t+.25,'加 5 立方厘米')}
+ disk([0,-2.021,0],[3.569,2.468],.851)
+ return {size:[8.018,5.398],pose:[.374,.311,1],center:[0,-.238,0],update(t){
+  const v=20*t,m=2.7*v,k=Math.cbrt(t)
+  slug.visible=v>0;slug.scale.setScalar(k);slug.position.y=h+.9635*k;sample.anchor.position.set(.759*k,h+1.927*k,-.11)
+  sample.text=v?`铝块 ${+v.toFixed(1)} cm³`:'空盘';tag.text=`${m.toFixed(2)} g`;write(m)
+  return `体积 ${+v.toFixed(1)} cm³ · 质量 ${m.toFixed(2)} g · ${v?'密度 2.7 g/cm³':'空盘调零'}`
+ }}
+}

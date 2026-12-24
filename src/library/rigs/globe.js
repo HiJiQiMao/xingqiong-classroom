@@ -1,6 +1,7 @@
+import {dragPath} from './path-drag.js'
 import {T,C,D,TAU,PI,fmt,sin,cos,max,abs,point,put,span,linePoints,platePaint} from './kit.js'
 const maps=new Map()
-function imageMap(name,l){
+export function imageMap(name,l){
  if(maps.has(name)){const rec=maps.get(name);if(!rec.loaded)rec.wait.add(l.invalidate);return rec.map}
  const rec={wait:new Set([l.invalidate]),loaded:false};const ready=()=>{rec.loaded=true;for(const cb of rec.wait)cb?.();rec.wait.clear()}
  rec.map=new T.TextureLoader().load(window.textures?.[name]||'./assets/'+name,ready,undefined,ready);rec.map.userData.shared=true;rec.map.anisotropy=4;maps.set(name,rec);return rec.map
@@ -23,7 +24,7 @@ void main(){
  color+=vec3(.022,.18,.44)*pow(edge,1.8)+vec3(.42,.79,1.)*pow(edge,9.)*.9;
  gl_FragColor=vec4(color,1.);
 }`
-function globe(l,group,r,shade=0,cloudAmount=.34){
+export function globe(l,group,r,shade=0,cloudAmount=.34){
  const uniform={dayMap:{value:imageMap('earth.jpg',l)},nightMap:{value:imageMap('2k_earth_nightmap.jpg',l)},clouds:{value:imageMap('2k_earth_clouds.jpg',l)},sunDir:{value:point(-.4,.28,.96)},shade:{value:shade},cloudAmount:{value:cloudAmount}}
  const earth=l.mesh(new T.SphereGeometry(r,128,88),new T.ShaderMaterial({uniforms:uniform,vertexShader:worldVert,fragmentShader:worldFrag,toneMapped:false}),[0,0,0],group)
  earth.rotation.y=-PI/2
@@ -51,6 +52,7 @@ export function coordinates(l,{group:g,index:i}){
   l.callout(geoPoint(grid,58,0),'0° 经线',C.mint,world,[-1.08,.41]);l.callout(geoPoint(grid,ref,-61),time?'赤道 · 0°':'北纬 30°',C.pearl,world,[-.98,-.14]);if(!time)l.callout(geoPoint(grid,0,42),'赤道',C.mint,world,[.94,-.43],'detail')
  }
  l.handle(earth,hit=>{const a=world.worldToLocal(hit.point.clone()).normalize();return tropics?(Math.asin(a.y)/D+23.44)/46.88:(Math.atan2(a.x,a.z)/D+range)/(2*range)},'沿指定经纬线选点')
+ dragPath(l,pointer,tropics?'在回归线间拖动直射点':'沿纬线拖动观测点',v=>geoPoint(R+.068,tropics?46.88*v-23.44:ref,tropics?0:(2*v-1)*range))
  const beam=tropics?l.arrow([0,0,0],[0,0,1],.033,l.light(C.yellow)):null
  return {size:[7.58,5.79],pose:[tropics?.61:0,tropics?.053:.176,1],update(t){const lon=tropics?0:Math.round(2*range*t)-range,lat=tropics?46.88*t-23.44:ref,pos=geoPoint(R+.068,lat,lon),name=lon===0?'0°':`${lon<0?'西经':'东经'} ${abs(lon)}°`
   put(pointer,pos);put(tag.anchor,pos);guide.rotation.y=lon*D;tag.text=name
@@ -71,6 +73,7 @@ export function seasons(l){
  l.cylinder([0,-.941,0],[0,.946,0],.014,l.light(C.mint),axis);l.marker([0,.941,0],.045,C.yellow,axis);l.callout([0,.941,0],'北极方向',C.mint,axis,[.94,.28])
  for(let j=0;j<24;j++){const pt=P(j/24),s=j%6===0;const bead=l.ball(pt,s?.095:.038,l.light(s?C.yellow:C.sky));l.handle(bead,j/24,'定位节气');if(!s)continue
   l.callout(pt,names[j/6],C.yellow,undefined,[[.7,-.62],[.08,.65],[-.7,-.65],[.39,-.65]][j/6]);const a=P(j/24+.034),b=P(j/24+.048);l.cone(a,b,.073,l.light(C.sky))}
+ dragPath(l,earthFrame,'沿公转轨道拖动地球',P)
  const ray=l.arrow([1,0,0],[2,0,0],.028,l.light(C.yellow));return {size:[10.46,6.76],pose:[.39,.612,1],update(t){const a=P(t);put(axis,a);light.set(...a).negate().normalize();earthFrame.rotation.y=t*TAU*3
    ray.between(geoPoint(.98,0,t*360+90),a.map(q=>q*(1-(R+.064)/trackRadius)))
    const delta=Math.asin(sin(inclination)*sin(TAU*t))/D,position=t*4,near=Math.round(position)%4,name=abs(position-Math.round(position))<.006?names[near]:names[Math.floor(position)%4]+'至'+names[(Math.floor(position)+1)%4]

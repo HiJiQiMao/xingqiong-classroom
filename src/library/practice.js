@@ -4,6 +4,12 @@ import './practice.css'
 let panel,frame,trigger,request,timer,ready=false
 const scope='orbit-activities'
 const post=payload=>frame.contentWindow.postMessage({scope,...payload},'*')
+function activatePractice(){
+ // Give the sandbox focus before its first message tries to focus the return button.
+ // This also lets the child keep keyboard focus when opened again from a lesson.
+ frame.focus({preventScroll:true})
+ post(request)
+}
 function dismiss(){
  if(!panel?.open)return
  clearTimeout(timer);if(ready)post({action:'suspend'})
@@ -19,9 +25,9 @@ function createPanel(){
  panel.oncancel=e=>{e.preventDefault();dismiss()}
  window.addEventListener('message',e=>{
   if(e.source!==frame.contentWindow||e.data?.scope!==scope)return
-  if(e.data.action==='ready'){ready=true;if(panel.open)post(request);return}
+  if(e.data.action==='ready'){ready=true;if(panel.open)activatePractice();return}
   if(e.data.action==='leave')return dismiss()
-  if(e.data.action==='showing'&&panel.open){clearTimeout(timer);panel.querySelector('aside').hidden=true;frame.focus({preventScroll:true})}
+  if(e.data.action==='showing'&&panel.open){clearTimeout(timer);panel.querySelector('aside').hidden=true}
  })
 }
 export function showPractice(course,label='返回桌面'){
@@ -50,6 +56,6 @@ export function showPractice(course,label='返回桌面'){
    if(typeof page!=='string'||!page.includes('id="exit-practice"'))return fail()
    if(!frame.hasAttribute('srcdoc'))frame.srcdoc=page
   }catch{return fail()}
- }else post(request)
+ }else activatePractice()
  timer=setTimeout(fail,6500)
 }

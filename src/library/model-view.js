@@ -9,9 +9,10 @@ const shared=()=>{
  pool.setClearColor(0,0);pool.toneMapping=T.ACESFilmicToneMapping;pool.toneMappingExposure=.99
  environment=daylight(pool);return pool
 }
-export function createModelView(host,spec,course,request,fallback,setValue){
+export function createModelView(host,spec,course,request,fallback,setValue,art={}){
  const renderer=shared(),web=renderer.domElement,overlay=document.createElement('canvas'),ctx=overlay.getContext('2d')
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,3,-3,.01,160),base=new T.Group(),lab=kit(base)
+ lab.art=art
  scene.add(base);scene.environment=environment;scene.environmentIntensity=.78
  let lens=false,span=10,current=0,elapsed=0,labels=true,disposed=false,instance
  lab.invalidate=()=>{if(!disposed)request()}
@@ -73,7 +74,14 @@ export function createModelView(host,spec,course,request,fallback,setValue){
   const normal=hit.item.normal==='screen'?ray.ray.direction.clone():point(...hit.item.normal).normalize()
   if(Math.abs(ray.ray.direction.dot(normal))<.08)return null
   const plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,hit.hit.point)
-  return {plane,target:hit.item,initial:current,origin:hit.hit.point.clone(),memo:{normal}}
+  // Screen-relative grips must remain vertical or horizontal after a change
+  // of camera angle. Other grips still receive the full world-space vector.
+  const memo={normal}
+  if(hit.item.normal==='screen'){
+   memo.up=point(0,1,0).applyQuaternion(camera.quaternion)
+   memo.right=point(1,0,0).applyQuaternion(camera.quaternion)
+  }
+  return {plane,target:hit.item,initial:current,origin:hit.hit.point.clone(),memo}
  }
  const hover=e=>{if(e.pointerType==='touch')return;if(instance.wiring?.pins){web.style.cursor='grab';web.title='拖动旋转';return}cast(e);const choice=pick(lab.grips)||pick(lab.handles);web.style.cursor=choice?(choice.item.fn?'move':'pointer'):'grab';web.title=choice?.item.name||'拖动空白处旋转，滚轮缩放'}
  web.addEventListener('pointerdown',e=>{if(e.button!==0)return;web.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){mouseStart=[e.clientX,e.clientY];moved=false;dragging=setGrip(e);web.style.cursor=dragging?'move':'grabbing'}else {dragging=null;moved=true;initialPinch=distance()}},opts)
@@ -107,5 +115,5 @@ export function createModelView(host,spec,course,request,fallback,setValue){
   cropped.getContext('2d').drawImage(c,0,-rows.top);return cropped.toDataURL('image/png')
  }
  function dispose(){if(disposed)return;disposed=true;abort.abort();pointers.clear();cancelAnimationFrame(frame);instance.dispose?.();releaseLighting?.();lab.dispose();renderer.renderLists.dispose();host.replaceChildren();scene.clear()}
- return {update,resize,reset,align,zoom,dispose,snapshot,setLens(on){lens=!!on&&!!instance.detail},setRange(v){span=v},wiring:instance.wiring,clock:!!instance.clock,hint:lab.grips[0]?.name||lab.handles[0]?.name}
+ return {update,resize,reset,align,zoom,dispose,snapshot,setLens(on){lens=!!on&&!!instance.detail},setRange(v){span=v},variant:instance.variant,wiring:instance.wiring,clock:!!instance.clock,hint:lab.grips[0]?.name||lab.handles[0]?.name}
 }

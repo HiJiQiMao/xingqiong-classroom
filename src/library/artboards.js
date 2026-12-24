@@ -1,11 +1,19 @@
 import {loadGroup} from './registry.js'
-export function drawFrame(c,course,group,t,phase,thumb=false,step=4){
+export function drawFrame(c,course,group,t,phase,thumb=false,step=4,detail){
  const {width:w,height:h}=c.canvas
  c.save()
  try{
-  c.setTransform(w/900,0,0,h/520,0,0)
-  c.fillStyle='#ffffff';c.fillRect(0,0,900,520)
+  if(detail){
+   const {x,y,scale}=detail
+   c.setTransform(1,0,0,1,0,0);c.fillStyle='#fff';c.fillRect(0,0,w,h)
+   c.setTransform(scale,0,0,scale,w/2-x*scale,h/2-y*scale)
+   c.beginPath();c.rect(0,0,900,520);c.clip()
+  }else{
+   c.setTransform(w/900,0,0,h/520,0,0)
+   c.fillStyle='#ffffff';c.fillRect(0,0,900,520)
+  }
   c.textAlign='center';c.textBaseline='middle';c.lineCap='round';c.lineJoin='round'
+  if(thumb&&group.draw.cover&&group.draw.cover(c,course.index,t,phase,group.art))return
   return group.draw(c,course.index,t,phase,group.art,step)
  }finally{c.restore()}
 }
