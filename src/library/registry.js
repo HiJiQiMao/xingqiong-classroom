@@ -75,7 +75,7 @@ function album(index){
   if(!Array.isArray(frames)||frames.length!==3)return {}
   const pages=await Promise.all(frames.map(async frame=>{
    const image=new Image();image.src=frame.src;await image.decode()
-   return {image,spots:frame.spots}
+   return {image,spots:frame.spots,audio:frame.audio}
   }))
   openedBooks.set(index,{pages});while(openedBooks.size>4)openedBooks.delete(openedBooks.keys().next().value)
   return {pages}

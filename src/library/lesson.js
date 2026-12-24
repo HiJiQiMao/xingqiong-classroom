@@ -1,3 +1,4 @@
+import {englishSpeech} from './english-speech.js'
 import {experimentClock,seconds} from './timeline.js'
 import {playSample} from './listening.js'
 import {showPractice} from './practice.js'
@@ -46,33 +47,11 @@ function highlight(text,word){
 export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh}){
  const d=document.createElement('dialog');d.id='lesson12';d.setAttribute('aria-labelledby','l12-title');document.body.append(d)
  const q=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s))
-  let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,speech=null,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false,voiceRequest=0
+  let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false
  let chapter=null,controls=null,stops=[],sample=null,trial=null,clock=null
- let macro=false,gauge=null,reader=null,voiceSource=null,station=null,showPanel=false,speed=1,proof=null,tween=0,finishShape=null,wiring=null
+ let macro=false,gauge=null,reader=null,station=null,showPanel=false,speed=1,proof=null,tween=0,finishShape=null,wiring=null
  const labels=()=>course.group==='math'?['分步推导','讲解','小测','笔记']:course.mode==='read'?['精读','词句','小测','笔记']:tabNames
-  const talk=()=>!!(window.speechSynthesis&&window.SpeechSynthesisUtterance)
-  const englishVoices=()=>window.speechSynthesis?.getVoices?.().filter(v=>v.lang?.toLowerCase().startsWith('en'))||[]
-  const localEnglishVoices=()=>englishVoices().filter(v=>v.localService)
-  function findEnglishVoice(){
-   const list=localEnglishVoices()
-   return list.find(v=>/Samantha|Ava|Allison/i.test(v.name))||list.find(v=>v.lang?.toLowerCase()==='en-us')||list[0]
-  }
-  function waitForEnglishVoice(){
-   if(!talk())return Promise.resolve(null)
-   const pick=findEnglishVoice()
-   if(pick)return Promise.resolve(pick)
-   if(englishVoices().length)return Promise.resolve(null)
-   const synth=window.speechSynthesis
-   return new Promise(resolve=>{
-    let done=false
-    let timerId
-    const changed=()=>{if(findEnglishVoice())finish()}
-    const finish=()=>{if(done)return;done=true;clearTimeout(timerId);synth.removeEventListener?.('voiceschanged',changed);resolve(findEnglishVoice())}
-    timerId=setTimeout(finish,1500)
-    synth.addEventListener?.('voiceschanged',changed)
-    if(findEnglishVoice())finish()
-   })
-  }
+ const voice=englishSpeech(window,voiceState)
  const update=()=>{
   if(!course||!record)return
   // Another lesson may have been edited in a second tab since open().
@@ -84,29 +63,61 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  }
  function autoSave(){clearTimeout(pending);pending=setTimeout(update,200)}
  const inform=t=>{const b=q('.l12-notice');if(!b)return;clearTimeout(timer);b.textContent=t;b.hidden=false;timer=setTimeout(()=>{b.hidden=true},2600)}
-  function stopSpeech(){voiceRequest++;if(!speech)return;const prior=speech;speech=null;prior.onend=prior.onerror=null;window.speechSynthesis?.cancel();voiceIcon()}
- function voiceIcon(){
-  const sentence=q('[data-sentence].speaking');if(sentence)sentence.classList.remove('speaking')
-  if(!speech)voiceSource=null
-  voiceSource?.classList.add('speaking')
-  const b=q('[data-act=speak]');if(b){b.innerHTML=glyph(speech?StopCircle:Volume2,18)+(speech?'停止':'听本段');b.setAttribute('aria-label',speech?'停止朗读':'听本段')}}
-  async function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null){
-  if(speech){const same=speech.text===txt;stopSpeech();if(same)return}
-   const request=++voiceRequest
-   if(!talk()||!txt){reader?.noVoice();return inform('当前浏览器没有系统朗读功能，请直接阅读原文')}
-   if(!findEnglishVoice()&&!englishVoices().length)inform('正在检测英语语音…')
-   const pick=await waitForEnglishVoice()
-   if(request!==voiceRequest)return
-   if(!pick){
-    reader?.noVoice()
-    const detail=englishVoices().length?'当前只有在线或非英语语音，离线朗读需要安装英语语音包':'未检测到英语语音，请安装英语（美国或英国）的语音组件，或直接阅读原文'
-    return inform(detail)
-   }
-  const utter=new SpeechSynthesisUtterance(txt);utter.lang='en-US';utter.rate=voiceSlow?.72:.93
-   utter.voice=pick
-  utter.onend=()=>{if(speech===utter){speech=null;voiceIcon()}}
-  utter.onerror=()=>{if(speech===utter){speech=null;voiceIcon();reader?.noVoice();inform('未能朗读，请检查系统的英语语音设置')}}
-  speech=utter;voiceSource=source;voiceIcon();window.speechSynthesis.speak(utter)
+ function stopSpeech(){voice.stop()}
+ function voiceState(state,job,reason){
+  const prompt=q('.r12-network')
+  if(state==='offer'){
+   if(!prompt)return voice.decide(false)
+   prompt.showModal()
+   return
+  }
+  if(prompt?.open)prompt.close()
+  q('[data-sentence].speaking')?.classList.remove('speaking')
+  if(state==='playing'||state==='done')reader?.setSilent(false)
+  if(state==='failed'||state==='silent')reader?.setSilent(true)
+  if(state==='playing'){
+   const target=job.sentence!=null?q(`[data-sentence="${job.sentence}"]`):job.source
+   target?.classList.add('speaking')
+  }
+  const b=q('[data-act=speak]'),active=!!voice.active
+  if(b){
+   const label=active?'停止朗读':'听本段'
+   b.innerHTML=glyph(active?StopCircle:Volume2,18)+'<span>'+(active?'停止':'听本段')+'</span>'
+   b.setAttribute('aria-label',label);b.title=label
+  }
+  if(state==='failed')inform({
+   unsupported:'此浏览器不支持朗读，可用 Chrome 或 Edge 打开课件',
+   offline:'当前已断网，可先看词练习，联网后点「听本段」重试',
+   missing:'浏览器暂未提供英语语音，可先看词练习，稍后点「听本段」重试',
+   network:'在线朗读连接失败，请检查网络后重试',
+   'not-allowed':'浏览器未允许播放，请再次点「听本段」',
+   timeout:'朗读响应超时，请稍后重试'
+  }[reason]||'朗读暂时不可用，请稍后点「听本段」重试')
+  if(state==='pending'){
+   const notice=q('.l12-notice')
+   if(notice)notice.hidden=true
+  }
+ }
+ function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null){
+  const part=selectIndex(angle),clips=group.art?.pages?.[part]?.audio
+  const cues=txt&&txt===piecesFor(row)?.[part]?.[0]?sentences(txt):[txt]
+  voice.speak(txt,voiceSlow?.72:.93,source,cues.map(key=>clips?.[key]))
+ }
+ function prepareSpeech(){
+  d.insertAdjacentHTML('beforeend',`<dialog class="r12-network" aria-labelledby="r12-request" aria-describedby="r12-scope">
+   <h2 id="r12-request">使用在线英语朗读？</h2>
+   <p id="r12-scope">本机英语朗读暂不可用。浏览器会把要读的绘本英文发送给在线语音服务。本次打开课堂期间有效。</p>
+   <div><button type="button" data-voice="text" autofocus>先看文字</button><button type="button" data-voice="online">${glyph(Volume2)}在线朗读</button></div>
+  </dialog>`)
+  const prompt=q('.r12-network')
+  prompt.oncancel=e=>{e.preventDefault();voice.decide(false)}
+  prompt.onkeydown=e=>e.stopPropagation()
+  prompt.onclick=e=>{
+   const button=e.target.closest('[data-voice]')
+   if(!button)return
+   prompt.close()
+   voice.decide(button.dataset.voice==='online')
+  }
  }
  function stopSample(){
   if(!sample)return
@@ -123,10 +134,10 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   button.setAttribute('aria-pressed','true');button.innerHTML=glyph(StopCircle,16)+'停止'
   if(course.index===3&&angle===0)inform('铃锤仍在振动，理想真空中没有空气传声。')
  }
- function tidy(){trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader=null;voiceSource=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
+ function tidy(){trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
  function close(refreshPage=true){if(!d.open)return;const id=course?.id;nonce++;update();tidy();d.close();d.replaceChildren();if(refreshPage&&id)refresh(id);course=row=group=record=null}
  d.oncancel=e=>{e.preventDefault();if(loupe?.active)return loupe.close();if(gauge?.exam)gauge.finish();else if(wiring)stopExercise();else if(d.classList.contains('l12-cinema'))focusMode();else if(station&&showPanel)actions.hidePanel();else close()}
- window.addEventListener('pagehide',()=>{stopSample();update()})
+ window.addEventListener('pagehide',()=>{stopSpeech();stopSample();update()})
  document.addEventListener('visibilitychange',()=>{if(!d.open)return;if(document.hidden){stopSpeech();pause();update()}else{last=0;draw()}})
  async function open(item,list=[item],previewValue){
   const token=++nonce;station=null;speed=1;showPanel=false
@@ -167,7 +178,8 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   <div class="l12-summary"><output class="l12-readout"></output><span class="l12-touch" hidden>${glyph(Rotate3D,15)}拖动旋转</span>${!lang?`<button data-act="compare" aria-pressed="false">${glyph(SplitSquareHorizontal,16)}<span>定格对照</span></button>`:''}</div></div>
   ${lang?languageControls():story?stepsControl():variableControls()}</section>
   <aside class="l12-aside"><div role="navigation" class="l12-tabs" aria-label="学习环节">${labels().map((name,j)=>`<button data-tab="${j}" aria-pressed="false">${name}${j===2?'<i></i>':''}</button>`).join('')}</div><div class="l12-scroll" tabindex="0"></div><div role="group" class="l12-footer"></div></aside></div><div class="l12-notice" role="status" hidden></div>`
-  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,(txt,source)=>{stopSpeech();speak(txt,source)},stopSpeech)
+  if(lang)prepareSpeech()
+  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,speak,stopSpeech)
   if(rig){
    station=bench(d,course,row,labels(),setValue,chapter.guide)
    if(trial)clock=experimentClock(d,seek)
@@ -193,7 +205,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  function variableControls(){return `<div class="l12-control"><div class="l12-range-title"><b>${esc(row[8])}</b><span class="l12-range-mini"></span>${tool('record',BookmarkPlus,'记下读数',true)}</div>
   <div class="l12-track">${tool('play',Play,'自动演示')}<div class="l12-axis"><input type="range" aria-label="${esc(row[8])}" min="0" max="1000" step="any" value="${Math.round(1000*angle)}"><div><button data-value="0">${esc(row[9])}</button>${increment(course)===1||course.id==='physics-45'?'<span aria-hidden="true"></span>':`<button data-value="0.5">${course.id==='physics-44'?'通路':esc(measure(course,row,.5))}</button>`}<button data-value="1">${esc(row[10])}</button></div></div>${tool('reset',RotateCcw,'重置参数')}</div></div>`}
  function stepsControl(){const labels=row.slice(12).filter(v=>typeof v==='string').map(s=>s.split('~')[0]);return `<div class="l12-control"><div class="l12-range-title"><b>${esc(row[8])}</b>${tool('record',BookmarkPlus,'记下观察',true)}</div><div class="l12-parts">${labels.map((title,j)=>`<button data-value="${j/(labels.length-1)}"><i>${j+1}</i>${esc(title)}</button>`).join('')}</div></div>`}
- function languageControls(){return `<div class="l12-control l12-reading"><div class="l12-parts">${['开篇','发展','结尾'].map((name,j)=>`<button data-value="${j/2}"><i>0${j+1}</i>${name}</button>`).join('')}</div><div class="l12-voice">${tool('speak',Volume2,'听本段',true,talk()?'':'disabled')}<button data-act="slow" aria-pressed="${voiceSlow}">慢速</button>${tool('translate',Languages,'译文',true,'aria-pressed="false"')}</div></div>`}
+ function languageControls(){return `<div class="l12-control l12-reading"><div class="l12-parts">${['开篇','发展','结尾'].map((name,j)=>`<button data-value="${j/2}"><i>0${j+1}</i>${name}</button>`).join('')}</div><div class="l12-voice">${tool('speak',Volume2,'听本段',true)}<button data-act="slow" aria-pressed="${voiceSlow}">慢速</button>${tool('translate',Languages,'译文',true,'aria-pressed="false"')}</div></div>`}
  function startStage(){
   const model=q('.l12-model'),flat=q('.l12-canvas'),isModel=view==='3d'
   model.hidden=!isModel;flat.hidden=isModel
@@ -331,7 +343,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   return `${badge('观察与解释',Lightbulb)}<h2>${esc(row[1])}</h2><div class="l12-copy">${sentences.map((s,j)=>`<p ${j===sentences.length-1?'class="key"':''}>${esc(s)}</p>`).join('')}</div>${g?`<section class="l12-why">${badge('推理过程',PenTool)}<p>${esc(g.reason)}</p></section><section class="l12-caution">${badge('容易混淆',Flag)}<p>${esc(g.caution)}</p></section>`:''}${sampleList()}`}
  function storyPanel(vocab){const parts=piecesFor(row),step=selectIndex(angle),[en,zh,word,hint]=parts[step]
   if(vocab)return `${badge('词组回看',BookOpenText)}<h2>${esc(row[1])}</h2><div class="l12-words">${parts.map(([en1,zh1,w,h],j)=>`<button data-value="${j/2}" aria-pressed="${j===step}"><b lang="en">${esc(w)}</b><small>${esc(h)}</small>${glyph(ChevronRight,16)}</button>`).join('')}</div><p class="l12-prose" lang="en">${highlight(en,word)}</p><p class="l12-zh">${esc(zh)}</p>`
-  if(reader)return `<div class="l12-eyebrow r12-eyebrow">${glyph(BookOpenText,17)}第 ${step+1} 段<span>点击句子听发音</span></div>
+  if(reader)return `<div class="l12-eyebrow r12-eyebrow">${glyph(BookOpenText,17)}第 ${step+1} 段<span>${group.art?.pages?.[step]?.audio?'离线点读 · 点句跟读':'点击句子听发音'}</span></div>
   <p class="l12-prose" lang="en">${sentences(en).map((sentence,j)=>`<button data-sentence="${j}" title="听这一句">${highlight(sentence,word)}</button>`).join(' ')}</p>
   ${translation?`<p class="l12-zh">${esc(zh)}</p>`:''}
   <div class="r12-key"><button data-story="word" title="听重点词句" aria-label="听重点词句">${glyph(Volume2)}</button><button data-act="gloss" class="l12-gloss" aria-expanded="${activeWord}"><strong lang="en">${esc(word)}</strong><span>${activeWord?esc(hint):'查看词义'}</span>${glyph(ChevronRight,15)}</button></div>
@@ -412,7 +424,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   macro=on;renderer?.setLens(on);d.classList.toggle('mg-detail',on)
   const btn=q('[data-act=macro]');btn.innerHTML=on?glyph(Box,16)+'完整装置':glyph(Scan,16)+(course.id==='physics-79'?'曲线特写':'触点特写');btn.setAttribute('aria-pressed',String(on));renderer?.resize();draw()
  }
- const actions={listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),space:()=>{view='3d';startStage()},flat:()=>{if(tween)pause();view='flat';startStage()},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>speech?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(speech){const text=speech.text,source=voiceSource;stopSpeech();speak(text,source)}}}
+ const actions={listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),space:()=>{view='3d';startStage()},flat:()=>{if(tween)pause();view='flat';startStage()},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>voice.active?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(voice.active)speak(voice.active.text,voice.active.source)}}
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset
   if(wiring&&(x.tab!=null||['focus','flat','space','record','play','compare'].includes(x.act)))stopExercise()
   if(macro&&['flat','home'].includes(x.act))inspectDetail(false)

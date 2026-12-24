@@ -29,6 +29,14 @@
 #desktop10 .v11-feed{padding-top:clamp(18px,2vw,36px)}
 #desktop10 .v11-direct button{--tint:#1569dc;background:linear-gradient(108deg,#f1f7ff 4%,#f7faff);border:1px solid #e3ecf7;color:#142845;height:clamp(146px,13.2vw,226px);border-radius:19px}
 #desktop10 .v11-direct button:hover{border-color:#9ebff2}
+#desktop10 .v11-direct .v11-route{background:radial-gradient(circle at 82% 22%,#ffffffd9 0 4%,transparent 5% 100%),linear-gradient(116deg,#eef9ff,#f5f3ff 58%,#eef7ff);border-color:#c9e4f2;color:#17344f}
+#desktop10 .v11-route .v11-route-visual{z-index:0;border-color:#66b7d76e;background:linear-gradient(150deg,#ffffff9c,#cceefa55);box-shadow:inset 0 1px #ffffff,0 12px 30px #6ba9bd26}
+#desktop10 .v11-route .v11-route-visual::after{background:#3e91b488;box-shadow:0 22px #3e91b466,0 44px #3e91b444}
+#desktop10 .v11-route .v11-route-visual i{background:#2d8fb2;box-shadow:0 0 12px #55b9d7}
+#desktop10 .v11-route .v11-route-visual b{color:#2c6c82}
+#desktop10 .v11-route .v11-special-title{position:relative;z-index:1}
+#desktop10 .v11-route .v11-special-title small{color:#35657b}
+#desktop10 .v11-route .v11-special-title>span{color:#527387}
 #desktop10 .v11-direct .v11-special-art{height:100%;width:57%;object-fit:cover;object-position:center;mask-image:linear-gradient(90deg,transparent 0%,black 13%);display:block;mix-blend-mode:multiply}
 #desktop10 .v11-special-title>span{color:#57708d}
 #desktop10 .v11-special-title{gap:7px}

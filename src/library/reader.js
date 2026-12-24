@@ -65,19 +65,19 @@ export function pictureBook(dialog,row,pages,record,save,say,quiet){
   round=[0,1,2];for(let n=2;n>0;n--){const j=Math.floor(Math.random()*(n+1));[round[n],round[j]]=[round[j],round[n]]}
   hidden=false;word=-1;feedback='';reveal=false;describe();hear()
  }
- function select(i){
+ function select(i,replay){
   if(playing()&&i!==round[0]){feedback='再试一次';describe();hear();return}
   if(round&&!round.length)return
   const seen=[...new Set([...visited(),i])];record.pictures={...record.pictures,[part]:seen}
   if(playing()){
    round.shift();reveal=false;word=-1;feedback='答对了'
    if(round.length)hear();else{quiet();record.listening={...record.listening,[part]:true}}
-  }else{word=i;if(!silent)say(get(i)[0])}
+  }else{word=i;if(!silent||replay)say(get(i)[0])}
   describe();save()
  }
  function click(button){
   const data=button.dataset
-  if(data.spot!=null){select(+data.spot);return true}
+  if(data.spot!=null){select(+data.spot,bar.contains(button));return true}
   if(data.sentence!=null){say(sentences(lines[part][0])[+data.sentence],button);return true}
   if(!data.story)return false
   if(data.story==='again')hear()
@@ -87,5 +87,5 @@ export function pictureBook(dialog,row,pages,record,save,say,quiet){
   if(data.story==='word')say(lines[part][2])
   return true
  }
- return {sync,click,noVoice(){silent=true;describe()}}
+ return {sync,click,setSilent(value){if(silent===value)return;silent=value;describe()}}
 }

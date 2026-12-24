@@ -119,9 +119,13 @@ export function createDesktop11({
   const hub = library({root,stations,courses,learning,cover,read,save,fav,toggleStar,notify,navigate,launchCourse,subjects})
   function recent() {
     const summary = read('v2-history', {})
-    const items = courses.flatMap((c) =>
-      c.scenes.map((s, index) => ({ c, index, date: summary?.[c.id + '-' + index]?.date })),
-    )
+    const progress = read('v12-progress', {})
+    const items = courses.map((c) => {
+      const scenes = c.scenes.map((s, index) => ({ index, date: summary?.[c.id + '-' + index]?.date || 0 }))
+      const last = scenes.reduce((best, item) => item.date > best.date ? item : best, { index: 0, date: 0 })
+      const date = Math.max(last.date, Number(progress?.[c.id]?.date) || 0)
+      return { c, index: last.index, date }
+    })
     const seen = new Set()
     return items
       .filter((x) => Number.isFinite(x.date))
@@ -179,13 +183,30 @@ export function createDesktop11({
         </span>
       </button>
       <button type="button" class="v11-route" data-d10-page="plans" aria-label="打开教学方案，管理课堂流程">
-        <span class="v11-route-orbit" aria-hidden="true">✦</span>
+        <span class="v11-route-visual" aria-hidden="true"><i></i><i></i><i></i><b>课堂路径</b></span>
         <span class="v11-special-title">
           <small>${symbol(Layers, 16)}课堂工作台</small>
           <strong>教学方案 ${symbol(ChevronRight)}</strong>
           <span>把课程、实验与课后任务排成一条教学路径</span>
         </span>
       </button>
+    </section>`
+  }
+  function continueBlock(history) {
+    const item = history[0]
+    if (!item) {
+      return `<section class="v11-continue v11-continue-empty" aria-label="开始第一堂课">
+        <div class="v11-continue-copy"><span class="v11-kicker">${symbol(Play, 17)}开始一堂课</span><h2>从一门课开始探索</h2><p>按学科找到课程，进入后会自动记住你的学习位置。</p></div>
+        <button class="v11-continue-cta" type="button" data-d10-page="courses">打开课程中心 ${symbol(ArrowRight, 17)}</button>
+      </section>`
+    }
+    const { c, index } = item
+    const total = Math.max(c.scenes.length, 1)
+    const progress = Math.min(100, Math.round(((index + 1) / total) * 100))
+    return `<section class="v11-continue" aria-label="继续上课">
+      <div class="v11-continue-cover"><img src="${preview(c, index)}" alt=""><span>${symbol(subjects[c.subject], 14)}${esc(c.subject)}课堂</span></div>
+      <div class="v11-continue-copy"><span class="v11-kicker">${symbol(Play, 17)}继续上课<i></i>${index + 1} / ${total} 个场景</span><h2>${esc(c.title)}</h2><p>${esc(c.scenes[index]?.name || '返回上次的学习位置')}</p><div class="v11-progress" aria-label="课程进度 ${progress}%"><i style="width:${progress}%"></i></div></div>
+      <button class="v11-continue-cta" type="button" data-d10-course="${c.id}" data-d10-index="${index}">${symbol(Play, 17)}继续学习</button>
     </section>`
   }
   function chapterList() {
@@ -215,16 +236,17 @@ export function createDesktop11({
       </div>
     </section>
     <div class="v11-bound v11-feed">
-      ${hub.featureBlock(shortcuts())}
+      ${continueBlock(history)}
+      ${hub.featureBlock(shortcuts(), false)}
       <div class="v11-band"><h2>精选课程</h2>
         <div class="v11-band-tools"><button class="v11-more" data-d10-page="courses">全部课程 ${symbol(ArrowRight, 16)}</button>
           ${shortcut('earlier', ChevronLeft, '上一组课程')}${shortcut('later', ChevronRight, '下一组课程')}</div>
       </div>
       <div class="v11-grid v11-picks">${groupCards()}</div>
       ${
-        history.length
-          ? `<div class="v11-band"><h2>最近学习</h2><button class="v11-more" data-d10-page="records">学习记录 ${symbol(ArrowRight, 16)}</button></div>
-        <div class="v11-recent">${history.map(({ c, index }) => `<button data-d10-course="${c.id}" data-d10-index="${index}"><img src="${preview(c, index)}" alt=""><span><strong>${esc(c.title)}</strong><small>第 ${index + 1} 个场景 · ${esc(c.scenes[index].name)}</small></span>${symbol(Play, 15)}</button>`).join('')}</div>`
+        history.length > 1
+          ? `<div class="v11-band"><h2>更多最近学习</h2><button class="v11-more" data-d10-page="records">学习记录 ${symbol(ArrowRight, 16)}</button></div>
+        <div class="v11-recent">${history.slice(1).map(({ c, index }) => `<button data-d10-course="${c.id}" data-d10-index="${index}"><img src="${preview(c, index)}" alt=""><span><strong>${esc(c.title)}</strong><small>第 ${index + 1} 个场景 · ${esc(c.scenes[index].name)}</small></span>${symbol(Play, 15)}</button>`).join('')}</div>`
           : ''
       }
       ${chapterList()}

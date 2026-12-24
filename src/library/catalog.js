@@ -93,9 +93,10 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
  function recentStrip(){const r=recent()[0];if(!r)return ''
   const log=history(),status=log[r.id];return `<aside class="o12-resume"><button data-study="${r.id}">${icon(Clock3,17)}<span>继续学习</span><b>${esc(r.title)}</b><small>${r.subject} · ${labelTime(status.date)}</small>${icon(ArrowRight,17)}</button><button data-hub="recent">学习足迹</button></aside>`
  }
- function featureBlock(shortcuts=''){
+ function featureBlock(shortcuts='',includeResume=true){
   const log=history();const picks=featured.map(id=>byId.get(id)).filter(Boolean)
-  return `<section class="o12-showcase"><div data-recent-strip>${recentStrip()}</div><div class="v11-band"><h2>学科探索</h2><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ArrowRight,16)}</button></div>
+  const resume=includeResume?`<div data-recent-strip>${recentStrip()}</div>`:''
+  return `<section class="o12-showcase">${resume}<div class="v11-band"><h2>学科探索</h2><button data-hub="practice">${icon(Sparkles,16)}互动拓展</button><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ArrowRight,16)}</button></div>
   <div class="o12-paths">${groupNames.map(s=>`<button data-browse="${s}" style="--tone:${palette[s]}">${specimen(s)}<span><b>${s}</b><small>${ordered.filter(c=>c.subject===s).length} 门</small></span></button>`).join('')}</div>
   ${shortcuts}
   <div class="v11-band"><h2>动手探索</h2><button class="v11-more" data-hub="space">全部三维课 ${icon(ArrowRight,16)}</button></div>
