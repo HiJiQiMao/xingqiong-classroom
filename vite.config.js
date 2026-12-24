@@ -6,8 +6,9 @@ import { subjectIndex } from './scripts/subject-index.mjs'
 import { createHash } from 'node:crypto'
 import { defineConfig } from 'vite'
 import { encodeDirectory } from './src/library/directory.js'
+import { chapterId, chapterKeys } from './src/library/chapters.js'
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs'
-import { basename, extname } from 'node:path'
+import { basename, extname, resolve } from 'node:path'
 
 const mime = { '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
 function inline(paths) {
@@ -48,7 +49,7 @@ async function classroom(pages) {
     .replace(/<script id="file-entry">[\s\S]*?<\/script>/, '')
     .replace(/<script type="module".*?<\/script>/, '')
     .replaceAll(' crossorigin', '')
-    .replace('</body>', () => `${pages ? '' : directoryBlocks(full)}
+    .replace('</body>', () => `${directoryBlocks(full)}
  <script type="text/plain" id="orbit-credits">${licenses.replace(/<\/script/gi, '<\\/script')}</script>
  ${pages ? '<script>' + text('scripts/pages-runtime.js') + '</script>' : `<script src="./runtime/textures.js"></script><script src="./runtime/media.js"></script><script src="./runtime/exports.js"></script>
  <script src="./runtime/practice.js"></script>`}
@@ -57,6 +58,14 @@ async function classroom(pages) {
     const version = createHash('sha256').update(text('dist/app.js')).digest('hex').slice(0, 12)
     html = html.replace('./app.js', './app.js?v=' + version)
       .replace('</head>', '<link rel="preload" as="image" crossorigin href="./assets/earth.jpg">\n  </head>')
+  }
+  // The classroom reads these synchronously at startup or when opening a lesson.
+  // Fail the build before Pages can publish a shell with missing course data.
+  const boot = html.indexOf('<script src="./app.js')
+  const required = ['orbit-catalog', 'orbit-search', 'orbit-light', ...chapterKeys.map(chapterId)]
+  for (const id of required) {
+    const pos = html.indexOf('id="' + id + '">')
+    if (pos < 0 || pos >= boot) throw new Error('课堂入口缺少启动数据 ' + id)
   }
   writeFileSync('dist/app.js', `window.orbitBoot=function(){\n${text('dist/app.js')}\n};window.orbitBoot();`)
   writeFileSync('dist/index.html', html)
@@ -80,15 +89,14 @@ export default defineConfig(({ mode }) => ({
         res.end(bundledPractice())
       })
     },
-    resolveId(id) {
-      if (id === 'virtual:subjects') return '\0virtual:subjects'
-    },
-    load(id) {
-      if (id === '\0virtual:subjects') return `export default ${JSON.stringify(subjectIndex(f => this.addWatchFile(f)))}`
-    },
     transformIndexHtml: {
       order: 'pre',
-      handler: (html, ctx) => html.replace('<!-- orbit-module -->', (ctx.server ? '<script src="./runtime/practice.js"></script>' : '') + '<script type="module" src="/src/main.js"></script>'),
+      handler(html, ctx) {
+        const dev = ctx.server
+          ? directoryBlocks(subjectIndex(file => ctx.server.watcher.add(resolve(file)))) + '<script src="./runtime/practice.js"></script>'
+          : ''
+        return html.replace('<!-- orbit-module -->', () => dev + '<script type="module" src="/src/main.js"></script>')
+      },
     },
   }, { name: 'orbit-folder', apply: 'build', closeBundle: () => classroom(mode === 'pages') }],
 }))
