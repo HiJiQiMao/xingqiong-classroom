@@ -46,11 +46,33 @@ function highlight(text,word){
 export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh}){
  const d=document.createElement('dialog');d.id='lesson12';d.setAttribute('aria-labelledby','l12-title');document.body.append(d)
  const q=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s))
- let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,speech=null,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false
+  let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,speech=null,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false,voiceRequest=0
  let chapter=null,controls=null,stops=[],sample=null,trial=null,clock=null
  let macro=false,gauge=null,reader=null,voiceSource=null,station=null,showPanel=false,speed=1,proof=null,tween=0,finishShape=null,wiring=null
  const labels=()=>course.group==='math'?['分步推导','讲解','小测','笔记']:course.mode==='read'?['精读','词句','小测','笔记']:tabNames
- const talk=()=>!!(window.speechSynthesis&&window.SpeechSynthesisUtterance)
+  const talk=()=>!!(window.speechSynthesis&&window.SpeechSynthesisUtterance)
+  const englishVoices=()=>window.speechSynthesis?.getVoices?.().filter(v=>v.lang?.toLowerCase().startsWith('en'))||[]
+  const localEnglishVoices=()=>englishVoices().filter(v=>v.localService)
+  function findEnglishVoice(){
+   const list=localEnglishVoices()
+   return list.find(v=>/Samantha|Ava|Allison/i.test(v.name))||list.find(v=>v.lang?.toLowerCase()==='en-us')||list[0]
+  }
+  function waitForEnglishVoice(){
+   if(!talk())return Promise.resolve(null)
+   const pick=findEnglishVoice()
+   if(pick)return Promise.resolve(pick)
+   if(englishVoices().length)return Promise.resolve(null)
+   const synth=window.speechSynthesis
+   return new Promise(resolve=>{
+    let done=false
+    let timerId
+    const changed=()=>{if(findEnglishVoice())finish()}
+    const finish=()=>{if(done)return;done=true;clearTimeout(timerId);synth.removeEventListener?.('voiceschanged',changed);resolve(findEnglishVoice())}
+    timerId=setTimeout(finish,1500)
+    synth.addEventListener?.('voiceschanged',changed)
+    if(findEnglishVoice())finish()
+   })
+  }
  const update=()=>{
   if(!course||!record)return
   // Another lesson may have been edited in a second tab since open().
@@ -62,20 +84,26 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  }
  function autoSave(){clearTimeout(pending);pending=setTimeout(update,200)}
  const inform=t=>{const b=q('.l12-notice');if(!b)return;clearTimeout(timer);b.textContent=t;b.hidden=false;timer=setTimeout(()=>{b.hidden=true},2600)}
- function stopSpeech(){if(!speech)return;const prior=speech;speech=null;prior.onend=prior.onerror=null;window.speechSynthesis?.cancel();voiceIcon()}
+  function stopSpeech(){voiceRequest++;if(!speech)return;const prior=speech;speech=null;prior.onend=prior.onerror=null;window.speechSynthesis?.cancel();voiceIcon()}
  function voiceIcon(){
   const sentence=q('[data-sentence].speaking');if(sentence)sentence.classList.remove('speaking')
   if(!speech)voiceSource=null
   voiceSource?.classList.add('speaking')
   const b=q('[data-act=speak]');if(b){b.innerHTML=glyph(speech?StopCircle:Volume2,18)+(speech?'停止':'听本段');b.setAttribute('aria-label',speech?'停止朗读':'听本段')}}
- function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null){
+  async function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null){
   if(speech){const same=speech.text===txt;stopSpeech();if(same)return}
-  if(!talk()||!txt){reader?.noVoice();return inform('当前系统没有可用的朗读功能')}
+   const request=++voiceRequest
+   if(!talk()||!txt){reader?.noVoice();return inform('当前浏览器没有系统朗读功能，请直接阅读原文')}
+   if(!findEnglishVoice()&&!englishVoices().length)inform('正在检测英语语音…')
+   const pick=await waitForEnglishVoice()
+   if(request!==voiceRequest)return
+   if(!pick){
+    reader?.noVoice()
+    const detail=englishVoices().length?'当前只有在线或非英语语音，离线朗读需要安装英语语音包':'未检测到英语语音，请安装英语（美国或英国）的语音组件，或直接阅读原文'
+    return inform(detail)
+   }
   const utter=new SpeechSynthesisUtterance(txt);utter.lang='en-US';utter.rate=voiceSlow?.72:.93
-  const list=window.speechSynthesis.getVoices().filter(v=>v.lang?.toLowerCase().startsWith('en')&&v.localService)
-  const pick=list.find(v=>/Samantha|Ava|Allison/i.test(v.name))||list.find(v=>v.lang==='en-US')||list[0]
-  if(!pick&&window.speechSynthesis.getVoices().length){reader?.noVoice();return inform('请在系统中安装英语语音，或直接阅读原文')}
-  if(pick)utter.voice=pick
+   utter.voice=pick
   utter.onend=()=>{if(speech===utter){speech=null;voiceIcon()}}
   utter.onerror=()=>{if(speech===utter){speech=null;voiceIcon();reader?.noVoice();inform('未能朗读，请检查系统的英语语音设置')}}
   speech=utter;voiceSource=source;voiceIcon();window.speechSynthesis.speak(utter)
