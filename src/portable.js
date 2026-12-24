@@ -77,6 +77,12 @@ export async function saveLesson(plan, read, pair, rig = null) {
   const id = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
   const seed = JSON.stringify(packLesson(plan, read, pair, id, rig)).replaceAll('<', '\\u003c')
   const embedded = document.getElementById('orbit-embedded')
+  if (import.meta.env.MODE === 'pages' && !embedded && window.OrbitLoadResource) {
+    await Promise.all([
+      ...['textures', 'media', 'exports', 'practice'].map(window.OrbitLoadResource),
+      loadLibraryForExport(),
+    ])
+  }
   const missing = '课件资源缺失，请使用完整离线包重新导出'
   if (!window.media?.['mark.svg'] || !window.textures?.['earth.jpg'] || typeof window.orbitBoot !== 'function')
     throw new Error(missing)

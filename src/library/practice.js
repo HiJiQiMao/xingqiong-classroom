@@ -35,6 +35,17 @@ export function showPractice(course,label='返回桌面'){
  document.documentElement.classList.add('orbit-practising');panel.showModal()
  if(!ready){
   try{
+   if(import.meta.env.MODE === 'pages' && !window.OrbitPracticePage && window.OrbitLoadResource){
+    const opening=request
+    window.OrbitLoadResource('practice').then(()=>{
+     if(opening!==request||!panel.open)return
+     frame.srcdoc=window.OrbitPracticePage
+     timer=setTimeout(fail,6500)
+    },error=>{
+     if(opening===request)wait.querySelector('strong').textContent=error.message
+    })
+    return
+   }
    const page=window.OrbitPracticePage
    if(typeof page!=='string'||!page.includes('id="exit-practice"'))return fail()
    if(!frame.hasAttribute('srcdoc'))frame.srcdoc=page
