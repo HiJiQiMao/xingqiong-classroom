@@ -1,3 +1,5 @@
+import {teachingSource,teachingChanged,requestAssistant} from '../podium/source.js'
+import {predictionFor} from '../podium/prediction.js'
 import {englishSpeech} from './english-speech.js'
 import {experimentClock,seconds} from './timeline.js'
 import {playSample} from './listening.js'
@@ -25,7 +27,21 @@ import './seminar.css'
 import './measurement.css'
 import {magnifier} from './loupe.js'
 import './study.css'
-const glyph=(name,size=18)=>createElement(name,{width:size,height:size,'stroke-width':1.8,'aria-hidden':true}).outerHTML
+import {podiumButton} from '../podium/icons.js'
+import {lessonStage} from '../podium/lesson-stage.js'
+import {investigation} from '../podium/investigation.js'
+import {guidance,guideLabel} from './observations.js'
+import {sections} from '../podium/sections-ui.js'
+import {hasSection} from './sections.js'
+import {comparison} from '../podium/comparison.js'
+import {picturesButton} from '../podium/board.js'
+const symbols=new WeakMap()
+function glyph(name,size=18){
+ let sizes=symbols.get(name)
+ if(!sizes){sizes=new Map();symbols.set(name,sizes)}
+ if(!sizes.has(size))sizes.set(size,createElement(name,{width:size,height:size,'stroke-width':1.8,'aria-hidden':true}).outerHTML)
+ return sizes.get(size)
+}
 const tool=(action,image,label,txt=false,props='')=>`<button type="button" data-act="${action}" aria-label="${esc(label)}" title="${esc(label)}" ${props}>${glyph(image,18)}${txt?`<span>${esc(label)}</span>`:''}</button>`
 const clamp=t=>Math.min(1,Math.max(0,t)), pct=t=>Math.round(t*100)+'%', selectIndex=t=>Math.round(t*2)
 const iconFor={space:Box,plot:ChartSpline,read:BookOpenText,story:Layers}
@@ -48,10 +64,11 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  const d=document.createElement('dialog');d.id='lesson12';d.setAttribute('aria-labelledby','l12-title');document.body.append(d)
  const q=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s))
   let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false
+ let podium=null,pair=null,reveal=false,section=null,guide=null
  let chapter=null,controls=null,stops=[],sample=null,trial=null,clock=null
  let macro=false,gauge=null,reader=null,station=null,showPanel=false,speed=1,proof=null,tween=0,finishShape=null,wiring=null
  const labels=()=>course.group==='math'?['分步推导','讲解','小测','笔记']:course.mode==='read'?['精读','词句','小测','笔记']:tabNames
- const voice=englishSpeech(window,voiceState)
+ const voice=englishSpeech(window,voiceState,{localOnly:!!document.getElementById('orbit-embedded')||!!window.OrbitLocal})
  const update=()=>{
   if(!course||!record)return
   // Another lesson may have been edited in a second tab since open().
@@ -65,6 +82,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  const inform=t=>{const b=q('.l12-notice');if(!b)return;clearTimeout(timer);b.textContent=t;b.hidden=false;timer=setTimeout(()=>{b.hidden=true},2600)}
  function stopSpeech(){voice.stop()}
  function voiceState(state,job,reason){
+  reader?.follow.hear(state,job)
   const prompt=q('.r12-network')
   if(state==='offer'){
    if(!prompt)return voice.decide(false)
@@ -86,7 +104,9 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    b.setAttribute('aria-label',label);b.title=label
   }
   if(state==='failed')inform({
-   unsupported:'此浏览器不支持朗读，可用 Chrome 或 Edge 打开课件',
+   local:'离线录音未能播放，已切换为看词练习。请重试或使用完整的离线包。',
+   playback:'录音播放中断，可以点句重听或先看词练习。',
+   unsupported:'此浏览器不支持朗读，可以先看词练习。',
    offline:'当前已断网，可先看词练习，联网后点「听本段」重试',
    missing:'浏览器暂未提供英语语音，可先看词练习，稍后点「听本段」重试',
    network:'在线朗读连接失败，请检查网络后重试',
@@ -134,15 +154,24 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   button.setAttribute('aria-pressed','true');button.innerHTML=glyph(StopCircle,16)+'停止'
   if(course.index===3&&angle===0)inform('铃锤仍在振动，理想真空中没有空气传声。')
  }
- function tidy(){trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
+ function tidy(){guide?.dispose(false);guide=null;section?.dispose();section=null;pair?.dispose(false);pair=null;reveal=false;podium?.dispose();podium=null;trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
  function close(refreshPage=true){if(!d.open)return;const id=course?.id;nonce++;update();tidy();d.close();d.replaceChildren();if(refreshPage&&id)refresh(id);course=row=group=record=null}
- d.oncancel=e=>{e.preventDefault();if(loupe?.active)return loupe.close();if(gauge?.exam)gauge.finish();else if(wiring)stopExercise();else if(d.classList.contains('l12-cinema'))focusMode();else if(station&&showPanel)actions.hidePanel();else close()}
+ // Chromium can make the second native cancel event non-cancelable. Consume
+ // keyboard Escape once, even after a disabled control has lost focus to body.
+ function back(){if(podium?.escape()||reader?.escape())return;if(loupe?.active)return loupe.close();if(gauge?.closeSteps())return;if(guide)return guide.escape()||endGuide();if(renderer?.escape()||pair?.escape())return;if(section)return endSection();if(macro)return inspectDetail(false);if(pair)return endPair();if(reveal)return seeThrough(false);if(gauge?.exam)gauge.finish();else if(wiring)stopExercise();else if(d.classList.contains('l12-cinema'))focusMode();else if(station&&showPanel)actions.hidePanel();else close()}
+ d.oncancel=e=>{e.preventDefault();back()}
+ document.addEventListener('keydown',e=>{
+  if(!d.open||e.key!=='Escape'||e.isComposing||e.defaultPrevented)return
+  const active=e.target.closest?.('dialog')||document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('dialog')
+  if(active!==d)return
+  e.preventDefault();e.stopPropagation();if(!e.repeat)back()
+ })
  window.addEventListener('pagehide',()=>{stopSpeech();stopSample();update()})
- document.addEventListener('visibilitychange',()=>{if(!d.open)return;if(document.hidden){stopSpeech();pause();update()}else{last=0;draw()}})
- async function open(item,list=[item],previewValue){
+ document.addEventListener('visibilitychange',()=>{if(!d.open)return;if(document.hidden){stopSpeech();pair?.stop();pause();update()}else{last=0;draw()}})
+ async function open(item,list=[item],previewValue,step=null){
   const token=++nonce;station=null;speed=1;showPanel=false
   if(d.open){update();tidy()}
-  course=item;series=list;record=null;row=null;group=null;tab=0;translation=false;activeWord=false;view=models[item.id]?'3d':'flat';glFail=false;reading=''
+  course=item;series=list;record=null;row=null;group=null;tab=0;translation=false;activeWord=false;view=models[item.id]&&step?.view!=='flat'?'3d':'flat';glFail=false;reading=''
   d.style.setProperty('--tint',palette[item.subject]);d.className='';d.dataset.mode=item.mode;d.dataset.group=item.group
   d.innerHTML=`<div class="l12-wait"><strong id="l12-title">${esc(item.title)}</strong><p role="status">正在打开${item.mode==='space'?'实验室':item.subject+'课堂'}…</p>${tool('close',ArrowLeft,'返回',true)}</div>`
   if(!d.open)d.showModal()
@@ -161,8 +190,20 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    }
    angle=snapTo(item,Number.isFinite(previewValue)?clamp(previewValue):typeof record.value==='number'?clamp(record.value):initialFor(item))
    trial=group.draw.trial?.(course.index,angle)
-   if(trial)phase=Number.isFinite(previewValue)?0:Math.min(trial.duration,record.time??0)
-   update();renderShell();startStage();renderPanel();sync();q('#l12-title').setAttribute('tabindex','-1');q('#l12-title').focus({preventScroll:true});window.getSelection()?.removeAllRanges()
+   if(trial)phase=Math.min(trial.duration,Number.isFinite(previewValue)?(step?.time??0):(record.time??0))
+   update();renderShell()
+   // Resolve the presentation mode and all layout changes *before* the first
+   // draw. The initial ResizeObserver notification normally repeats that size.
+   if(step?.meterRange&&gauge)gauge.setRange(step.meterRange)
+   if(step)podium.focus(true,false)
+   startStage(true);renderPanel()
+   if(step?.camera)renderer?.setCamera(step.camera)
+   if(step?.labels===false)showLabel=false
+   if(!showLabel)q('[data-act=labels]').innerHTML=glyph(EyeOff)
+   renderer?.resize();sync()
+   const title=q('#l12-title');title.setAttribute('tabindex','-1')
+   const target=step?q('.l12-exit'):title
+   target.focus({preventScroll:true});window.getSelection()?.removeAllRanges();teachingChanged(d)
   }catch(err){if(token!==nonce)return;console.error(err);tidy();d.innerHTML=`<div class="l12-wait"><strong id="l12-title">${esc(item.title)}</strong><p>课程加载失败，请检查离线包是否完整。</p>${tool('reload',RotateCcw,'重新加载',true)}${tool('close',ArrowLeft,'返回',true)}</div>`}
  }
  function renderShell(){
@@ -179,7 +220,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   ${lang?languageControls():story?stepsControl():variableControls()}</section>
   <aside class="l12-aside"><div role="navigation" class="l12-tabs" aria-label="学习环节">${labels().map((name,j)=>`<button data-tab="${j}" aria-pressed="false">${name}${j===2?'<i></i>':''}</button>`).join('')}</div><div class="l12-scroll" tabindex="0"></div><div role="group" class="l12-footer"></div></aside></div><div class="l12-notice" role="status" hidden></div>`
   if(lang)prepareSpeech()
-  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,speak,stopSpeech)
+  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,speak,stopSpeech,()=>translation)
   if(rig){
    station=bench(d,course,row,labels(),setValue,chapter.guide)
    if(trial)clock=experimentClock(d,seek)
@@ -189,10 +230,16 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    gauge=measurement(d,course,record,{
     detail:(g,detail)=>drawFrame(g,course,group,angle,phase,false,4,detail),
     current:()=>angle,cover:exam=>{group.art={...group.art,exam};lastFlat=-1},range:v=>{group.art={...group.art,voltRange:v};renderer?.setRange(v);lastFlat=-1},
-    lens:on=>renderer?.setLens(on),prepare:()=>{pause();loupe?.close(false);clearTimeout(timer);q('.l12-notice').hidden=true;if(compare)freeze();if(showPanel)actions.hidePanel()},
+    lens:on=>renderer?.setLens(on),focus:()=>{podium.focus(true);d.classList.remove('pd-precision')},prepare:()=>{pause();podium.board.close(false);podium.changeDiagram(false);loupe?.close(false);clearTimeout(timer);q('.l12-notice').hidden=true;if(pair)endPair();if(compare)freeze();if(showPanel)actions.hidePanel()},
     jump:t=>{angle=t;phase=0;renderer?.resize();sync()},refresh:()=>{renderer?.resize();sync()},save:update
    })
   }
+  if(rig){
+   if(hasSection(course.id))q('[data-act=compare]').insertAdjacentHTML('beforebegin',podiumButton('section','box','截面实验',true))
+   q('[data-act=compare]').insertAdjacentHTML('beforebegin',podiumButton('reveal','scan','透视内部','透视')+podiumButton('pair','dual','双屏对照',true))
+   q('.l12-model-tools [data-act=labels]').insertAdjacentHTML('afterend',podiumButton('locate','spot','依次高亮标注'))
+  }
+  if(guidance(course.id,0))q('[data-act=compare]').insertAdjacentHTML('beforebegin',podiumButton('guide','observe',guideLabel(course.id),true))
   if(course.group==='math')proof=seminar(d,course,row,record,rig,chapter.steps)
   controls={output:q('.l12-readout'),polarity:q('[data-act=reverse]'),input:q('.l12-axis input'),mini:q('.l12-range-mini'),choices:all('.l12-parts [data-value]'),badge:q('.l12-tabs [data-tab="2"] i')}
   if(rig||course.group==='math'||d.classList.contains('l12-study')){
@@ -201,18 +248,25 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    loupe=magnifier(q('.l12-canvas'),q('[data-act=loupe]'),(g,detail)=>drawFrame(g,course,group,angle,phase,false,tab===0&&proof?proof.step:4,detail))
   }
   ctx=q('.l12-canvas').getContext('2d',{alpha:false});dragHint=bindCanvas(ctx.canvas,course,()=>angle,setValue,group.draw.surface?.(course.index))
+  podium=lessonStage(d,course,row,chapter.guide,{
+   state:()=>({angle,phase,trial,view,playing,reading}),play:toggle,set:setValue,seek,draw,
+   resize:()=>renderer?.resize(),pairKey:()=>wiring?'wiring':section?'section':pair?'live':compare?'still':'',
+   decorate:(g,area)=>{pair?.decorate(g,area);wiring?.decorate(g,area)},caption:()=>wiring?.caption()||section?.label()||pair?.caption(),
+   prepare:()=>{pair?.stop();pause();stopSpeech();loupe?.close(false)},
+   diagram:g=>drawFrame(g,course,group,angle,phase,false,tab===0&&proof?proof.step:4),
+  })
  }
  function variableControls(){return `<div class="l12-control"><div class="l12-range-title"><b>${esc(row[8])}</b><span class="l12-range-mini"></span>${tool('record',BookmarkPlus,'记下读数',true)}</div>
   <div class="l12-track">${tool('play',Play,'自动演示')}<div class="l12-axis"><input type="range" aria-label="${esc(row[8])}" min="0" max="1000" step="any" value="${Math.round(1000*angle)}"><div><button data-value="0">${esc(row[9])}</button>${increment(course)===1||course.id==='physics-45'?'<span aria-hidden="true"></span>':`<button data-value="0.5">${course.id==='physics-44'?'通路':esc(measure(course,row,.5))}</button>`}<button data-value="1">${esc(row[10])}</button></div></div>${tool('reset',RotateCcw,'重置参数')}</div></div>`}
  function stepsControl(){const labels=row.slice(12).filter(v=>typeof v==='string').map(s=>s.split('~')[0]);return `<div class="l12-control"><div class="l12-range-title"><b>${esc(row[8])}</b>${tool('record',BookmarkPlus,'记下观察',true)}</div><div class="l12-parts">${labels.map((title,j)=>`<button data-value="${j/(labels.length-1)}"><i>${j+1}</i>${esc(title)}</button>`).join('')}</div></div>`}
  function languageControls(){return `<div class="l12-control l12-reading"><div class="l12-parts">${['开篇','发展','结尾'].map((name,j)=>`<button data-value="${j/2}"><i>0${j+1}</i>${name}</button>`).join('')}</div><div class="l12-voice">${tool('speak',Volume2,'听本段',true)}<button data-act="slow" aria-pressed="${voiceSlow}">慢速</button>${tool('translate',Languages,'译文',true,'aria-pressed="false"')}</div></div>`}
- function startStage(){
+ function startStage(initial=false){
   const model=q('.l12-model'),flat=q('.l12-canvas'),isModel=view==='3d'
   model.hidden=!isModel;flat.hidden=isModel
   if(isModel&&!renderer){
    try{renderer=createModelView(model,models[course.id],course,()=>{if(view==='3d'&&d.open)draw()},()=>{
-    wiring?.dispose();wiring=null;glFail=true;view='flat';gauge?.interrupt();if(macro)inspectDetail(false);startStage();inform('三维显示已中断，已切换到同步图解。')
-   },setValue,group.art)}
+    wiring?.dispose();wiring=null;glFail=true;renderer=null;reveal=false;view='flat';gauge?.interrupt();if(macro)inspectDetail(false);startStage();inform('三维显示已中断，已切换到同步图解。')
+   },v=>pair?pair.adjust(0,v):setValue(v),group.art)}
    catch(e){console.warn('3D unavailable',e);glFail=true;view='flat';model.hidden=true;flat.hidden=false;inform('当前设备无法使用 WebGL，已显示互动图解。')}
   }
   const active=view==='3d';lastFlat=-1;q('.l12-view').dataset.view=view;q('.l12-model-tools').hidden=!active
@@ -227,21 +281,34 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   const morph=q('[data-act=transformModel]');if(morph)morph.hidden=!active
   if(renderer?.wiring&&!q('[data-act=wire]'))q('.l12-kind').insertAdjacentHTML('beforeend',`<button data-act="wire" class="wire-launch">${glyph(PenTool,16)}接线练习</button>`)
   if(q('[data-act=wire]'))q('[data-act=wire]').hidden=!active
-  if(!observer){observer=new ResizeObserver(()=>{renderer?.resize();loupe?.refresh(true);draw()});observer.observe(q('.l12-live'))}
-  renderer?.resize();draw()
+  const lens=q('[data-podium=reveal]'),target=q('[data-podium=locate]')
+  if(lens){lens.hidden=!active||!renderer?.canReveal;lens.setAttribute('aria-pressed',String(reveal))}
+  if(target)target.hidden=!active||!renderer?.canHighlight
+  pair?.mode();guide?.point()
+  if(!observer){
+   observer=new ResizeObserver(()=>{
+    if(view==='3d'&&renderer&&!renderer.resize())return
+    loupe?.refresh(true);draw()
+   })
+   observer.observe(q('.l12-live'))
+  }
+  if(!initial){renderer?.resize();draw()}
  }
  let lastFlat=-1,dragHint=''
  function draw(){
   if(!ctx||!d.open||!row)return
+  if(section){section.draw();podium?.update();return}
+  const preview=pair?.before(),value=preview?.t??angle,now=preview?.time??phase
   if(view==='3d'&&renderer){
     if(gauge?.range)renderer.setRange(gauge.range)
-    const output=renderer.update(angle,phase,showLabel)
+    const output=renderer.update(value,now,showLabel)
     if(output)reading=output
-    else if(lastFlat!==angle||!reading){reading=drawFrame(ctx,course,group,angle,phase,false,tab===0&&proof?proof.step:4);lastFlat=angle}
-  }else reading=drawFrame(ctx,course,group,angle,phase,false,tab===0&&proof?proof.step:4)
+    else if(lastFlat!==value||!reading||trial&&pair){reading=drawFrame(ctx,course,group,value,now,false,tab===0&&proof?proof.step:4);lastFlat=value}
+  }else reading=drawFrame(ctx,course,group,value,now,false,tab===0&&proof?proof.step:4)
+  if(pair){pair.after(reading);podium?.update();return}
   if(view==='flat'&&dragHint){ctx.canvas.setAttribute('aria-valuenow',String(Math.round(100*angle)));ctx.canvas.setAttribute('aria-valuetext',reading)}
-  if(gauge?.exam)gauge.refreshDetails()
-  clock?.(trial,phase);station?.sync(angle);proof?.sync(angle);reader?.sync(angle);syncPrompt();loupe?.refresh()
+  gauge?.refreshDetails()
+  podium?.update();clock?.(trial,phase);station?.sync(angle);proof?.sync(angle);reader?.sync(angle);syncPrompt();loupe?.refresh()
   const {output,polarity,input}=controls
   const message=compare&&trial?seconds(phase)+' · '+reading:reading
   if(output.textContent!==message)output.textContent=message
@@ -260,7 +327,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   cancelAnimationFrame(tween);tween=0
   if(finishShape){const done=finishShape;finishShape=null;done()}
  }
- function pause(){stopSample();cancelMove();playing=false;last=0;cancelAnimationFrame(frame);frame=0;const b=q('[data-act=play]');if(b&&b.getAttribute('aria-pressed')==='true'){b.innerHTML=glyph(Play);b.title='自动演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false')}}
+ function pause(){podium?.playback(false);stopSample();cancelMove();playing=false;last=0;cancelAnimationFrame(frame);frame=0;const b=q('[data-act=play]');if(b&&b.getAttribute('aria-pressed')==='true'){b.innerHTML=glyph(Play);b.title='自动演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false')}}
  function tick(now){if(!d.open||!playing)return;frame=requestAnimationFrame(tick);if(last&&now-last<30)return
   const dt=last?Math.min(.1,(now-last)/1000)*speed:0;last=now;phase+=dt
   if(trial){
@@ -281,13 +348,15 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  function fixedParameter(){return view==='3d'?!!renderer?.clock:['physics-3','physics-4','physics-41','physics-99','physics-90','physics-101','physics-110','physics-91','geo-8','geo-10','geoPlus-0','geoPlus-1','geoPlus-13'].includes(course.id)}
  function forwardOnly(){return course.group==='geo'&&[1,9,12,13,14,15,16,17,20,24,25,26].includes(course.index)||course.group==='geoPlus'&&[6,8].includes(course.index)||course.group==='chem'&&[0,1,4,5,7,8,9,10,11,14,18,19,21,26,29,31,35,36,38,40,45,46,50,51,53,56,62,65,66,69,70,73,88,97,99].includes(course.index)||course.group==='physics'&&[0,6,7,39,40,42,63,69,77,79,94,95].includes(course.index)||course.group==='bio'&&[2,3].includes(course.index)}
  function toggle(){if(wiring)return;cancelMove();if(playing){pause();update();return}if(trial&&phase>=trial.duration)phase=0
-  if(!trial&&forwardOnly()&&angle>=.999){angle=0;phase=0}playing=true;if(course.id!=='physics-34')dir=angle>=.999?-1:1;const b=q('[data-act=play]');b.innerHTML=glyph(Pause);b.title='暂停演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick)}
+  if(!trial&&forwardOnly()&&angle>=.999){angle=0;phase=0}playing=true;podium?.playback(true);if(course.id!=='physics-34')dir=angle>=.999?-1:1;const b=q('[data-act=play]');b.innerHTML=glyph(Pause);b.title='暂停演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick)}
  function seek(seconds){
   if(!trial||!Number.isFinite(seconds))return
   if(playing||tween)pause()
   phase=Math.max(0,Math.min(trial.duration,seconds));draw();autoSave()
  }
  function setValue(v,at){
+  if(guide&&!guide.setting)endGuide(false)
+  if(pair)return pair.adjust(0,v)
   if(wiring||gauge?.exam)return
   if(playing||tween)pause()
   stopSpeech();angle=snapTo(course,clamp(v))
@@ -297,13 +366,73 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    const time=Number.isFinite(at)?at:wasEnd?trial.duration:wasMark?trial.marks[1][0]:phase
    phase=Math.max(0,Math.min(trial.duration,time))
   }else phase=0
-  proof?.sync(angle,true);sync();if(course.mode==='read'){translation=false;activeWord=false;q('[data-act=translate]').setAttribute('aria-pressed','false');if(tab>1)tab=0;renderPanel()}autoSave()}
- function focusMode(){const on=d.classList.toggle('l12-cinema');if(on)q('.l12-exit')?.focus();else q('[data-act=focus]')?.focus();renderer?.resize();draw()}
+  proof?.sync(angle,true);sync();if(course.mode==='read'){translation=false;activeWord=false;q('[data-act=translate]').setAttribute('aria-pressed','false');reader?.follow.translated(false);if(tab>1)tab=0;renderPanel()}autoSave()}
+ function seeThrough(on){
+  if(!renderer?.canReveal)return
+  reveal=on;renderer.reveal(on);q('[data-podium=reveal]').setAttribute('aria-pressed',String(on))
+  q('[data-podium=pair-reveal]')?.setAttribute('aria-pressed',String(on))
+  if(on&&!showLabel)actions.labels()
+ }
+ function endPair(){
+  if(!pair)return
+  const last=pair;pair=null;lastFlat=-1;last.dispose();renderer?.resize();sync();teachingChanged(d)
+ }
+ function startPair(preset){
+  if(guide)endGuide(false)
+  if(pair||!station||gauge?.exam)return
+  gauge?.closeSteps();if(gauge?.detail)gauge.click(q('[data-gauge=lens]'))
+  pause();stopSpeech();if(wiring)stopExercise();if(macro)inspectDetail(false)
+  if(compare)freeze();if(showPanel)actions.hidePanel()
+  loupe?.close(false);podium.board.close(false);podium.changeDiagram(false)
+  try{
+   const next=comparison(d,course,row,chapter.guide,podium,{
+    draw,model:()=>renderer,clocked:fixedParameter,state:()=>({angle,view}),finish:endPair,
+    trial:t=>group.draw.trial?.(course.index,t),
+    diagram:(g,t,now)=>drawFrame(g,course,group,t,now,false,tab===0&&proof?proof.step:4)
+   },preset)
+   next.mount();pair=next;next.restore();podium.board.sync();renderer?.resize();draw();teachingChanged(d)
+  }catch(err){
+   if(pair){endPair();inform('双屏资源暂时不足，请切换到图解再试。')}
+   else{d.classList.remove('pd-dual','pd-stacked');inform('暂时无法开启对照。')}
+   console.warn('双屏',err)
+  }
+ }
+ function startGuide(index=0){
+  if(guide||!guidance(course.id,index))return
+  prepareTeaching();podium.focus(true);d.classList.remove('pd-precision')
+  if(!showLabel)actions.labels()
+  guide=investigation(d,course,{
+   model:()=>renderer,state:()=>({angle,phase,reveal,view,camera:renderer?.cameraPose}),close:endGuide,
+   pause,closeBoard:()=>podium.board.close(false),set:setValue,inside:seeThrough,
+  })
+  renderer?.resize();guide.go(index);q('[data-guide=next]')?.focus({preventScroll:true});teachingChanged(d)
+ }
+ function endGuide(restore=true){
+  if(!guide)return
+  const current=guide;guide=null;podium.board.close(false);current.dispose(restore)
+  renderer?.resize();sync();if(restore)q('[data-podium=guide]')?.focus({preventScroll:true});teachingChanged(d)
+ }
+ function startSection(initial){
+  if(section||!hasSection(course.id))return
+  prepareTeaching();podium.focus(true);d.classList.remove('pd-precision')
+  try{
+   section=sections(d,course,{model:()=>renderer,state:()=>({angle,view,labels:showLabel}),close:endSection},initial)
+   podium.board.sync();renderer?.resize();draw();section.start();teachingChanged(d)
+  }catch(error){
+   endSection();inform('无法显示截面，请切到图解后重试。');console.warn('截面实验',error)
+  }
+ }
+ function endSection(){
+  if(!section)return
+  podium.board.close(false);section.dispose();section=null;lastFlat=-1
+  podium.board.sync();renderer?.resize();sync();q('[data-podium=section]')?.focus({preventScroll:true});teachingChanged(d)
+ }
+ function focusMode(){gauge?.closeSteps();if(guide)endGuide();if(section)endSection();if(pair)return endPair();podium?.focus()}
  function capture(crop=false){draw();return view==='3d'&&renderer?renderer.snapshot(crop):q('.l12-canvas').toDataURL('image/png')}
  function freeze(){
   loupe?.close(false);pause();clearTimeout(timer);q('.l12-notice').hidden=true
   const before=q('.l12-before'),image=before.querySelector('img'),cap=before.querySelector('figcaption'),live=q('.l12-live'),readout=q('.l12-readout')
-  compare=!compare;before.hidden=!compare;q('.l12-view').classList.toggle('paired',compare);gauge?.pair(compare)
+  compare=!compare;podium?.board.sync();before.hidden=!compare;q('.l12-view').classList.toggle('paired',compare);gauge?.pair(compare)
   const button=q('[data-act=compare]');button.setAttribute('aria-pressed',String(compare));button.querySelector('span').textContent=compare?'结束对照':'定格对照'
   // Let the two frames settle at the same dimensions before taking the reference frame.
   if(compare){
@@ -355,9 +484,9 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   return `${badge('随堂检验',ClipboardCheck)}<h2 ${course.mode==='read'?'lang="en"':''}>${esc(row[4])}</h2><div class="l12-options">${order.map((v,j)=>`<button data-answer="${v}" class="${answered?(v===0?'yes':v===record.chosen?'no':''):''}" ${answered?'disabled':''}><i>${'ABC'[j]}</i><span>${esc(row[5+v])}</span>${answered&&v===0?glyph(Check,19):''}</button>`).join('')}</div>${answered?`<div role="status" class="l12-solution ${correct?'ok':'fix'}"><b>${correct?'回答正确':'再看一看证据'}</b><p>${esc(row[3])}</p></div>`:'<p class="l12-hint">选择一项后查看解析。</p>'}`
  }
  const wordLog=()=>{const words=[];for(const [k,indices] of Object.entries(record.pictures||{}))for(const i of indices){const spot=group.art?.pages?.[k]?.spots?.[i];if(spot)words.push(spot[0]+'　'+spot[1])}return [...new Set(words)]}
- function notes(){const words=wordLog(),successes=Object.keys(record.circuits||{});return `${successes.length?`<p class="wlab-solved">${glyph(Check,16)} 已完成接线练习 · ${successes.map(esc).join('、')}</p>`:''}${record.measurement?`<section class="mg-log">${badge('读数练习',ClipboardCheck)}<p>完成 ${record.measurement.total} 题，独立一次答对 ${record.measurement.first} 题</p><small>${esc(record.measurement.last??'')}</small></section>`:''}${reader&&words.length?`<section class="r12-log">${badge('点读词汇',BookOpenText)}<p>${words.map(esc).join(' · ')}</p><small>听音找物已完成 ${Object.keys(record.listening||{}).length} / 3 段</small></section>`:''}${badge('课堂笔记',NotebookPen)}<h2>留下你的发现</h2><textarea maxlength="2400" aria-label="本课笔记" rows="6" placeholder="我观察到……\n我还想验证……">${esc(record.note||'')}</textarea><p class="l12-hint">自动保存在本机 · <span data-count>${record.note?.length||0}</span> / 2400</p>${sampleList()}`}
+ function notes(){const words=wordLog(),successes=Object.keys(record.circuits||{});return `${successes.length?`<p class="wlab-solved">${glyph(Check,16)} 已完成接线练习 · ${successes.map(esc).join('、')}</p>`:''}${record.measurement?`<section class="mg-log">${badge('读数练习',ClipboardCheck)}<p>完成 ${record.measurement.total} 题，独立一次答对 ${record.measurement.first} 题</p><small>${esc(record.measurement.last??'')}</small></section>`:''}${reader&&words.length?`<section class="r12-log">${badge('点读词汇',BookOpenText)}<p>${words.map(esc).join(' · ')}</p><small>听音找物已完成 ${Object.keys(record.listening||{}).length} / 3 段</small></section>`:''}${badge('课堂笔记',NotebookPen)}<h2>留下你的发现</h2><textarea maxlength="2400" aria-label="本课笔记" rows="6" placeholder="我观察到……\n我还想验证……">${esc(record.note||'')}</textarea><p class="l12-hint">自动保存在本机 · <span data-count>${record.note?.length||0}</span> / 2400</p>${picturesButton()}${sampleList()}`}
  function renderPanel(keepPosition=false){
-  const area=q('.l12-scroll'),lang=course.mode==='read',Y=area.scrollTop
+  const area=q('.l12-scroll'),lang=course.mode==='read',Y=keepPosition?area.scrollTop:0
   all('[data-tab]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tab)))
   area.innerHTML=tab===2?quiz():tab===3?notes():lang?storyPanel(tab===1):tab===0?inquiry():theory()
   station?.panel(tab,showPanel)
@@ -365,7 +494,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
     if(!showPanel)for(const button of all('.l12-aside [data-recall]'))button.removeAttribute('data-recall')
   }
   stops=all('[data-stop]');promptBox=area.querySelector('.l12-prompt');syncPrompt()
-  area.scrollTop=keepPosition?Y:0
+  if(keepPosition||area.scrollTop)area.scrollTop=Y
   proof?.sync(angle)
   const lastInSeries=series.indexOf(course)===series.length-1,done=record.chosen!=null
   let main=tab===0?(lang&&selectIndex(angle)<2?['advance','读下一段']:['explain',lang?'回顾词句':'查看讲解']):tab===1?['quiz','试一试']:tab===3?['export','导出笔记与观察']:!done?['ask','回看课文']:!record.correct?['retry','再答一次']:lastInSeries?['close','返回课程']:['next','下一课']
@@ -414,33 +543,126 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   finishShape=()=>{state.value=target;button.textContent=state.labels[target];draw()}
   move(start)
  }
- function stopExercise(){if(!wiring)return;wiring.dispose();wiring=null;renderer?.resize();sync();q('[data-act=wire]')?.focus({preventScroll:true})}
+ function stopExercise(){
+  if(!wiring)return
+  podium.board.close(false);wiring.dispose();wiring=null;podium.board.sync()
+  renderer?.resize();sync();teachingChanged(d);q('[data-act=wire]')?.focus({preventScroll:true})
+ }
  function startExercise(){
   if(!renderer?.wiring||wiring||view!=='3d')return
   if(compare)freeze();pause();if(showPanel)actions.hidePanel()
-  renderer.reset();wiring=exercise(d,renderer.wiring,course,angle,(name,assisted)=>{record.circuits={...record.circuits,[name]:{at:Date.now(),revised:assisted}};update()},()=>{renderer.resize();draw()},stopExercise);sync()
+  d.classList.remove('pd-precision');podium.board.close(false);podium.changeDiagram(false)
+  renderer.reset();wiring=exercise(d,renderer.wiring,course,angle,(name,assisted)=>{record.circuits={...record.circuits,[name]:{at:Date.now(),revised:assisted}};update()},()=>{renderer.resize();draw()},stopExercise)
+  podium.board.sync();sync();teachingChanged(d);q('[data-connect=hint]')?.focus({preventScroll:true})
  }
  function inspectDetail(on){
   macro=on;renderer?.setLens(on);d.classList.toggle('mg-detail',on)
   const btn=q('[data-act=macro]');btn.innerHTML=on?glyph(Box,16)+'完整装置':glyph(Scan,16)+(course.id==='physics-79'?'曲线特写':'触点特写');btn.setAttribute('aria-pressed',String(on));renderer?.resize();draw()
  }
- const actions={listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),space:()=>{view='3d';startStage()},flat:()=>{if(tween)pause();view='flat';startStage()},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>voice.active?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(voice.active)speak(voice.active.text,voice.active.source)}}
+ const actions={listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),space:()=>{view='3d';startStage()},flat:()=>{if(tween)pause();view='flat';startStage()},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;reader?.follow.translated(translation);q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>voice.active?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(voice.active)speak(voice.active.text,voice.active.source)}}
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset
-  if(wiring&&(x.tab!=null||['focus','flat','space','record','play','compare'].includes(x.act)))stopExercise()
+  if(x.podium==='poe')gauge?.closeSteps()
+  if(guide?.click(b))return
+  if(x.podium==='guide')return startGuide()
+  if(section?.click(b))return
+  if(x.podium==='section')return startSection()
+  if(pair?.click(x.podium))return
+  if(x.podium==='poe')return requestAssistant('poe')
+  if(x.podium==='pair')return startPair()
+  if(x.podium==='reveal'||x.podium==='pair-reveal')return seeThrough(!reveal)
+  if(x.podium==='locate'){
+   if(!showLabel)actions.labels()
+   const label=renderer?.nextTag();if(label)inform('标注 · '+label);return
+  }
+  if(wiring&&(x.tab!=null||['flat','space','record','play','compare'].includes(x.act)))stopExercise()
   if(macro&&['flat','home'].includes(x.act))inspectDetail(false)
-  if(gauge?.click(b)||reader?.click(b))return
+  if(gauge?.click(b)||reader?.click(b)||podium?.click(b))return
   if(x.jog!=null)return setValue(angle+Number(x.jog)*increment(course));if(x.reason!=null)return changeReason(+x.reason);if(x.act)return actions[x.act]?.();if(x.align){if(view!=='3d')actions.space();if(x.align==='home')renderer?.reset();else renderer?.align(x.align);return}if(x.stop!=null){setValue(+x.stop);if(window.innerWidth<=900&&q('.l12-playground').getBoundingClientRect().bottom<100)q('.l12-stage-tools').scrollIntoView({block:'start'});return}if(x.tab!=null)return station&&showPanel&&+x.tab===tab?actions.hidePanel():changeTab(+x.tab);if(x.value!=null)return setValue(+x.value);if(x.answer!=null)return answer(+x.answer)
   if(x.recall!=null){gauge?.setRange(record.samples[+x.recall].span||10);setValue(record.samples[+x.recall].value,record.samples[+x.recall].time??0);if(station)actions.hidePanel();return}if(x.drop!=null){record.samples.splice(+x.drop,1);update();renderPanel(true)}
  })
- d.addEventListener('input',e=>{if(e.target.matches('input[type=range]'))setValue(+e.target.value/1000);if(e.target.matches('textarea')){record.note=e.target.value;q('[data-count]').textContent=record.note.length;autoSave()}})
+ d.addEventListener('input',e=>{if(e.target.matches('.l12-axis input[type=range]'))setValue(+e.target.value/1000);if(e.target.matches('.l12-scroll textarea')){record.note=e.target.value;q('[data-count]').textContent=record.note.length;autoSave()}})
  d.addEventListener('keydown',e=>{if(e.isComposing||!row||e.metaKey||e.ctrlKey||e.altKey)return
   if(gauge?.exam){if(e.key==='Enter'&&e.target.matches('.mg-test input')){e.preventDefault();gauge.submit()}return}
-  if(e.target.matches('input[type=range]')&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
+  if(e.target.matches('.l12-axis input[type=range]')&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
    e.preventDefault();setValue(angle+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*increment(course)*(e.shiftKey?5:1));return
   }
   if(e.target.closest('input,textarea,select,[contenteditable]'))return
+  if(e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();focusMode();return}
+  if(guide){if(!e.defaultPrevented&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();guide.shift(e.key==='ArrowLeft'?-1:1)}return}
+  if(section){if(!e.defaultPrevented&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();section.nudge(e.key==='ArrowLeft'?-.01:.01)}return}
+  if(pair){if(e.key===' '&&!e.target.closest('button')){e.preventDefault();pair.toggle()}return}
   if(e.key===' '&&q('[data-act=play]')&&!e.target.closest('button')){e.preventDefault();toggle()}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(e.target.closest('.l12-model'))return;const dir=e.key==='ArrowRight'?1:-1,count=all('.l12-parts [data-value]').length;e.preventDefault();setValue(angle+dir*(count>1?1/(count-1):e.shiftKey?increment(course)*5:increment(course)))}
  })
- return {open,close}
+ function suspend(){if(!row)return;pause();stopSpeech();pair?.stop()}
+ function prepareTeaching(){
+  suspend();reader?.prepare();podium.board.close(false);if(pair)endPair();if(compare)freeze()
+  gauge?.closeSteps();if(gauge?.exam)gauge.finish();if(wiring)stopExercise();if(macro)inspectDetail(false)
+  loupe?.close(false);podium.changeDiagram(false);if(showPanel)actions.hidePanel()
+ }
+ function demonstrate(spec){
+  if(guide)endGuide(false)
+  const previous={angle,phase},token=nonce,from=spec.demo?.from??0,to=spec.demo?.to??1
+  const story=course.mode==='story',book=course.mode==='read',levels=book?3:story?controls.choices.length:0
+  prepareTeaching();podium.focus(true)
+  // Advance the original rig and the original readout together. Time-based
+  // trials spend the final portion running at the selected experimental state.
+  const timeDriven=!!trial,drive=!!renderer?.clock&&view==='3d'
+  let lastValue=-1
+  function step(f){
+   if(token!==nonce)return
+   const u=(timeDriven||drive)?Math.min(1,f/.32):f
+   const v=from+(to-from)*u
+   const next=levels>1?Math.round(v*(levels-1))/(levels-1):snapTo(course,v)
+   if(next!==lastValue){angle=next;lastValue=next;if(timeDriven)trial=group.draw.trial(course.index,angle)}
+   phase=timeDriven?Math.max(0,(f-.32)/.68)*trial.duration:drive?f*4:f
+   sync()
+  }
+  return {ms:timeDriven?3800:book?4200:3100,step,end(ok){
+   if(token!==nonce)return
+   if(!ok)setValue(previous.angle,previous.phase)
+   else if(book)setValue(to)
+   else{proof?.sync(angle,true);sync();autoSave()}
+  }}
+ }
+ function source(){
+  if(!row||!group||!podium||!d.open)return null
+  if(wiring)return {title:course.title,pause:suspend}
+  const token=nonce
+  const step={kind:'lesson',id:course.id,value:angle,view,label:measure(course,row,angle),...(trial?{time:phase}:{}),...(reveal?{reveal:true}:{})}
+  if(renderer&&view==='3d'&&!guide&&!section&&!gauge?.detail){step.camera=renderer.cameraPose;if(!showLabel)step.labels=false}
+  if(gauge?.range)step.meterRange=gauge.range
+  if(pair){
+   const active=pair,config=active.state()
+   step.pair=config;step.label=`A ${measure(course,row,config.a)} · B ${measure(course,row,config.b)}`
+   return {title:course.title+' · 双屏对照',step,question:active.question(),pause:suspend,
+    prepare(){suspend();podium.board.close(false)},observe:active.demonstrate,
+    valid:()=>token===nonce&&d.open&&pair===active,runLabel:'同步运行两组验证'}
+  }
+  if(gauge?.steps)step.showMethod=true
+  if(guide){step.guideIndex=guide.index;step.label=guide.label}
+  if(reader?.follow.mode)step.readingMode=reader.follow.mode
+  if(section){
+   const saved=section
+   return {title:section.name,question:section.question,step:{...step,label:section.label(),slice:section.slice},pause:suspend,prepare:prepareTeaching,observe:section.demonstrate,
+    valid:()=>token===nonce&&d.open&&section===saved,runLabel:view==='3d'?'运行 3D 截面验证':'运行截面验证'}
+  }
+  return {title:course.title,question:predictionFor(course.id,row),step,pause:suspend,prepare:prepareTeaching,observe:demonstrate,
+   valid:()=>token===nonce&&d.open,runLabel:view==='3d'?'运行 3D 实验验证':course.mode==='read'?'回看绘本验证':'运行演示验证'}
+ }
+ teachingSource(d,source)
+ async function present(item,step){
+  await open(item,[item],step.value??initialFor(item),step)
+  if(course!==item||!row||!podium||!d.open)throw Error('课程未能打开，请检查课单')
+  if(step.reveal)seeThrough(true)
+  if(step.pair)startPair(step.pair)
+  if(step.guideIndex!=null)startGuide(step.guideIndex);if(step.slice)startSection(step.slice);if(step.readingMode)reader?.follow.open(step.readingMode);if(step.showMethod)gauge?.openSteps();return d
+ }
+ async function quick(item,mode){
+  const opened=await present(item,{value:mode==='compare'?0:undefined})
+  if(opened!==d||course!==item)return
+  if(mode==='compare')startPair()
+  if(mode==='predict')requestAssistant('poe')
+ }
+ return {open,close,suspend,present,quick}
 }

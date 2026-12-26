@@ -1,4 +1,4 @@
-import { makeModel } from './model3.js'
+import {stationDisplay} from './podium/station-display.js'
 import { stations, initialValues, solve, fixed } from './physics3.js'
 // The same model and physical quantities as the full studio. This dialog owns only the current run.
 export function attachRig(id, pause) {
@@ -82,12 +82,20 @@ export function attachRig(id, pause) {
     $('rigHint').textContent = d.ok(v, r.a, r.b) ? '✓ 挑战完成。' + d.insight : d.hint
   }
   $('leaveRig').onclick = () => dialog.close()
-  dialog.onclose = stop
+  dialog.onclose = () => {
+    stop();cancelAnimationFrame(rebuild);rebuild=0;model?.dispose();model=null
+  }
+  function describe(){
+    $('center').hidden=model.flat
+    $('aside small').textContent=model.flat?'动态图解':'三维探究'
+    $('aside p').textContent=model.flat?'使用参数和时间轴观察变化':d.handle
+  }
   launch.onclick = () => {
     pause()
     dialog.showModal()
     try {
-      model ??= makeModel($('model'), change, () => {})
+      model ??= stationDisplay($('model'), change, () => {},null,describe)
+      describe()
       build()
     } catch {
       dialog.close()

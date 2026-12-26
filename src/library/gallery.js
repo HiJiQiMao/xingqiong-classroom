@@ -1,6 +1,7 @@
 import {createElement,ArrowUpRight,ArrowRight,Search,Rotate3D,RotateCcw,Play,Pause,Box,ChevronRight,MousePointerClick,Layers3,ScanLine} from 'lucide'
 import {esc} from '../offline.js'
 import {normalize} from './course-model.js'
+import {loadCovers} from './covers.js'
 import {bindSearch} from './search.js'
 import {family} from './workshop.js'
 import {models} from './models.js'
@@ -19,8 +20,12 @@ const featured=['physics-42','geoPlus-7','geo-25','physics-12','physics-15','phy
 export function makeGallery(root,units,byId,stations){
  const rigs=units.filter(c=>models[c.id]),projects=[...new Set([...featured.map(k=>byId.get(k)).filter(Boolean),...rigs])]
  const options=['全部','力学','光学','声学','热学','流体','电磁','测量','化学实验','微观结构','地球科学','生命科学','空间几何','经典实验']
+ let gridImages=null,classicImages=null,listing=null,signature=null
  let active='全部',selected=0,release=null,filter='',current=[],savedT=null
- const q=s=>root.querySelector(s),stop=()=>{cancelSearch();release?.();release=null}
+ const q=s=>root.querySelector(s),stop=(temporary=false)=>{
+  cancelSearch();release?.();release=null
+  if(!temporary){classicImages?.();classicImages=null;gridImages?.();gridImages=null;listing=null;signature=null}
+ }
  const heading=()=>{const [id,title,body,tag]=stories[selected];return `<span class="g12-tag">${ico(Box,17)}${tag}实验</span><h1>${esc(title)}</h1><p>${esc(body)}</p><button data-study="${id}" class="g12-enter">进入实验台 ${ico(ArrowRight,17)}</button>`}
  const slideButtons=()=>stories.map(([id,title],i)=>`<button data-spot="${i}" aria-pressed="${i===selected}" title="${title}" aria-label="预览${title}"><img alt="" src="${byId.get(id).poster}"></button>`).join('')
  function page(){return `<section class="g12-labs" aria-label="3D 实验室">
@@ -31,16 +36,25 @@ export function makeGallery(root,units,byId,stations){
  function update(){
   const grid=q('.g12-grid');if(!grid)return
   const legacy=active==='经典实验',words=filter.trim().split(/\s+/).map(normalize).filter(Boolean)
+  const stamp=JSON.stringify([active,...words])
+  if(grid===listing&&signature===stamp)return
+  gridImages?.();listing=grid;signature=stamp
   current=projects.filter(c=>(active==='全部'||family(c)===active)&&words.every(w=>c.keyFull.includes(w)||family(c).includes(w)))
   const region=q('.g12-originals');let classic=0
   region.querySelectorAll('.lab11-card').forEach(el=>{el.hidden=!words.every(w=>normalize(el.textContent).includes(w));if(!el.hidden)classic++})
   const showOriginal=legacy||active==='全部';if(!showOriginal)classic=0
   region.hidden=!classic;grid.hidden=!current.length&&!!classic
   q('[data-available]').textContent=(current.length+classic)+' 项'
-  grid.innerHTML=current.map(c=>`<button class="g12-card" data-study="${c.id}"><span class="g12-still"><img loading="lazy" src="${c.poster}" alt=""><small>${ico(Box,14)}${esc(family(c))}</small></span><strong>${esc(c.title)}${ico(ArrowUpRight,18)}</strong><span>${esc(c.question)}</span></button>`).join('')||(!classic?`<p>没有找到符合条件的实验。<button data-section="全部">清除筛选</button></p>`:'')
+  const cube=ico(Box,14),arrow=ico(ArrowUpRight,18)
+  grid.innerHTML=current.map(c=>`<button class="g12-card" data-study="${c.id}"><span class="g12-still"><img decoding="async" data-cover-id="${c.id}" alt=""><small>${cube}${esc(family(c))}</small></span><strong>${esc(c.title)}${arrow}</strong><span>${esc(c.question)}</span></button>`).join('')||(!classic?`<p>没有找到符合条件的实验。<button data-section="全部">清除筛选</button></p>`:'')
+  gridImages=loadCovers(grid,id=>byId.get(id)?.poster)
   for(const el of root.querySelectorAll('[data-section]'))el.setAttribute('aria-pressed',String(active===el.dataset.section))
  }
- function mount(){const input=q('[data-apparatus]');if(!input)return;filter=input.value;update();preview()}
+ function mount(){
+  const input=q('[data-apparatus]');if(!input)return
+  if(!classicImages)classicImages=loadCovers(q('.g12-originals'),name=>window.media?.[name]||'./covers/'+name,0)
+  filter=input.value;update();preview()
+ }
  function preview(){release?.();release=null;const host=q('.g12-engine');if(!host)return
   const [id,title,,,t0]=stories[selected],c=byId.get(id),button=q('[data-demo=motion]');let v,t=savedT??t0,frame=0,playing=false,last=0,p=0,observer,dir=1
   const refresh=()=>{v?.update(t,p,false);savedT=t}
@@ -59,7 +73,7 @@ export function makeGallery(root,units,byId,stations){
    document.removeEventListener('visibilitychange',schedule)
    v?.dispose();v=null;button.onclick=null;const reset=q('[data-demo=reset]');if(reset)reset.onclick=null}
   const fallback=()=>{clear();host.innerHTML=`<img src="${c.poster}" alt="${title}">`;q('.g12-tools').hidden=true}
-  try{v=createModelView(host,models[id],c,refresh,fallback,value=>{run(false);t=value;refresh()});q('.g12-tools').hidden=false;v.resize();refresh();observer=new ResizeObserver(()=>{v?.resize();refresh()});observer.observe(host)
+  try{v=createModelView(host,models[id],c,refresh,fallback,value=>{run(false);t=value;refresh()});q('.g12-tools').hidden=false;v.resize();refresh();observer=new ResizeObserver(()=>{if(v?.resize())refresh()});observer.observe(host)
    viewObserver=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()})
    viewObserver.observe(host)
    const onDialog=()=>{covered=!!document.querySelector('dialog[open]');schedule()}

@@ -1,0 +1,72 @@
+#folio .pd-paper-actions {display:flex;align-items:center;gap:4px}
+#folio .fBar .pd-paper-actions button,#folio .fAside button[data-podium=pictures]{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#0858bc;background:#ecf5ff;padding-inline:11px;min-width:41px;min-height:40px;white-space:nowrap;border:0}
+#folio .fBar .pd-paper-actions [data-podium=screen]{color:white;background:#0964de}
+#folio .fAside button[data-podium=pictures]{width:100%;min-height:44px;margin:8px 0}
+#folio.pd-teach-paper[open]{display:flex;flex-direction:column;gap:0;overflow:hidden;padding:0;inset:0;margin:0;width:100%;height:100dvh;max-height:none;max-width:none;border-radius:0}
+#folio.pd-teach-paper[open] :is(.fHead,.fAside,.fBar .fMarkup){display:none}
+#folio.pd-teach-paper[open] :is(.fBody,.fMain){display:flex;flex:1;min-height:0;width:100%;max-height:none;height:auto;overflow:hidden;margin:0;border-radius:0}
+/* Keep the original grid formatting context around #sheet. In Chromium,
+   changing its grid ancestor to flex can skip the container-query children. */
+#folio.pd-teach-paper[open] .fBody{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#folio.pd-teach-paper[open] .fMain{flex-direction:column}
+#folio.pd-teach-paper[open] .fBar{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;gap:12px;height:auto;padding:8px 18px;overflow:auto}
+#folio.pd-teach-paper[open] .fBar :is(button,#pageNo){min-height:48px;min-width:48px;font-size:18px}
+#folio.pd-teach-paper[open] .fBar button svg{width:22px;height:22px}
+#folio.pd-teach-paper[open] .paperWell{height:auto;min-height:0;flex:1;overflow:auto;padding-block:12px}
+@media(max-width:1350px){#folio .fBar .pd-paper-actions button span{display:none}#folio .fBar .pd-paper-actions button{padding-inline:6px}}
+@media(max-width:1100px){#folio .fBar{flex-wrap:wrap;height:auto;justify-content:center;gap:6px}#folio .fBar .fMarkup span{display:none}}
+@media(max-width:750px){
+  #folio .fBar .pd-paper-actions{grid-column:auto;margin:0;gap:2px;order:1}
+  #folio .fBar .fMarkup{order:2}#folio .fBar .pd-paper-actions:before{display:none}
+  #folio.pd-teach-paper[open] .fBar{padding:6px 8px;gap:4px;flex-wrap:wrap;justify-content:center}
+  #folio.pd-teach-paper[open] .fBar :is(button,#pageNo){min-height:40px;min-width:36px;font-size:15px;padding:0 5px}
+}
+/* Six lab stations share the same strip, meter and fine transport. */
+#studio .pd-rig-stops,#practicum:not(.pa-expanded) .pa-toolbox [data-pr=task-panel]{display:none}
+#studio.theatre[open] .labScene{min-height:0;min-width:0;display:flex;flex-flow:column;padding:0;background-size:cover;overflow:hidden}
+#studio.theatre[open] .rigScreen{margin:0;flex:1;min-height:0;min-width:0}
+#studio.theatre[open]:not(.teaching) .rigHead,#studio.theatre[open] .labOptions,#studio.theatre[open] .dragTip{display:none}
+#studio.theatre[open]:not(.teaching) .pd-rig-stops{
+  display:flex;order:-1;align-items:center;gap:clamp(7px,1vw,22px);padding:7px 2%;position:relative;z-index:2;flex:none;
+  overflow-x:auto;white-space:nowrap;background:#fbfdff;color:#173451;border-bottom:1px solid #dae5f1;scrollbar-width:thin;
+}
+#studio .pd-rig-stops strong{font-size:clamp(20px,1.5vw,30px);font-weight:660}
+#studio .pd-rig-stops small{font-size:clamp(16px,1.15vw,23px);font-weight:520;color:#4c6581;margin-right:auto}
+#studio .pd-rig-stops button{font-size:clamp(17px,1.25vw,24px);flex:none;font-weight:580;color:#164575;background:#edf4fc;border-radius:14px;min-height:clamp(46px,6.1vh,68px);padding:6px 18px;border:1px solid #d6e5f7}
+#studio .pd-rig-stops button[aria-pressed=true]{background:#0662d7;color:white;border-color:#0662d7;box-shadow:0 2px 7px #1761af24}
+#studio.theatre[open] .rigCaption{position:absolute;z-index:4;bottom:calc(clamp(66px,9vh,102px) + 12px);right:24px;left:auto;display:flex;gap:12px;align-items:center;width:auto;margin:0;padding:0}
+#studio.theatre[open] .liveTime{font-size:clamp(17px,1.35vw,24px);background:#fffffff2;color:#13365b;padding:7px 15px;border:1px solid #c9d9ec;border-radius:14px}
+#studio.theatre[open] .labPlay{min-height:clamp(66px,9vh,102px);flex:none;width:100%;padding:4px 2.2%;gap:clamp(5px,.8vw,15px)}
+#studio.theatre[open] .labPlay :is(button,output){font-size:clamp(16px,1.2vw,23px);min-width:45px;min-height:45px;white-space:nowrap}
+#studio.theatre[open] .labTools{top:49%;left:14px;z-index:16}
+#studio.theatre[open] .labTools button{min-width:49px;min-height:49px}
+#studio.theatre[open] .labTools [data-lab=focus],#studio.theatre .labTools [data-podium=board][aria-pressed=true]{color:white;background:#1066cd}
+#studio[open] .labTools [data-podium=board],#app #tools [data-podium=board]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-inline:0}
+@media(max-width:950px){
+  #studio.theatre[open] .pd-rig-stops small,#studio.theatre[open] .labPlay :is([data-lab=sequence],[data-lab=history],i){display:none}
+  #studio.theatre[open] .labPlay{gap:3px;padding-inline:4px}
+  #studio.theatre[open] .labPlay button{min-width:38px;padding-inline:6px}
+  #studio.theatre[open] .labTools button{min-width:39px;min-height:39px}
+  #studio.theatre[open] .labTools{left:6px}
+  #studio.theatre[open] .pd-rig-stops :is(strong,button){font-size:15px}
+  #studio.theatre[open] .pd-rig-stops button{padding:5px 10px;min-height:40px}
+}
+@media(max-height:570px){
+  #studio.theatre[open] .labTools{max-height:calc(100dvh - 134px);flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+  #studio.theatre[open] .labTools button{flex-shrink:0}
+  #studio.theatre[open] .labPlay{min-height:50px}
+  #studio.theatre[open] .liveTime{font-size:14px;padding:4px 8px}
+  #studio.theatre[open] .rigCaption{bottom:62px}
+}
+/* Manipulative lessons can temporarily reveal the complete challenge panel. */
+#practicum.pa-expanded[open] .pa-top{display:none}
+#practicum.pa-expanded[open] .pa-wrap{margin:0;padding:0;width:100%;max-width:none}
+#practicum.pa-expanded[open] .pa-layout{min-height:100dvh;gap:8px}
+#practicum.pa-expanded[open]:not(.pd-guide-open) .pa-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:100dvh;height:100dvh}
+#practicum.pa-expanded[open]:not(.pd-guide-open) .pa-guide{display:none}
+#practicum.pa-expanded[open]:not(.pd-guide-open) .pa-board{grid-template-rows:minmax(0,1fr) auto;border:0;box-shadow:none;border-radius:0;display:grid}
+#practicum.pa-expanded[open]:not(.pd-guide-open) .pa-board .pa-visual{height:auto;min-height:0;aspect-ratio:auto}
+#practicum.pa-expanded[open] .pa-toolbox{z-index:16;background:#ffffffed}
+#practicum.pa-expanded[open] .pa-toolbox button{min-height:45px;min-width:44px;font-size:16px}
+#practicum.pa-expanded[open] .pa-values strong{font-size:clamp(20px,1.7vw,34px)}
+@media(max-width:750px){#practicum[open] .pa-toolbox{flex-wrap:wrap;max-width:calc(100% - 12px);right:6px;top:5px;padding:2px;gap:1px}#practicum.pa-expanded[open] .pa-toolbox button{padding:4px 6px;font-size:13px;min-width:35px;min-height:39px}}

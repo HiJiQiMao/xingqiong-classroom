@@ -1,0 +1,56 @@
+#lesson12.l12-cinema[open].og-active .pd-steps,#lesson12.l12-cinema[open].og-active .l12-summary [data-podium=guide],#lesson12.l12-cinema[open].og-active .l12-summary [data-act=compare],#lesson12.l12-cinema[open].og-active .pd-head-actions [data-podium=overlay]{display:none!important}
+#lesson12.l12-cinema.og-active[open] .l12-view{grid-template-columns:minmax(0,1fr) clamp(288px,26.5%,540px)}
+#lesson12.l12-cinema.og-active[open] .l12-stage-tools,#lesson12.l12-cinema.og-active[open] .l12-summary{grid-column:1/-1}
+#lesson12.l12-cinema.og-active[open] .l12-playground{grid-column:1}
+#lesson12 .og-controls{grid-row:2;display:flex;align-items:center;gap:10px;padding:0 var(--pd-inset);border-top:1px solid #dce7f7;min-width:0;color:#16334f}
+#lesson12 .og-controls>div{display:flex;flex:1 1 auto;gap:clamp(4px,.8vw,19px);align-items:center;min-width:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#lesson12.l12-cinema[open] :is(.og-controls,.og-copy) button{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:.5em;white-space:nowrap;min-height:var(--pd-touch);min-width:var(--pd-touch);padding:0 1em;font-size:var(--pd-font);font-weight:600;color:#1f476e;background:#f0f5fa;border-radius:13px;border:0}
+#lesson12 .og-controls button i{display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;color:#2268c0;font-size:.86em;font-style:normal;background:#fff}
+#lesson12 .og-controls>div button[aria-pressed=true],#lesson12 .og-controls button[data-guide=next]{background:#0767dc;color:white}
+#lesson12 .og-copy{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.2vh,28px);grid-row:2;grid-column:2;min-height:0;color:#18334a;background:linear-gradient(135deg,#f7fbff,#ecf5ff);border-left:1px solid #dce8f5;padding:clamp(16px,2.18vw,52px);padding-right:clamp(49px,3.5vw,70px)}
+#lesson12 .og-copy>div:first-child{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:nowrap;min-height:0;color:#0866cb;font-size:clamp(17px,1.4vw,31px)}
+#lesson12 .og-copy h2,#lesson12 .og-copy p{margin:0;font-size:clamp(22px,1.82vw,39px);line-height:1.45;color:#102744;letter-spacing:-.017em;font-weight:630;text-wrap:pretty}
+#lesson12 .og-copy p{font-size:clamp(17px,1.42vw,34px);color:#34597e;font-weight:480;line-height:1.62;margin-top:.9em}
+#lesson12 .og-copy .og-prompt{min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#lesson12 .og-copy button[data-guide=why]{align-self:flex-start;color:#0759ba;background:#fff;border:1px solid #cbdff5;box-shadow:0 4px 10px #21529b06}
+#lesson12 .og-copy button[data-guide=collapse]{display:none}
+@media(max-width:1050px){
+ #lesson12.l12-cinema[open] .og-controls button{padding:0 10px}
+ #lesson12 .og-controls [data-guide=close] span{display:none}
+ #lesson12 .og-copy h2{font-size:21px}
+}
+@media(max-width:880px) and (min-height:541px){
+ #lesson12.l12-cinema.og-active[open] .l12-view{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--pd-nav) minmax(0,1fr) auto var(--pd-caption)}
+ #lesson12.l12-cinema.og-active[open] .l12-summary{grid-row:4}
+ #lesson12 .og-copy{grid-column:1;grid-row:3;display:grid;grid-template-rows:auto auto;grid-template-columns:1fr auto;gap:4px;padding:6px 15px;max-height:29vh;border-top:1px solid #dce7f7}
+ #lesson12 .og-copy>div:first-child{justify-content:flex-start;flex-direction:row-reverse;justify-self:start}
+ #lesson12 .og-copy button[data-guide=collapse]{display:flex;padding:0;background:none}
+ #lesson12 .og-copy [data-guide=why]{grid-row:1;grid-column:2;min-height:40px}
+ #lesson12 .og-copy .og-prompt{grid-column:1/-1;grid-row:2}
+ #lesson12 .og-copy h2{font-size:clamp(17px,3vw,24px)}
+ #lesson12 .og-copy p{font-size:clamp(16px,2.3vw,22px);margin-top:.3em}
+ #lesson12 .og-copy.og-folded :is(.og-prompt,button[data-guide=why]){display:none}
+ #lesson12.l12-cinema[open].og-active .l12-view>.l12-model-tools:not([hidden]){left:8px;top:calc(10px + var(--pd-nav));transform:none;flex-direction:row}
+ #lesson12.og-active .l12-model-tools .w12-orient{display:none}
+ #lesson12 .og-controls{gap:5px}
+ #lesson12 .og-controls button i{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lesson12.l12-cinema.og-active[open] .l12-view{grid-template-columns:minmax(0,1fr) clamp(200px,31vw,360px)}
+ #lesson12 .og-copy{gap:4px;padding:8px 42px 8px 10px}
+ #lesson12 .og-copy>div:first-child{font-size:14px}
+ #lesson12 .og-copy h2,#lesson12 .og-copy p{font-size:16px;line-height:1.42}
+ #lesson12 .og-controls button i{display:none}
+}
+#lesson12.l12-cinema[open].og-active [data-guide=next],#lesson12.l12-cinema[open].og-active .og-controls [data-guide][aria-pressed=true],#lesson12.l12-cinema[open] .l12-summary button[aria-pressed=true],#lesson12.l12-cinema[open] .l12-summary button[aria-pressed=true] span{color:#fff;background:#0766db}
+#lesson12.l12-cinema[open].og-active [data-guide=why]{color:#0759ba;background:#fff;border:1px solid #cbdff5}
+#lesson12.l12-cinema[open].og-active [data-guide=collapse]{display:none}
+@media(min-width:881px),(max-height:540px) and (orientation:landscape){
+ #lesson12.l12-cinema[open].og-active .l12-view[data-view='3d'] .l12-playground{width:calc(100% - 54px);margin-left:54px}
+}
+@media(max-width:880px) and (min-height:541px){
+ #lesson12.l12-cinema[open].og-active [data-guide=collapse]{display:flex;padding:0}
+ #lesson12.l12-cinema[open].og-active .l12-model-tools .w12-orient{display:none}
+ #lesson12.l12-cinema[open].og-active .og-copy.og-folded [data-guide=why]{display:none}
+ #lesson12.l12-cinema[open].og-active .og-controls button{padding:0 10px}
+}

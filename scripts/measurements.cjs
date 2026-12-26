@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
 const flat=!!process.env.NO_GL,single=!!process.env.SINGLE
-const site=path.resolve(process.env.SITE_TEST||'dist'),dir=path.resolve(process.env.CHECKS||'test-results/measurements'),home=pathToFileURL(path.join(site,single?'星穹课堂 1.0.html':'index.html')).href
+const site=path.resolve(process.env.SITE_TEST||'dist'),dir=path.resolve(process.env.CHECKS||'test-results/measurements'),home=pathToFileURL(path.join(site,single?'星穹课堂 2.0.html':'index.html')).href
 const width=+(process.env.WIDTH||1440),height=+(process.env.HEIGHT||900),report={flat,single,errors:[],practice:0,scales:0,ranges:0}
 fs.mkdirSync(dir,{recursive:true});(async()=>{
  const {scaleReading}=await import('../src/library/rigs/scales.js')

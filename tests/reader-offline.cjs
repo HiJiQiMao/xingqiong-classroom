@@ -2,7 +2,7 @@
 const {chromium}=require('playwright')
 const {strict:assert}=require('node:assert')
 const path=require('node:path'), {pathToFileURL}=require('node:url')
-const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html')
+const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
 const channel=process.env.CHANNEL||'chrome'
 async function run(){
  const browser=await chromium.launch({channel,args:['--mute-audio','--enable-unsafe-swiftshader']})
@@ -19,7 +19,11 @@ async function run(){
    HTMLMediaElement.prototype.play=function(){
     const track={src:this.src,rate:this.playbackRate}
     played.push(track)
-    this.addEventListener('playing',()=>track.started=true,{once:true})
+    this.addEventListener('playing',()=>{
+     track.started=true
+     const active=document.querySelector('#lesson12 [data-sentence].speaking')
+     track.sentence=active?.getClientRects().length?active.dataset.sentence:null
+    },{once:true})
     this.addEventListener('ended',()=>{track.time=this.currentTime},{capture:true,once:true})
     return play.call(this)
    }
@@ -52,14 +56,17 @@ async function run(){
    return [books.length,byText.size,Math.round(seconds)]
   })
   assert.deepEqual(decoded.slice(0,2),[20,299])
-  const waitEnd=n=>page.waitForFunction(n=>played.length===n&&played.at(-1).time>0,n,{timeout:12000}).catch(async error=>{
-   console.log(await page.evaluate(()=>({calls:played.map(({time,rate,started})=>({time,rate,started})),synthLookups})))
+  const diagnostic=async error=>{
+   console.log(await page.evaluate(()=>({calls:played.map(({time,rate,started,sentence})=>({time,rate,started,sentence})),synthLookups,
+    label:document.querySelector('#lesson12 [data-act=speak]')?.getAttribute('aria-label'),notice:document.querySelector('.l12-notice')?.textContent})))
    throw error
-  })
+  }
+  const waitEnd=n=>page.waitForFunction(n=>played.length===n&&played.at(-1).time>0,n,{timeout:12000}).catch(diagnostic)
   await click('[data-act=speak]')
-  await get('[data-sentence="0"].speaking').waitFor()
-  await get('[data-sentence="1"].speaking').waitFor({timeout:9000})
+  await get('[data-sentence="0"].speaking').waitFor().catch(diagnostic)
+  await get('[data-sentence="1"].speaking').waitFor({timeout:9000}).catch(diagnostic)
   await waitEnd(2)
+  assert.deepEqual(await page.evaluate(()=>played.map(track=>track.sentence)),['0','1'])
   assert(await page.evaluate(()=>[...document.querySelectorAll('#lesson12 [data-sentence]')].every((el,i)=>played[i].src===cues[0][el.textContent])))
   await click('[data-act=slow]');await click('.r12-points [data-spot="0"]');await waitEnd(3)
   assert(await page.evaluate(()=>played[2].src===cues[0].gym&&Math.abs(played[2].rate-.78)<.01))

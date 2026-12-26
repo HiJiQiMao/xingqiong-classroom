@@ -144,7 +144,7 @@ function makeDNA(root) {
         const letter = sequence[j]
         const pair = pairs[Number('CG'.includes(letter))]
         const first = Number('TC'.includes(letter))
-        mesh.setColorAt(j, new T.Color(show ? pair[(k+first)%2] : natural[k]))
+        mesh.setColorAt(j, new T.Color(show ? pair[(k+first)%2] : 0xffffff))
       }
       mesh.instanceColor.needsUpdate = true
     })
@@ -156,74 +156,139 @@ function makeDNA(root) {
   )
   return strand
 }
+// A regular tetrahedron. The four equal peripheral atoms are distinguished
+// from the central one by the material, not by an arbitrary colour per bond.
 function molecule(root) {
   const world = new T.Group()
   root.add(world)
-  world.rotation.set(0.18, -0.28, 0.24)
-  const core = new T.Mesh(
-    new T.SphereGeometry(0.24, 36, 24),
-    new T.MeshStandardMaterial({ color: 0x89a8ff, roughness: 0.2, metalness: 0.42, emissive: 0x182d78, emissiveIntensity: 0.35 }),
-  )
-  world.add(core)
-  const points = [
-    new T.Vector3(0, 0.76, 0),
-    new T.Vector3(0.67, -0.26, 0.08),
-    new T.Vector3(-0.33, -0.26, 0.59),
-    new T.Vector3(-0.33, -0.26, -0.59),
-  ]
-  const colors = [0xffb66e, 0x68e0d1, 0xb58cff, 0xff8fa8]
-  points.forEach((point, i) => {
-    beam(world, new T.Vector3(0, 0, 0), point, 0.034, colors[i], 0.9)
-    mark(world, point, 0.16, colors[i], 0.98)
-    mark(world, point, 0.205, colors[i], 0.15)
-  })
-  const shell = new T.Mesh(
-    new T.TorusGeometry(0.98, 0.008, 8, 96),
-    new T.MeshBasicMaterial({ color: 0x8edcff, transparent: true, opacity: 0.28 }),
-  )
-  shell.rotation.set(0.3, 0.42, 0)
-  world.add(shell)
-  world.userData.inspect = (show) => {
-    shell.material.opacity = show ? 0.72 : 0.28
-    world.children.forEach((child) => {
-      if (child.isMesh && child.geometry.type === 'CylinderGeometry') child.material.emissive?.set(show ? 0x265bd0 : 0x000000)
+  world.rotation.set(0.19, -0.32, 0.26)
+  const origin = new T.Vector3()
+  const points = [[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(p => new T.Vector3(...p).setLength(.87))
+  const sphere = new T.SphereGeometry(1, 54, 36)
+  // The preview uses analytical studio reflections. No environment texture
+  // needs to be downloaded, convolved, or held by a second renderer.
+  function porcelain(dark) {
+    return new T.ShaderMaterial({
+      vertexShader: vertex,
+      uniforms: { base: { value: dark ? new T.Vector3(.06,.19,.56) : new T.Vector3(.64,.84,.98) } },
+      fragmentShader: `
+        varying vec3 normalEye;
+        uniform vec3 base;
+        void main(){
+          vec3 n = normalize(normalEye);
+          float light = dot(n, normalize(vec3(-.54,.68,.60)));
+          float edge = pow(max(0.,1.-n.z), 2.3);
+          vec3 shade = base * (.60 + .46 * light) + vec3(.03,.07,.14);
+          shade += vec3(.10,.24,.40) * pow(max(0.,dot(n,normalize(vec3(.67,-.55,.41)))),7.);
+          shade += vec3(.73,.91,1.) * edge * .65;
+          vec3 reflectDir = reflect(vec3(0.,0.,-1.), n);
+          vec2 key = (reflectDir.xy - vec2(-.48,.67)) * vec2(.78,1.95);
+          float softbox = (1.-smoothstep(.16,.235,length(key))) * smoothstep(.13,.42,reflectDir.z);
+          float rim = pow(max(0.,dot(n,normalize(vec3(.7,.45,-.16)))),5.);
+          shade += .18 * pow(max(0.,light),10.) + vec3(.63,.81,1.) * rim;
+          gl_FragColor = vec4(mix(shade,vec3(1.),.88*softbox),1.);
+        }`,
     })
   }
+  const core = new T.Mesh(sphere, porcelain(true))
+  core.scale.setScalar(.294)
+  world.add(core)
+  const pearl = porcelain(false)
+  for (const p of points) {
+    const atom = new T.Mesh(sphere, pearl)
+    atom.scale.setScalar(.218)
+    atom.position.copy(p)
+    world.add(atom)
+    beam(world,origin,p,.056,0xb8d5f6)
+  }
+  const guides = new T.Group()
+  guides.visible = false
+  world.add(guides)
+  const edges = []
+  for (const [i,a] of points.entries()) for (const b of points.slice(i+1)) edges.push(a,b)
+  const outline = new T.LineSegments(new T.BufferGeometry().setFromPoints(edges),
+    new T.LineDashedMaterial({color:0x1a5e9e,dashSize:.043,gapSize:.032,transparent:true,opacity:.7}))
+  outline.computeLineDistances()
+  guides.add(outline)
+  const arc = Array.from({length:49},(_,i)=>points[0].clone().lerp(points[3],i/48).setLength(.46))
+  guides.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(arc),50,.014,10,false),new T.MeshBasicMaterial({color:0xed8722})))
+  world.userData.inspect = on => { guides.visible=on }
   return world
 }
+
+// Three travelling transverse waves. Each frame only advances the common
+// phase uniform. The tubes, reference dots and translucent traces use the same
+// equation, so a marker always stays on its wave during a rotation or pause.
 function waveField(root) {
   const world = new T.Group()
+  world.rotation.set(.39,-.45,.04,'YXZ')
   root.add(world)
-  world.rotation.set(-0.12, 0.28, -0.2)
-  const colors = [0x6fd9ff, 0xb38cff, 0x7af5d2]
-  colors.forEach((color, row) => {
-    const points = []
-    for (let i = 0; i <= 100; i++) {
-      const x = -1.42 + (i / 100) * 2.84
-      const y = Math.sin(i * 0.18 + row * 1.35) * (0.23 + row * 0.035)
-      points.push(new T.Vector3(x, y + (row - 1) * 0.36, 0))
-    }
-    const line = new T.Line(
-      new T.BufferGeometry().setFromPoints(points),
-      new T.LineBasicMaterial({ color, transparent: true, opacity: 0.88 }),
-    )
-    world.add(line)
-    for (let i = 8; i < 100; i += 16) mark(world, points[i], 0.026, color, 0.9)
+  const clock={value:0}, focus={value:0}
+  const tube = new T.PlaneGeometry(1,1,164,12)
+  const trace = new T.PlaneGeometry(1,1,164,1)
+  const guides = new T.Group()
+  world.add(guides)
+  guides.visible=false
+  const grid=[]
+  for(let i=-6;i<=6;i++)grid.push(new T.Vector3(i*.25,-.45,-.72),new T.Vector3(i*.25,.45,-.72))
+  for(let j=-3;j<=3;j++)grid.push(new T.Vector3(-1.5,j*.15,-.72),new T.Vector3(1.5,j*.15,-.72))
+  guides.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(grid),new T.LineBasicMaterial({color:0x286089,transparent:true,opacity:.4})))
+  const rows=[[.04,.57,.65],[.10,.33,.86],[.43,.29,.89]]
+  rows.forEach((rgb,row)=>{
+    const depth=(row-1)*.64, amplitude=.37-row*.055
+    const uniforms={clock,focus,ink:{value:new T.Vector3(...rgb)},depth:{value:depth},amp:{value:amplitude},offset:{value:row*1.35}}
+    const move=`
+      uniform float clock, offset, amp, depth;
+      varying vec3 N;
+      varying float fade;
+      void main(){
+        float x=3.*position.x;
+        float phase=6.2831853*x+offset-clock;
+        float y=amp*sin(phase);
+        vec3 middle=vec3(x,y,depth);
+        float a=uv.y*6.2831853;
+        vec3 normal=normalize(vec3(-amp*6.2831853*cos(phase),1.,0.))*cos(a)+vec3(0.,0.,sin(a));
+        N=normalMatrix*normal;
+        fade=uv.y;
+        #ifdef SHEET
+          middle.y *= fade;
+        #else
+          middle += .021*normal;
+        #endif
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(middle,1.);
+      }`
+    const line = new T.Mesh(tube,new T.ShaderMaterial({uniforms,vertexShader:move,side:T.DoubleSide,fragmentShader:`
+      varying vec3 N;
+      uniform vec3 ink;
+      void main(){
+        vec3 n=normalize(N);
+        float sun=max(0.,dot(n,normalize(vec3(-.36,.61,.7))));
+        vec3 color=ink*(.7+.49*sun)+vec3(.13,.17,.20)*pow(max(0.,1.-abs(n.z)),2.);
+        gl_FragColor=vec4(color+.52*pow(sun,16.),1.);
+      }`}))
+    const curtain = new T.Mesh(trace,new T.ShaderMaterial({uniforms,vertexShader:move,defines:{SHEET:1},side:T.DoubleSide,transparent:true,depthWrite:false,fragmentShader:`
+      varying float fade;
+      uniform vec3 ink;
+      uniform float focus;
+      void main(){gl_FragColor=vec4(ink,(.04+.32*fade*fade)*(1.-.55*focus));}` }))
+    // Vertex positions span three units after the GPU deformation.
+    line.frustumCulled=curtain.frustumCulled=false
+    world.add(line,curtain)
+    const guide = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-1.5,0,depth),new T.Vector3(1.5,0,depth)]),
+      new T.LineBasicMaterial({color:0x477ca9,transparent:true,opacity:.45}))
+    world.add(guide)
+    const bead=mark(world,new T.Vector3(0,0,depth),.056,0xffab31)
+    bead.userData.update=t=>{bead.position.y=amplitude*Math.sin(row*1.35-t)}
   })
-  const grid = new T.Mesh(
-    new T.PlaneGeometry(3.1, 1.9, 12, 8),
-    new T.MeshBasicMaterial({ color: 0x31577e, wireframe: true, transparent: true, opacity: 0.16 }),
-  )
-  grid.position.z = -0.16
-  world.add(grid)
-  world.userData.inspect = (show) => {
-    world.children.forEach((child) => {
-      if (child.isLine) child.material.opacity = show ? 1 : 0.72
-      if (child.isMesh && child.geometry.type === 'PlaneGeometry') child.material.opacity = show ? 0.35 : 0.16
-    })
+  const markers=world.children.filter(item=>item.userData.update)
+  world.userData.update=phase=>{
+    clock.value=phase*1.6
+    for(const m of markers)m.userData.update(clock.value)
   }
+  world.userData.inspect=on=>{guides.visible=on;focus.value=Number(on)}
   return world
 }
+
 function saturn(root, map) {
   const world = new T.Group()
   root.add(world)
@@ -238,16 +303,16 @@ function saturn(root, map) {
   const bands = new Uint8Array(512 * 4)
   for (let i = 0; i < 512; i++) {
     const r = i / 512
-    const c = 0.87 + 0.08 * Math.cos(66 * r) + 0.045 * Math.sin(152 * r) + 0.04 * Math.sin(1502 * r)
+    const c = 0.74 + 0.12 * Math.cos(66 * r) + 0.045 * Math.sin(152 * r) + 0.04 * Math.sin(1502 * r)
     const alpha =
       r < 0.21
-        ? 0.27
+        ? 0.42
         : r > 0.66 && r < 0.711
           ? 0.045
           : r > 0.92 && r < 0.938
             ? 0.26
             : r > 0.71
-              ? 0.7
+              ? 0.85
               : 0.995
     bands.set([247 * c, 224 * c, 193 * c, alpha * 250], i * 4)
   }
@@ -271,7 +336,7 @@ function saturn(root, map) {
   return planet
 }
 
-export function createShowcase(el, initial) {
+export function createShowcase(el, initial, onLost) {
   let renderer
   try {
     renderer = createRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
@@ -287,7 +352,10 @@ export function createShowcase(el, initial) {
   el.append(canvas)
   const materialMaps = new Set(),
     groups = new Map()
-  const loader = new T.TextureLoader()
+  const standby=el.querySelector('.sq-standby')
+  const manager=new T.LoadingManager()
+  const loader = new T.TextureLoader(manager)
+  manager.onLoad=()=>{if(!disposed)request()}
   function load(file, color = false) {
     const map = loader.load(window.textures?.[file] || './assets/' + file, request)
     if (color) map.colorSpace = T.SRGBColorSpace
@@ -438,7 +506,7 @@ export function createShowcase(el, initial) {
     model.position.set(driftX * 0.034, driftY * -0.021, 0)
     // Fit the projected vertical radius of tilted orbits before applying manual zoom.
     const pitch = model.rotation.x
-    let radius = 1
+    let radius = id==='molecules' ? 1.09 : 1
     if (id === 'earth')
       radius = inspection ? 1.19 :
         1.72 * Math.hypot(0.286 * Math.cos(pitch), 0.287 * Math.cos(pitch) + 0.954 * Math.sin(pitch)) +
@@ -446,13 +514,15 @@ export function createShowcase(el, initial) {
     if (id === 'planets')
       radius = 1.68 * Math.hypot(Math.sin(0.32) * Math.cos(pitch + 0.37), Math.sin(pitch + 0.37))
     model.scale.setScalar(zoom * Math.min(1, (camera.top - 0.055) / radius))
-    spin.rotation.y = base + angle + current.phase * (id === 'dna' ? 0.38 : 0.048)
+    spin.rotation.y = base + angle + (id==='waves' ? .12*Math.sin(current.phase*.41) : current.phase * (id === 'dna' ? 0.38 : 0.048))
+    spin.userData.update?.(current.phase)
     if (moon) {
       spin.material.uniforms.shift.value = current.phase * .00074
       moon.position.copy(ring.point(0.055 + current.phase * 0.045))
       moon.rotation.y = current.phase * 0.06
     }
     renderer.render(scene, camera)
+    if(standby?.isConnected&&(id!=='earth'||['land','clouds','lights'].every(k=>spin.material.uniforms[k].value.image)))standby.remove()
     if (playing) request()
   }
   function resize() {
@@ -461,7 +531,7 @@ export function createShowcase(el, initial) {
     if (!w || !h) return
     // On a tall phone the subject fills the width. The orbit can extend beyond the edges.
     const expanded = hero.classList.contains('expanded')
-    const extent = expanded ? { earth: 1.15, dna: 1.48, planets: 1.69 }[current.id] : 1.87
+    const extent = expanded ? { earth: 1.84, dna: 1.58, planets: 1.79, molecules: 1.18, waves: 1.83 }[current.id] : 1.87
     const v = Math.max(1.16, (extent * h) / w)
     camera.top = v
     camera.bottom = -v
@@ -539,6 +609,12 @@ export function createShowcase(el, initial) {
     e.preventDefault()
     adjust(-Math.sign(e.deltaY) * 0.08)
   }
+  function lost() {
+    // The desk may be visible again long before the GPU becomes available.
+    // The next navigation will retry WebGL with a fresh context.
+    if (!disposed && el.isConnected) onLost?.()
+  }
+  canvas.addEventListener('webglcontextlost',lost)
   select(initial)
   return {
     select,
@@ -553,12 +629,18 @@ export function createShowcase(el, initial) {
       request()
     },
     dispose() {
+      if (disposed) return
       disposed = true
+      canvas.removeEventListener('webglcontextlost',lost)
+      el.onpointerdown=el.onlostpointercapture=el.onpointermove=el.onkeydown=el.onwheel=null
+      pointers.clear()
       cancelAnimationFrame(frame)
       sizing.disconnect()
       observer.disconnect()
       document.removeEventListener('visibilitychange', request)
       dialogs.disconnect()
+      manager.onLoad=undefined
+      hero.onpointermove=hero.onpointerleave=null
       scene.traverse((o) => {
         if (o.isInstancedMesh) o.dispose()
         o.geometry?.dispose()
@@ -567,7 +649,7 @@ export function createShowcase(el, initial) {
       })
       materialMaps.forEach((m) => m.dispose())
       renderer.dispose()
-      renderer.forceContextLoss()
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss()
       canvas.remove()
     },
   }

@@ -1,119 +1,266 @@
-import { createRenderer } from '../webgl.js'
 import {comparisonRows} from './frame-bounds.js'
-import {daylight,placeLights,ink} from './daylight.js'
-import {T,kit,clamp,point,TAU} from './rigs/kit.js'
-let pool,environment
-const shared=()=>{
- if(pool&&!pool.getContext().isContextLost())return pool
- pool=createRenderer({alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false})
- pool.setClearColor(0,0);pool.toneMapping=T.ACESFilmicToneMapping;pool.toneMappingExposure=.99
- environment=daylight(pool);return pool
-}
+import {T,clamp,point} from './rigs/kit.js'
+import {acquireStudio} from './renderer-lease.js'
+import {specimen} from './specimen.js'
+import {splitRects,viewBetween,pointerSession} from './view-geometry.js'
+import {annotate} from './annotations.js'
+
 export function createModelView(host,spec,course,request,fallback,setValue,art={}){
- const renderer=shared(),web=renderer.domElement,overlay=document.createElement('canvas'),ctx=overlay.getContext('2d')
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,3,-3,.01,160),base=new T.Group(),lab=kit(base)
- lab.art=art
- scene.add(base);scene.environment=environment;scene.environmentIntensity=.78
- let lens=false,span=10,current=0,elapsed=0,labels=true,disposed=false,instance
- lab.invalidate=()=>{if(!disposed)request()}
- try{instance=spec(lab,course)}catch(e){lab.dispose();throw e}
- const releaseLighting=placeLights(renderer,scene,base,course)
- const home=instance.pose||[.34,.34,1],center=point(...(instance.center||[0,0,0])),[sizeX,sizeY]=instance.size||[10,5.9]
- let [azimuth,pitch,mag=1]=home,px=1,W=0,H=0,frame=0,moved=false,mouseStart=null,initialPinch=0
- const pointers=new Map(),ray=new T.Raycaster(),abort=new AbortController(),opts={signal:abort.signal}
- web.tabIndex=0;web.setAttribute('role','group');web.setAttribute('aria-label',course.title+'。拖动或用方向键旋转，按加减键缩放，按 0 恢复视角。')
- overlay.className='l12-annotate';overlay.style.pointerEvents='none';overlay.setAttribute('aria-hidden','true');host.replaceChildren(web,overlay)
- function schedule(){if(!frame&&!disposed)frame=requestAnimationFrame(()=>{frame=0;if(!disposed)request()})}
- function project(){
-  const detail=lens&&instance.detail
-  const target=detail?point(detail[0],detail[1],0):center
-  const r=W/H,v=detail?Math.max(detail[3],detail[2]/r):Math.max(sizeY,sizeX/r)/mag;camera.left=-v*r*.5;camera.right=v*r*.5;camera.bottom=-v*.5;camera.top=v*.5;camera.updateProjectionMatrix()
-  if(detail){camera.position.copy(target).add(point(0,0,22));camera.lookAt(target);camera.updateMatrixWorld();return}
-  const cp=Math.cos(pitch);camera.position.set(22*Math.sin(azimuth)*cp,22*Math.sin(pitch),22*Math.cos(azimuth)*cp).add(center);camera.lookAt(center);camera.updateMatrixWorld()}
- function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2,2200/Math.max(1,w));if(w<2||h<2||W===w&&H===h&&px===ratio)return
-  W=w;H=h;px=ratio;renderer.setPixelRatio(px);renderer.setSize(W,H,false);overlay.width=Math.round(W*px);overlay.height=Math.round(H*px);project()}
- function annotate(){
-  ctx.setTransform(px,0,0,px,0,0);ctx.clearRect(0,0,W,H);if(!labels||lens||!lab.tags.length)return
-  const scale=Math.min(1.3,Math.max(.8,Math.min(W/780,H/440))),boxes=[],fs=Math.max(11,14*scale),step=fs+12
-  ctx.font=`550 ${fs}px -apple-system, "PingFang SC", sans-serif`;ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineCap='round'
-  for(const entry of lab.tags){
-   if(!entry.visible||!entry.text||(W<520&&entry.category==='detail'))continue
-   const p=entry.anchor.getWorldPosition(point()).project(camera),x=(p.x*.5+.5)*W,y=(.5-p.y*.5)*H
-   if(x<0||x>W||y<0||y>H||Math.abs(p.z)>1)continue
-   const [dx,dy]=entry.offset,unit=Math.min(W/10,H/6),text=String(entry.text),w=Math.min(W-14,ctx.measureText(text).width+fs*1.4),h=step
-   const centerX=clamp(x+dx*unit,w/2+6,W-w/2-6);let centerY=clamp(y-dy*unit,h/2+5,H-h/2-5),placed=false
-   for(let index=0;index<11;index++){
-    const cy=centerY+Math.ceil(index/2)*(index%2?1:-1)*(step+5)
-    if(cy<h/2+3||cy>H-h/2-3)continue
-    if(!boxes.some(b=>Math.abs(b.cx-centerX)<(b.w+w)/2+6&&Math.abs(b.cy-cy)<step+4)){centerY=cy;placed=true;break}
-   }
-   if(!placed)continue
-   boxes.push({cx:centerX,cy:centerY,w,x,y,text,color:ink(entry.color)})
+  const lease=acquireStudio(),{renderer}=lease,web=renderer.domElement
+  const overlay=document.createElement('canvas'),ctx=overlay.getContext('2d')
+  let disposed=false,primary,second=null,frame=0,animation=0
+  const invalidate=()=>{if(!disposed)request()}
+  const build=()=>specimen(lease,spec,course,art,invalidate)
+  try{primary=build()}catch(error){lease.release(true);throw error}
+  let {lab,instance}=primary,parked=null
+  const camera=new T.OrthographicCamera(-5,5,3,-3,.01,160)
+  let home=instance.pose||[.34,.34,1],center=point(...(instance.center||[0,0,0])),[sizeX,sizeY]=instance.size||[10,5.9]
+  let [azimuth,pitch,mag=1]=home,px=1,width=0,height=0,rects=[],dragging=null,editing=null
+  let lens=false,span=10,current=0,elapsed=0,labels=true,peerValue=0,peerTime=0,peerChange
+  let highlight=-1,targets=[],teaching=false
+  const pointers=pointerSession(),ray=new T.Raycaster(),abort=new AbortController(),opts={signal:abort.signal}
+  web.tabIndex=0;web.dataset.highlight='-1';web.dataset.views='1';web.setAttribute('role','group')
+  web.setAttribute('aria-label',course.title+'。拖动或用方向键旋转，双指或加减键缩放，按 0 复位。点标注高亮，按 Esc 取消高亮。')
+  overlay.className='l12-annotate';overlay.style.pointerEvents='none';overlay.setAttribute('aria-hidden','true');host.replaceChildren(web,overlay)
+  function schedule(){if(!frame&&!disposed)frame=requestAnimationFrame(()=>{frame=0;invalidate()})}
+  function project(rect){
+    const detail=lens&&instance.detail,target=detail?point(detail[0],detail[1],0):center
+    const r=rect.width/rect.height,v=detail?Math.max(detail[3],detail[2]/r):Math.max(sizeY,sizeX/r)/mag
+    camera.left=-v*r*.5;camera.right=v*r*.5;camera.bottom=-v*.5;camera.top=v*.5;camera.updateProjectionMatrix()
+    if(detail)camera.position.copy(target).add(point(0,0,22))
+    else{
+      const cp=Math.cos(pitch)
+      camera.position.set(22*Math.sin(azimuth)*cp,22*Math.sin(pitch),22*Math.cos(azimuth)*cp).add(center)
+    }
+    camera.lookAt(target);camera.updateMatrixWorld()
   }
-  for(const {x,y,cx,cy,color}of boxes){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,cy);ctx.strokeStyle=color+'a8';ctx.lineWidth=1.15;ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,2.35*scale,0,TAU);ctx.fill()}
-  for(const {cx,cy,w,text,color}of boxes){ctx.beginPath();ctx.roundRect(cx-w/2,cy-step/2,w,step,8);ctx.shadowColor='#1c518b24';ctx.shadowBlur=9;ctx.shadowOffsetY=2;ctx.fillStyle='#ffffffef';ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle=color+'32';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=color;ctx.fillText(text,cx,cy+.6,w-8)}
- }
- function update(t,phase,show){current=t;elapsed=phase;labels=show;if(!W||!H)resize();const value=instance.update(t,phase,show&&!lens,span);if(W&&H){project();renderer.render(scene,camera);if(instance.wiring?.pins){ctx.clearRect(0,0,overlay.width,overlay.height);instance.wiring.pins(instance.wiring.nodes.map(node=>{const p=node.clone().project(camera);return [(p.x*.5+.5)*W,(.5-p.y*.5)*H]}))}else annotate()}return value}
- function changeZoom(v){if(lens)return;mag=clamp(v,.56,2.8);schedule()}
- function zoom(f){changeZoom(mag*f)}
- function reset(){[azimuth,pitch,mag=1]=home;schedule()}
- function align(mode){azimuth=mode==='side'?Math.PI/2:0;pitch=mode==='top'?Math.PI/2-.00001:0;mag=1;schedule()}
- function rotate(dx,dy){if(lens)return;azimuth-=dx*5/Math.max(330,W);pitch=clamp(pitch+dy*3.3/Math.max(300,H),-1.52,1.52);schedule()}
- const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
- let dragging=null
- function cast(e){const b=web.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)}
- function pick(items){if(!items.length)return null
-  for(const hit of ray.intersectObjects(items.map(o=>o.object),true)){
-   let node=hit.object,choice=null,visible=true
-   while(node){if(!node.visible)visible=false;choice=choice??items.find(h=>h.object===node);node=node.parent}
-   if(visible&&choice)return {hit,item:choice}
-  }return null
- }
- const setGrip=(e)=>{
-  cast(e);if(instance.wiring?.pins)return null;const hit=pick(lab.grips);if(!hit)return null
-  const normal=hit.item.normal==='screen'?ray.ray.direction.clone():point(...hit.item.normal).normalize()
-  if(Math.abs(ray.ray.direction.dot(normal))<.08)return null
-  const plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,hit.hit.point)
-  // Screen-relative grips must remain vertical or horizontal after a change
-  // of camera angle. Other grips still receive the full world-space vector.
-  const memo={normal}
-  if(hit.item.normal==='screen'){
-   memo.up=point(0,1,0).applyQuaternion(camera.quaternion)
-   memo.right=point(1,0,0).applyQuaternion(camera.quaternion)
+  function resize(){
+    if(disposed)return
+    const w=host.clientWidth,h=host.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2,2200/Math.max(1,w))
+    const large=!!host.closest('.l12-cinema')
+    if(w<2||h<2)return false
+    const changed=width!==w||height!==h||px!==ratio
+    if(!changed&&teaching===large&&rects.length===(second?2:1))return false
+    teaching=large
+    if(changed){
+      width=w;height=h;px=ratio
+      // Set both dimensions and DPR together. Setting the ratio first would
+      // also allocate the previous lesson's framebuffer at the new ratio.
+      renderer.setDrawingBufferSize(w,h,px)
+      overlay.width=web.width;overlay.height=web.height
+    }
+    rects=splitRects(w,h,!!second);project(rects[0]);return true
   }
-  return {plane,target:hit.item,initial:current,origin:hit.hit.point.clone(),memo}
- }
- const hover=e=>{if(e.pointerType==='touch')return;if(instance.wiring?.pins){web.style.cursor='grab';web.title='拖动旋转';return}cast(e);const choice=pick(lab.grips)||pick(lab.handles);web.style.cursor=choice?(choice.item.fn?'move':'pointer'):'grab';web.title=choice?.item.name||'拖动空白处旋转，滚轮缩放'}
- web.addEventListener('pointerdown',e=>{if(e.button!==0)return;web.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){mouseStart=[e.clientX,e.clientY];moved=false;dragging=setGrip(e);web.style.cursor=dragging?'move':'grabbing'}else {dragging=null;moved=true;initialPinch=distance()}},opts)
- web.addEventListener('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev){if(!pointers.size)hover(e);return}
-  const dx=e.clientX-prev[0],dy=e.clientY-prev[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const next=distance();if(initialPinch>8)zoom(next/initialPinch);initialPinch=next;return}
-  if(!moved&&mouseStart&&Math.hypot(mouseStart[0]-e.clientX,mouseStart[1]-e.clientY)>3)moved=true
-  if(!moved||pointers.size!==1)return
-  if(!dragging){rotate(dx,dy);return}
-  const {target,plane,origin,initial,memo}=dragging;cast(e);const pos=ray.ray.intersectPlane(plane,point());if(!pos)return
-  const value=target.fn(pos.clone().sub(origin),initial,pos,origin,memo);if(Number.isFinite(value))setValue?.(clamp(value))
- },opts)
- function pointerUp(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);dragging=null;web.style.cursor='';if(instance.wiring?.pins||e.type!=='pointerup'||moved||!lab.handles.length)return
-  cast(e);const result=pick(lab.handles);if(!result)return
-  const handle=result.item,value=typeof handle.value==='function'?handle.value(result.hit,current):handle.value;if(Number.isFinite(value))setValue?.(clamp(value))
- }
- for(const k of ['pointerup','pointercancel','lostpointercapture'])web.addEventListener(k,pointerUp,opts)
- web.addEventListener('dblclick',()=>{if(!lens)reset()},opts)
- web.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))},{...opts,passive:false})
- web.addEventListener('keydown',e=>{const fn={ArrowLeft:()=>rotate(-30,0),ArrowRight:()=>rotate(30,0),ArrowUp:()=>rotate(0,24),ArrowDown:()=>rotate(0,-24),'+':()=>zoom(1.13),'=':()=>zoom(1.13),'-':()=>zoom(1/1.13),'0':reset}[e.key];if(fn){e.preventDefault();fn()}},opts)
- web.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!disposed)fallback()},{...opts,once:true})
- function snapshot(crop=false,transparent=false){
-  update(current,elapsed,labels)
-  const c=document.createElement('canvas');c.width=web.width;c.height=web.height
-  const g=c.getContext('2d');g.drawImage(web,0,0);g.drawImage(overlay,0,0)
-  if(transparent)return c.toDataURL('image/png')
-  const rows=crop&&c.height>c.width*.8?comparisonRows(g.getImageData(0,0,c.width,c.height).data,c.width,c.height):{top:0,height:c.height}
-  const bg=g.createRadialGradient(c.width*.5,c.height*.36,0,c.width*.5,c.height*.5,c.width*.72);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#e9f1fb')
-  g.globalCompositeOperation='destination-over';g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)
-  if(rows.height===c.height)return c.toDataURL('image/png')
-  const cropped=document.createElement('canvas');cropped.width=c.width;cropped.height=rows.height
-  cropped.getContext('2d').drawImage(c,0,-rows.top);return cropped.toDataURL('image/png')
- }
- function dispose(){if(disposed)return;disposed=true;abort.abort();pointers.clear();cancelAnimationFrame(frame);instance.dispose?.();releaseLighting?.();lab.dispose();renderer.renderLists.dispose();host.replaceChildren();scene.clear()}
- return {update,resize,reset,align,zoom,dispose,snapshot,setLens(on){lens=!!on&&!!instance.detail},setRange(v){span=v},variant:instance.variant,wiring:instance.wiring,clock:!!instance.clock,hint:lab.grips[0]?.name||lab.handles[0]?.name}
+  function pass(unit,rect,value,time,index){
+    const view=unit.instance
+    if(second&&view.variant&&instance.variant)view.variant.value=instance.variant.value
+    const output=view.update(value,time,labels&&!lens,span)
+    if(!rect)return output
+    const {x,y,width:w,height:h}=rect
+    project(rect)
+    if(second){renderer.setViewport(x,height-h-y,w,h);renderer.setScissor(x,height-h-y,w,h)}
+    unit.render(camera)
+    if(view.wiring?.pins){
+      view.wiring.pins(view.wiring.nodes.map(node=>{const p=node.clone().project(camera);return [(p.x*.5+.5)*w,(.5-p.y*.5)*h]}),w,h)
+    }else if(labels&&!lens&&unit.lab.tags.length){
+      ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip()
+      targets[index]=annotate(ctx,unit.lab.tags,camera,w,h,highlight,teaching)
+      ctx.restore()
+    }
+    return output
+  }
+  let otherReading=''
+  function update(t,phase,show){
+    if(disposed)return
+    current=t;elapsed=phase;labels=show
+    if(!width||!height)resize()
+    ctx.setTransform(px,0,0,px,0,0);ctx.clearRect(0,0,width,height);targets=[]
+    if(second)renderer.setScissorTest(true)
+    try{
+      const value=pass(primary,rects[0],t,phase,0)
+      if(second)otherReading=pass(second,rects[1],peerValue,peerTime,1)
+      return value
+    }finally{
+      if(second){renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)}
+    }
+  }
+  function pair(on,change){
+    if(disposed||!!second===on)return
+    pointers.clear();dragging=editing=null
+    if(on){second=build();second.setReveal(primary.reveal);peerChange=change}
+    else{second.dispose();second=null;otherReading='';peerChange=null;renderer.renderLists.dispose()}
+    web.dataset.views=on?'2':'1';resize()
+  }
+  function stopFlight(){cancelAnimationFrame(animation);animation=0}
+  // An optional study scene borrows the same renderer. Park the original pose,
+  // labels and rig so closing the investigation returns to the same lesson.
+  function study(factory){
+    if(disposed||second||!!factory===!!parked)return
+    stopFlight();pointers.clear();dragging=editing=null
+    if(factory){
+      const active=specimen(lease,factory,{...course,group:'section'},art,invalidate)
+      parked={primary,azimuth,pitch,mag,highlight,lens}
+      primary=active;highlight=-1;lens=false
+    }else{
+      primary.dispose();renderer.renderLists.dispose()
+      ;({primary,azimuth,pitch,mag,highlight,lens}=parked);parked=null
+      renderer.shadowMap.enabled=course.group==='math'
+    }
+    ;({lab,instance}=primary)
+    home=instance.pose||[.34,.34,1];center=point(...(instance.center||[0,0,0]));[sizeX,sizeY]=instance.size||[10,5.9]
+    if(factory)[azimuth,pitch,mag]=home
+    web.dataset.highlight=String(highlight);targets=[];resize()
+  }
+  function focusOn(index,pose){
+    if(typeof index==='string')index=lab.tags.findIndex(tag=>String(tag.text).includes(index))
+    highlight=Number.isInteger(index)&&lab.tags[index]?index:-1
+    web.dataset.highlight=String(highlight)
+    if(pose)fly(pose);else schedule()
+  }
+  function changeZoom(value){if(lens)return;stopFlight();mag=clamp(value,.56,2.8);schedule()}
+  function zoom(f){changeZoom(mag*f)}
+  function fly(to){
+    stopFlight()
+    const from=[azimuth,pitch,mag],start=performance.now()
+    const instant=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const next=now=>{
+      animation=0
+      if(disposed)return
+      const f=instant?1:Math.min(1,(now-start)/270)
+      ;[azimuth,pitch,mag]=viewBetween(from,to,f)
+      invalidate()
+      if(f<1&&!disposed)animation=requestAnimationFrame(next)
+    }
+    if(instant)next(start);else animation=requestAnimationFrame(next)
+  }
+  function reset(){fly([home[0],home[1],home[2]||1])}
+  function align(mode){fly([mode==='side'?Math.PI/2:0,mode==='top'?Math.PI/2-.00001:0,1])}
+  function rotate(dx,dy){
+    if(lens)return
+    stopFlight()
+    azimuth-=dx*5/Math.max(330,rects[0]?.width||width)
+    pitch=clamp(pitch+dy*3.3/Math.max(300,rects[0]?.height||height),-1.52,1.52);schedule()
+  }
+  function cast(e,locked){
+    const bounds=web.getBoundingClientRect(),x=(e.clientX-bounds.left)*width/bounds.width,y=(e.clientY-bounds.top)*height/bounds.height
+    const index=locked??(second&&(x>=rects[0].width||y>=rects[0].height)?1:0)
+    const rect=rects[index],unit=index?second:primary
+    if(!rect||!unit)return null
+    const localX=x-rect.x,localY=y-rect.y
+    project(rect)
+    ray.setFromCamera({x:2*localX/rect.width-1,y:1-2*localY/rect.height},camera)
+    const tag=targets[index]?.find(b=>Math.abs(localX-b.cx)<b.w/2+3&&Math.abs(localY-b.cy)<b.h/2+3)
+    return {index,unit,tag,value:index?peerValue:current,change:index?peerChange:setValue}
+  }
+  function pick(items){
+    if(!items.length)return null
+    for(const hit of ray.intersectObjects(items.map(o=>o.object),true)){
+      let node=hit.object,choice=null,visible=true
+      while(node){if(!node.visible)visible=false;choice=choice??items.find(h=>h.object===node);node=node.parent}
+      if(visible&&choice)return {hit,item:choice}
+    }
+    return null
+  }
+  function grip(hit,initial){
+    if(!hit)return null
+    const normal=hit.item.normal==='screen'?ray.ray.direction.clone():point(...hit.item.normal).normalize()
+    if(Math.abs(ray.ray.direction.dot(normal))<.08)return null
+    const plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,hit.hit.point),memo={normal}
+    if(hit.item.normal==='screen'){
+      memo.up=point(0,1,0).applyQuaternion(camera.quaternion)
+      memo.right=point(1,0,0).applyQuaternion(camera.quaternion)
+    }
+    return {plane,target:hit.item,initial,origin:hit.hit.point.clone(),memo}
+  }
+  function hover(e){
+    if(e.pointerType==='touch'||lens||!rects.length)return
+    const target=cast(e);if(!target)return
+    const {lab,instance}=target.unit
+    const choice=instance.wiring?.pins?null:pick(lab.grips)||pick(lab.handles)
+    web.style.cursor=choice?(choice.item.fn?'move':'pointer'):target.tag?'pointer':'grab'
+    const title=choice?.item.name||(target.tag?`高亮 · ${target.tag.text}`:'拖动空白处旋转，滚轮缩放')
+    if(web.title!==title)web.title=title
+  }
+  function selectTag(index){
+    highlight=index===highlight?-1:index;web.dataset.highlight=String(highlight);schedule()
+  }
+  web.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!rects.length)return
+    stopFlight();web.setPointerCapture(e.pointerId)
+    if(!pointers.down(e.pointerId,e.clientX,e.clientY)){dragging=editing=null;return}
+    editing=cast(e)
+    if(!editing)return
+    dragging=editing.unit.instance.wiring?.pins?null:grip(pick(editing.unit.lab.grips),editing.value)
+    web.style.cursor=dragging?'move':'grabbing'
+  },opts)
+  web.addEventListener('pointermove',e=>{
+    const action=pointers.move(e.pointerId,e.clientX,e.clientY,e.pointerType==='touch'?6:3)
+    if(action.type==='hover')return hover(e)
+    if(action.type==='pinch')return zoom(action.ratio)
+    if(action.type!=='drag'||!editing)return
+    if(!dragging)return rotate(action.dx,action.dy)
+    const {target,plane,origin,initial,memo}=dragging
+    cast(e,editing.index)
+    const pos=ray.ray.intersectPlane(plane,point());if(!pos)return
+    const value=target.fn(pos.clone().sub(origin),initial,pos,origin,memo)
+    if(Number.isFinite(value))editing.change?.(clamp(value))
+  },opts)
+  function pointerUp(e){
+    const result=pointers.up(e.pointerId)
+    if(!result)return
+    const last=editing
+    dragging=editing=null;web.style.cursor=''
+    if(!last||!result.tap||e.type!=='pointerup'||last.unit.instance.wiring?.pins)return
+    const point=cast(e,last.index);if(!point)return
+    const hit=pick(last.unit.lab.handles)
+    if(hit){
+      const value=typeof hit.item.value==='function'?hit.item.value(hit.hit,last.value):hit.item.value
+      if(Number.isFinite(value))return last.change?.(clamp(value))
+    }
+    if(point.tag)selectTag(point.tag.index)
+    else if(highlight!==-1)selectTag(-1)
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])web.addEventListener(name,pointerUp,opts)
+  web.addEventListener('dblclick',()=>{if(!lens)reset()},opts)
+  web.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))},{...opts,passive:false})
+  web.addEventListener('keydown',e=>{
+    const fn={ArrowLeft:()=>rotate(-30,0),ArrowRight:()=>rotate(30,0),ArrowUp:()=>rotate(0,24),ArrowDown:()=>rotate(0,-24),'+':()=>zoom(1.13),'=':()=>zoom(1.13),'-':()=>zoom(1/1.13),'0':reset}[e.key]
+    if(fn){e.preventDefault();fn()}
+  },opts)
+  web.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!disposed){dispose();fallback()}},{...opts,once:true})
+  function snapshot(crop=false,transparent=false){
+    update(current,elapsed,labels)
+    const c=document.createElement('canvas');c.width=web.width;c.height=web.height
+    const g=c.getContext('2d');g.drawImage(web,0,0);g.drawImage(overlay,0,0)
+    if(transparent)return c.toDataURL('image/png')
+    const rows=crop&&c.height>c.width*.8?comparisonRows(g.getImageData(0,0,c.width,c.height).data,c.width,c.height):{top:0,height:c.height}
+    const bg=g.createRadialGradient(c.width*.5,c.height*.36,0,c.width*.5,c.height*.5,c.width*.72);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#e9f1fb')
+    g.globalCompositeOperation='destination-over';g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)
+    if(rows.height===c.height)return c.toDataURL('image/png')
+    const cropped=document.createElement('canvas');cropped.width=c.width;cropped.height=rows.height
+    cropped.getContext('2d').drawImage(c,0,-rows.top);return cropped.toDataURL('image/png')
+  }
+  function dispose(){
+    if(disposed)return
+    disposed=true;abort.abort();pointers.clear();stopFlight();cancelAnimationFrame(frame)
+    second?.dispose();parked?.primary.dispose();parked=null;primary.dispose();second=null;peerChange=editing=dragging=null
+    targets=[];overlay.remove();overlay.width=overlay.height=1;lease.release()
+  }
+  function escape(){
+    if(highlight>=0){selectTag(-1);return true}
+    return false
+  }
+  return {update,resize,reset,align,zoom,dispose,snapshot,pair,study,focusOn,escape,
+    get cameraPose(){return [azimuth,pitch,mag]},
+    setCamera(pose){if(pose){stopFlight();[azimuth,pitch,mag]=pose}},restoreCamera(pose){if(pose)fly(pose);else reset()},
+    peer(value,time){peerValue=value;peerTime=time},get otherReading(){return otherReading},
+    get canReveal(){return lab.shells.size>0},get canHighlight(){return lab.tags.length>0},
+    reveal(on){primary.setReveal(on);second?.setReveal(on);schedule()},
+    nextTag(){
+      const visible=lab.tags.map((t,i)=>t.visible&&t.text?i:-1).filter(i=>i>=0)
+      selectTag(visible[visible.indexOf(highlight)+1]??-1)
+      return lab.tags[highlight]?.text
+    },
+    setLens(on){lens=!!on&&!!instance.detail},setRange(v){span=v},variant:instance.variant,wiring:instance.wiring,
+    clock:!!instance.clock,hint:lab.grips[0]?.name||lab.handles[0]?.name}
 }

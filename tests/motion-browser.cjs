@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright')
 const phone=process.argv.includes('--phone'),flat=process.argv.includes('--flat'),folder=process.argv.includes('--folder')
 const shots=process.env.SHOTS,site=path.resolve(process.env.SITE_TEST||'dist')
-const url=pathToFileURL(path.join(site,folder?'index.html':'星穹课堂 1.0.html')).href
+const url=pathToFileURL(path.join(site,folder?'index.html':'星穹课堂 2.0.html')).href
 const catalog=JSON.parse(fs.readFileSync(path.join(site,'runtime/catalog.json')))
 const same=(a,b,err=1e-6)=>assert.ok(Math.abs(a-b)<err,`${a} ≠ ${b}`)
 ;(async()=>{

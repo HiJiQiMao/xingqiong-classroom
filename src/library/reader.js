@@ -2,10 +2,12 @@ import {createElement,ScanSearch,AudioLines,Eye,EyeOff,Check,RotateCcw,Volume2,L
 import {esc} from '../offline.js'
 import './reader.css'
 const icon=(symbol,size=17)=>createElement(symbol,{width:size,height:size,'stroke-width':1.85,'aria-hidden':true}).outerHTML
-export function sentences(text){return text.match(/[^.!?]+[.!?]+[”’]?|[^.!?]+$/gu)?.map(s=>s.trim()).filter(Boolean)||[text]}
-export function pictureBook(dialog,row,pages,record,save,say,quiet){
+import {sentences} from './word-gap.js'
+import {readAlong} from '../podium/read-along.js'
+export {sentences}
+export function pictureBook(dialog,row,pages,record,save,say,quiet,translation){
  const q=s=>dialog.querySelector(s),live=q('.l12-live')
- const {lines}=row[11]
+ const {lines}=row[11],follow=readAlong(dialog,lines,say,translation)
  let silent=false,part=-1,word=-1,hidden=false,round=null,reveal=false,feedback=''
  dialog.classList.add('reader12')
  q('.l12-kind').outerHTML='<div class="r12-label"></div>'
@@ -50,10 +52,10 @@ export function pictureBook(dialog,row,pages,record,save,say,quiet){
    message=word>=0?`<button data-spot="${word}">${icon(Volume2)}<strong lang="en">${esc(get(word)[0])}</strong><span>${esc(get(word)[1])}</span></button>`:`${icon(AudioLines,19)}<span>${hidden?'点读位置已隐藏':silent?'点图中蓝点，看词义':'点图中蓝点，听单词'}</span>`
    message+=`<small>${visited().length} / 3</small>`
   }
-  bar.innerHTML=message
+  bar.innerHTML=message;follow.sync(part,!!round)
  }
  function sync(angle){
-  const k=Math.round(angle*2);box();if(k===part)return
+  const k=Math.round(angle*2);box();if(k===part){follow.sync(part,!!round);return}
   part=k;word=-1;round=null;feedback='';reveal=false
   scene.innerHTML=pages[k].spots.map(([, ,x,y],i)=>`<button type="button" data-spot="${i}" style="left:${x/9}%;top:${y*100/520}%"><i>${icon(Check,12)}</i></button>`).join('')
   live.querySelector('canvas').setAttribute('aria-label',lines[k][1]);describe()
@@ -76,6 +78,7 @@ export function pictureBook(dialog,row,pages,record,save,say,quiet){
   describe();save()
  }
  function click(button){
+  if(follow.click(button))return true
   const data=button.dataset
   if(data.spot!=null){select(+data.spot,bar.contains(button));return true}
   if(data.sentence!=null){say(sentences(lines[part][0])[+data.sentence],button);return true}
@@ -87,5 +90,10 @@ export function pictureBook(dialog,row,pages,record,save,say,quiet){
   if(data.story==='word')say(lines[part][2])
   return true
  }
- return {sync,click,setSilent(value){if(silent===value)return;silent=value;describe()}}
+ function escape(){
+  if(round){find(true);tools.querySelector('[data-story=find]').focus({preventScroll:true});return true}
+  return follow.escape()
+ }
+ function prepare(){if(round)find(true)}
+ return {sync,click,follow,escape,prepare,setSilent(value){if(silent===value)return;silent=value;describe()}}
 }

@@ -11,6 +11,7 @@ function verify(file,modelIds,teachingBlocks,portableLibrary) {
     return JSON.parse(source.slice(prefix.length,-suffix.length))
   }
   const data={media:{},textures:{},panels:{},poster:{}}
+  const front=html.match(/<template id="orbit-front">([\s\S]*?)<\/template>/)?.[1]||''
   const template=html.match(/<template id="orbit-embedded">([\s\S]*?)<\/template>/)?.[1]
   // Both export formats are self-contained. Read fixed JSON/data boundaries only.
   // Do not evaluate the scripts in a teacher's exported HTML.
@@ -24,7 +25,12 @@ function verify(file,modelIds,teachingBlocks,portableLibrary) {
   const library=block('<script>window.OrbitDefineLibrary=')
   assert(library.endsWith(';window.OrbitDefineLibrary()')||library.endsWith(';\nwindow.OrbitDefineLibrary()'),'library boot call missing')
   if(template){
-    for(const [,name,key,value] of template.matchAll(/<script type="text\/plain" data-orbit-table="(\w+)" data-key="([^"]+)">([\s\S]*?)<\/script>/g)){
+    if(front){
+      assert(html.indexOf('<template id="orbit-front">')<html.indexOf('<script id="orbit-engine">'))
+      assert(html.indexOf('<script id="orbit-engine">')<html.indexOf('<template id="orbit-embedded">'))
+      assert(html.includes('<span id="orbit-complete" hidden></span>'),'incomplete file')
+    }
+    for(const [,name,key,value] of (front+template).matchAll(/<script type="text\/plain" data-orbit-table="(\w+)" data-key="([^"]+)">([\s\S]*?)<\/script>/g)){
       assert(Object.hasOwn(data,name)&&!Object.hasOwn(data[name],key),key)
       data[name][key]=value
     }
@@ -80,12 +86,13 @@ function verify(file,modelIds,teachingBlocks,portableLibrary) {
     const content=html.match(regex)?.[1]
     assert(content && content.replaceAll('\r\n','\n')===reference.match(regex)[1].replaceAll('\r\n','\n'),id)
   }
-  assert(!/<script[^>]+ src=/.test(html.split('<script id="orbit-engine">')[0].replace(template||'','')))
+  const markup=html.replace(template||'','').replace(front,'').replace(/<script\b([^>]*)>[\s\S]*?<\/script>/gi,'<script$1></script>')
+  assert(!/<script[^>]+\ssrc\s*=/i.test(markup),'external script in standalone HTML')
   console.log(file,Object.fromEntries(Object.entries(data).map(([k,obj])=>[k,Object.keys(obj).length])),'practice, PDF, player and credits intact')
 }
 if(!process.env.NODE_TEST_CONTEXT && require.main===module) {
   const files=process.argv.slice(2)
   Promise.all([import('../src/library/models.js'),import('../scripts/teaching-blocks.mjs'),import('../scripts/portable-library.mjs')]).then(([{models},{teachingBlocks},{portableLibrary}])=>{
-    for(const file of files.length?files:['dist/星穹课堂 1.0.html'])verify(file,Object.keys(models).sort(),teachingBlocks,portableLibrary)
+    for(const file of files.length?files:['dist/星穹课堂 2.0.html'])verify(file,Object.keys(models).sort(),teachingBlocks,portableLibrary)
   }).catch(e=>{console.error(e);process.exitCode=1})
 }

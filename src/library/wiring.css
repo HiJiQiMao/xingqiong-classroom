@@ -42,3 +42,52 @@
 }
 @media(max-width:580px){#lesson12 .wlab-pins [data-jack]{width:25px;min-width:25px;height:25px;min-height:25px;font-size:11px;border-width:1px}#lesson12.w12.wiring .l12-readout{font-size:13px}}
 @media(max-height:540px) and (min-width:681px){#lesson12.w12 .wlab-panel{min-height:52px;padding-block:5px}#lesson12.w12 .wlab-brief b{font-size:13px}#lesson12.w12 .wlab-brief,#lesson12.w12.wiring .wlab-status{font-size:12px;gap:4px}#lesson12.w12.wiring .l12-summary{gap:10px}#lesson12 .wlab-pins [data-jack]{width:22px;min-width:22px;height:22px;min-height:22px;font-size:11px;border-width:1px}}
+/* Wiring is its own task. Keep its terminals and the teacher's progress intact
+   while changing display size or marking up the circuit. */
+#lesson12.w12.l12-cinema[open] .l12-stage-tools .l12-kind:has(.wire-launch){flex-direction:row;align-items:center;flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none;gap:5px}
+#lesson12.w12.l12-cinema[open] .l12-kind:has(.wire-launch)>*{flex:none}
+#lesson12.w12.l12-cinema[open] .l12-kind .wire-launch{min-height:var(--pd-touch);color:#075cc8}
+#lesson12.w12.wiring[open] :is(.l12-kind,.pd-steps,.w12-meter,.l12-control,.l12-summary>:not(.wlab-status,.l12-readout),[data-podium=locate],.pd-head-actions [data-podium=poe],.pd-head-actions [data-podium=overlay]){display:none!important}
+#lesson12.w12.wiring[open] .l12-left{grid-template-rows:minmax(0,1fr) auto}
+#lesson12.w12.wiring[open] .l12-view .l12-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:nowrap}
+#lesson12.w12.wiring[open] .l12-summary .l12-readout{flex:1;min-width:0;overflow:auto;max-height:100%}
+#lesson12.w12.wiring[open] .wlab-status{max-height:100%;max-width:61%;overflow:auto;line-height:1.32;font-size:clamp(15px,1.23vw,25px)}
+#lesson12.w12.wiring[open] .wlab-panel{gap:16px;background:#fff;color:#142e51}
+#lesson12.w12.wiring[open] .wlab-brief{font-size:clamp(15px,1.14vw,21px);line-height:1.35}
+#lesson12.w12.wiring[open] .wlab-brief b{font-size:clamp(16px,1.22vw,22px)}
+#lesson12.w12.wiring[open] .wlab-controls button{min-height:clamp(44px,5.65vh,64px);min-width:44px;font-size:clamp(15px,1.18vw,22px);gap:6px}
+@media(min-width:960px) and (min-height:541px){
+ #lesson12.w12.wiring[open] .wlab-pins [data-jack]{width:clamp(44px,5.5vh,58px);height:clamp(44px,5.5vh,58px);font-size:clamp(16px,1.45vw,24px)}
+ #lesson12.w12.wiring[open] .wlab-panel{padding:10px var(--frame);min-height:76px}
+}
+@media(max-width:950px){
+ #lesson12.w12.wiring[open] .wlab-panel{gap:9px;padding:9px 12px}
+ #lesson12.w12.wiring[open] .wlab-brief{gap:4px;font-size:14px}
+ #lesson12.w12.wiring[open] .wlab-controls button{min-height:40px;min-width:40px;padding:0 9px}
+ #lesson12.w12.wiring[open] .wlab-controls{gap:4px}
+ #lesson12.w12.wiring[open] .wlab-controls strong{margin-right:0;white-space:nowrap}
+ #lesson12.w12.wiring[open] .wlab-status{font-size:14px}
+ #lesson12.w12.wiring[open]:not(.l12-cinema) .l12-view .l12-summary{min-height:50px;padding-block:4px}
+}
+@media(max-width:565px){
+ #lesson12.w12.wiring[open] .l12-view .l12-summary{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:3px;align-content:center;padding-block:3px}
+ #lesson12.w12.wiring[open] .l12-summary .l12-readout{font-size:14px;line-height:1.25}
+ #lesson12.w12.wiring[open] .l12-summary .wlab-status{font-size:13px;max-width:100%;max-height:35px}
+ #lesson12.w12.wiring[open] .wlab-panel{gap:6px;padding:7px 10px}
+ #lesson12.w12.wiring[open] .wlab-panel .wlab-brief b{display:none}
+ #lesson12.w12.wiring[open] .wlab-controls [data-connect=end] svg{display:none}
+ #lesson12.w12.wiring[open] .wlab-pins [data-jack]{min-height:28px;min-width:28px;font-size:12px}
+ #lesson12.w12.wiring[open] #sq-edge.sq-during{--sq-edge-y:24%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lesson12.w12.wiring[open] .wlab-panel{display:flex;min-height:51px;gap:10px;padding:4px 8px;align-items:center;justify-content:space-between}
+ #lesson12.w12.wiring[open] .wlab-brief{font-size:13px}
+ #lesson12.w12.wiring[open] .wlab-brief b{display:none}
+ #lesson12.w12.wiring[open] .wlab-status{font-size:13px}
+ #lesson12.w12.wiring[open] .l12-view .l12-summary{min-height:40px}
+ #lesson12[open].w12.wiring:not(.l12-cinema) .l12-view .l12-playground{grid-column:2/-1}
+}
+@media(max-width:565px){
+ #lesson12.w12.wiring.l12-cinema[open] .pd-teach-title{display:flex;min-width:0}
+ #lesson12.w12.wiring.l12-cinema[open] .pd-teach-title b{font-size:16px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+}

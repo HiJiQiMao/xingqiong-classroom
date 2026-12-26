@@ -68,8 +68,39 @@ export function kit(root){
  function marker(p,r,col,parent=root){const obj=group(p,parent);ball([0,0,0],r,light(col),obj);ball([0,0,0],r*1.38,light(col,.17),obj);ball([0,0,0],r*1.96,light(col,.07),obj);return obj}
  function drag(object,name,fn,normal=[0,0,1]){grips.push({object,name,fn,normal})}
  function handle(object,value,name){handles.push({object,value,name})}
- function dispose(){root.traverse(x=>{if(x.geometry)extra.add(x.geometry);if(x.material){for(const m of [].concat(x.material)){extra.add(m);if(m.map&&!m.map.userData.shared)extra.add(m.map)}}});for(const item of new Set([...extra,...mats.values(),...geos.values()]))item.dispose?.();extra.clear();tags.length=0;handles.length=0;grips.length=0;root.clear()}
- return {root,mat,light,glass,brushed,enamel,geo,keep,group,mesh,box,ball,cylinder,cone,hoop,tube,line,arrow,callout,label,labelPlane,platform,disk,marker,handle,drag,dispose,tags,handles,grips}
+ const shells=new Map()
+ function shell(object,opacity=.17){
+  object.traverse(node=>{if(node.isMesh)shells.set(node,opacity)})
+  return object
+ }
+ const release=new Set()
+ const onRelease=callback=>release.add(callback)
+ let disposed=false
+ function dispose(){
+  if(disposed)return
+  disposed=true
+  root.traverse(node=>{
+   if(node.geometry)extra.add(node.geometry)
+   if(node.isInstancedMesh)extra.add(node)
+   for(const material of [node.material].flat())if(material)extra.add(material)
+  })
+  const trash=new Set([...extra,...mats.values(),...geos.values()])
+  function texture(value){
+   if(value?.isTexture&&!value.userData?.shared&&!value.isRenderTargetTexture)trash.add(value)
+  }
+  for(const material of trash){
+   if(!material?.isMaterial)continue
+   for(const value of Object.values(material))texture(value)
+   if(material.uniforms)for(const {value} of Object.values(material.uniforms)){
+    if(Array.isArray(value))value.forEach(texture);else texture(value)
+   }
+  }
+  for(const callback of release)callback()
+  for(const item of trash)if(!item?.isTexture||!item.userData?.shared)item?.dispose?.()
+  release.clear();shells.clear();extra.clear();mats.clear();geos.clear()
+  tags.length=0;handles.length=0;grips.length=0;root.clear()
+ }
+ return {root,onRelease,shell,shells,mat,light,glass,brushed,enamel,geo,keep,group,mesh,box,ball,cylinder,cone,hoop,tube,line,arrow,callout,label,labelPlane,platform,disk,marker,handle,drag,dispose,tags,handles,grips}
 }
 
 // Assemble each family in one draw call. A single transform pool is reused when

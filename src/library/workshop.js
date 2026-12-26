@@ -79,7 +79,7 @@ const extraCharts={
  'geo-8':['河道宽度','平均流速',t=>throat(t).speed,v=>v.toFixed(2)+' m/s',0,8,4],
  'geo-22':['海拔','气温估值',t=>altitude(t).temperature,v=>v.toFixed(1).replace('-','−')+' ℃',-6,24,0]
 }
-const chartFor=c=>c.group==='physics'?tasks[c.index]:extraCharts[c.id]
+export const chartFor=c=>c.group==='physics'?tasks[c.index]:extraCharts[c.id]
 const chartPos=(chart,t)=>{const [,,fn,,lo,hi]=chart;return [6+188*t,66-60*(fn(t)-lo)/(hi-lo)]}
 function scope(c){const chart=chartFor(c);if(!chart)return ''
  const [x,y,,,lo,hi,mark]=chart,path=Array.from({length:121},(_,i)=>chartPos(chart,i/120).join(',')).join(' L '),target=66-60*(mark-lo)/(hi-lo)

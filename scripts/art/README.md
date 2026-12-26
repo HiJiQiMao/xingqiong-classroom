@@ -23,6 +23,9 @@ python scripts/art/math_water.py
 
 | 图像 | 生成脚本与参数 |
 | --- | --- |
+| 首页云海 | `python scripts/art/skydawn.py`，使用 NumPy、OpenCV 与 Pillow，从仓库根目录执行，输出到 `public/covers/skydawn.webp` |
+| 五个模型的透明静帧 | 构建单文件后运行 `node scripts/capture-home.cjs`。设置 `POSTER_DIR` 预览，再打包更新的图像 |
+| 三个互动入口、五个专题模型 | `desk_exhibits.py`，每次执行传入 `compare`、`predict`、`read`、`sine`、`section`、`flight`、`reaction` 或 `satellite` 中的一个名称。本次使用 64 次采样 |
 | 六个学科入口 | `exhibits.py`，参数可选 `physics`、`chem`、`bio`、`geo`、`math`、`english` |
 | 光学、计量和力学器材 | `optical_bench.py`、`apparatus.py`、`meters.py`、`forces.py`、`mechanics.py`，如 `sub`、`cart`、`scale`、`magnet` 和 `timer` |
 | 晶体、金属、溶液及状态对照 | `specimens.py --list` 查看样品名，`conditions.py` 生成氧化、燃烧等对照素材 |

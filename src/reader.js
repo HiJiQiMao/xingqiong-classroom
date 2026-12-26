@@ -26,6 +26,7 @@ import { daylight } from './daylab.js'
 import { courses } from './courses.js'
 import { lookup, suggest } from './discovery.js'
 import { learning } from './learning.js'
+import { bindPaperScreen } from './podium/paper.js'
 import { esc, parsePDF } from './offline.js'
 import { prompts } from './prompts.js'
 const symbol = (ref, n = 17) =>
@@ -74,7 +75,7 @@ export function makeReader({ showExplore, read, save, launch, present, preview, 
  <div class="paperWell"><div id="sheet"><div class="pageContent"></div><svg id="scribble" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div class="pinLayer"></div></div></div></div>
  <div class="fAside"><div class="fTag">目录与笔记</div><h2 id="fTitle"></h2><select id="jumpPage" aria-label="目录与书签"></select>
  <div id="fStatus" role="status"></div><div class="linked"></div><div class="suggestHead"><strong>本页实验</strong>${button('choose', '找实验', Search, true)}</div><div class="suggestions"></div>
- <label class="fNote">本页备课笔记<textarea maxlength="2500" placeholder="记下提问、讲解要点或班级进度…"></textarea></label><p class="fPrivacy">PDF、图片和笔记留在当前浏览器，不随课件导出。更换设备或清除浏览数据前请保留原件。</p></div></div>`
+ <label class="fNote">本页备课笔记<textarea maxlength="2500" placeholder="记下提问、讲解要点或班级进度…"></textarea></label><p class="fPrivacy">PDF 原件和私人笔记保存在本机。明确加入串讲的页面会随课件导出。更换设备或清除浏览数据前请保留原件。</p></div></div>`
   const linkDialog = document.createElement('dialog')
   linkDialog.id = 'e8-link'
   linkDialog.setAttribute('aria-label', '选择要关联的精品课')
@@ -100,6 +101,10 @@ export function makeReader({ showExplore, read, save, launch, present, preview, 
     undoStack = [],
     inkFrame = 0
   const pageKey = () => `v5-paper-${book.id}-${book.page}`
+  const paperBoard=bindPaperScreen(dialog,{
+    get:()=>({course:pageKey(),title:`${book.name} · 第 ${book.page} 页`,caption:book.kind==='built'?courses[book.page-1].title:`第 ${book.page} 页`}),
+    reset:()=>tool(),resize:size,
+  })
   const message = (text) => (q('#fStatus').textContent = text)
   const saveBooks = () => save('v5-shelf', shelf)
   function flushNote() {
@@ -181,7 +186,7 @@ export function makeReader({ showExplore, read, save, launch, present, preview, 
     )
   }
   function size() {
-    const base = book.kind === 'built' ? 850 : 980
+    const base = dialog.classList.contains('pd-teach-paper') ? Math.min(1600,innerWidth*.93) : book.kind === 'built' ? 850 : 980
     const w = Math.max(255, Math.min(base, q('.paperWell').clientWidth - 32))
     q('#sheet').style.width = Math.round(w * zoom) + 'px'
     q('#zoom').textContent = Math.round(zoom * 100) + '%'
@@ -516,6 +521,7 @@ export function makeReader({ showExplore, read, save, launch, present, preview, 
     draw = null
     book.page = clamp(Math.round(n) || 1, 1, book.count)
     shelf.active = book.id
+    paperBoard.sync()
     saveBooks()
     paper = read(pageKey(), { note: '', pins: [], ink: [], star: false })
     options()
@@ -738,7 +744,7 @@ export function makeReader({ showExplore, read, save, launch, present, preview, 
       savePage()
       return
     }
-    if (['marker', 'pen', 'high', 'cutout'].includes(id)) return tool(id === mode ? '' : id)
+    if (['marker', 'pen', 'high', 'cutout'].includes(id)) {paperBoard.close(false);return tool(id === mode ? '' : id)}
     if (['plus', 'minus', 'fit'].includes(id)) {
       zoomTo(id === 'fit' ? 1 : clamp(zoom + (id === 'plus' ? 0.25 : -0.25), 0.5, 3))
       return

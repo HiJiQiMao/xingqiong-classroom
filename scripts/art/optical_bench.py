@@ -76,7 +76,7 @@ def weight():
     shoot('apparatus-weight',(0,0,.711),(0,-13,2.66),1.774,436,1.12)
 
 
-def sub():
+def sub(expose=True):
     yellow=mat('Research yellow','ffab15',.13,.24)
     # Pressure hull, observation band and a separate rear thruster cage.
     ball((.01,0,0),(2.129,.776,.766),yellow)
@@ -103,7 +103,7 @@ def sub():
         o=box((-1.61,s*.59,-.056),(.615,.933,.141),navy,.063);o.rotation_euler[2]=s*.377
         box((0,s*.481,-.774),(2.65,.096,.117),steel,.039)
         for x in [-.91,.961]:box((x,s*.481,-.557),(.131,.094,.44),navy,.029)
-    shoot('apparatus-sub',(-.059,0,.438),(4,-20,2.376),5.169,814,.659)
+    if expose:shoot('apparatus-sub',(-.059,0,.438),(4,-20,2.376),5.169,814,.659)
 
 
 if __name__=='__main__':

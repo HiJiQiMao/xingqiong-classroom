@@ -1,6 +1,6 @@
 // Interactive proof steps must update the drawing, respond to direct input, and survive a reopen.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
-const home=pathToFileURL(path.resolve(process.env.SITE_TEST||'dist',process.env.SINGLE?'星穹课堂 1.0.html':'index.html')).href,dir=process.env.CHECKS||'test-results/math'
+const home=pathToFileURL(path.resolve(process.env.SITE_TEST||'dist',process.env.SINGLE?'星穹课堂 2.0.html':'index.html')).href,dir=process.env.CHECKS||'test-results/math'
 const width=Number(process.env.WIDTH||1440),height=Number(process.env.HEIGHT||900)
 fs.mkdirSync(dir,{recursive:true});(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})

@@ -7,7 +7,7 @@ export function englishVoices(list) {
  return voices.sort((a,b) => rank(a) - rank(b))
 }
 
-export function englishSpeech(host, notify) {
+export function englishSpeech(host, notify, { localOnly = false } = {}) {
  let current = null, onlineAllowed = false
  const connected = () => host.navigator?.onLine !== false
  const synth = () => {
@@ -86,6 +86,7 @@ export function englishSpeech(host, notify) {
  }
  function candidates() {
   const all = list()
+  if(localOnly)return all.filter(v => v.localService === true).slice(0,2)
   // At most two local attempts and one online attempt, even on devices with a large catalog.
   return [...all.filter(v => v.localService === true).slice(0,2),
           ...all.filter(v => v.localService !== true).slice(0,1)]
@@ -154,12 +155,14 @@ export function englishSpeech(host, notify) {
   if (!engine) return finish('failed','unsupported')
   const voices = candidates()
   if (voices.length) return choose(job, voices)
+  if (localOnly && list().length) return finish('failed','local')
   // Some browsers populate their voice list only after the first getVoices() call.
   function check(final = false) {
    if (current !== job) return
    const ready = candidates()
    if (!final && !ready.length) return
    job.cleanup()
+   if(!ready.length&&localOnly)return finish('failed','local')
    choose(job, ready)
   }
   const changed = () => check()

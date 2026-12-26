@@ -1,5 +1,5 @@
 import { onSheetClose } from './dialog-life.js'
-import { makeModel } from './model3.js'
+import {stationDisplay} from './podium/station-display.js'
 import { solve, fixed, stations } from './physics3.js'
 
 // An experiment script is a list of conditions and prompts. No ink or private answers are copied.
@@ -102,7 +102,7 @@ export function sequenceEditor({frame, popup, read, save, get, show, describe, a
     show('分步回放 · '+stations[rig].name,`<div class="seqWatch paperScene"><h3></h3><div class="rigScreen"></div><p></p><div class="seqFoot"><button data-w="edit">返回编排</button><button data-w="prev">上一步</button><button data-w="run">运行这一步</button><button data-w="next">下一步</button></div></div>`)
     const box=popup.querySelector('.seqWatch'), q=s=>box.querySelector(s)
     let engine
-    try {engine=makeModel(q('.rigScreen'),()=>{},()=>{})} catch {
+    try {engine=stationDisplay(q('.rigScreen'),()=>{},()=>{})} catch {
       q('p').textContent='设备无法再创建三维预览，关闭回放后可在编排里单独还原每一步。'
       q('.seqFoot').hidden=true
       return

@@ -164,7 +164,7 @@ export function solutionLab(l,{index:i}){
   if(powder)powder(t)
   if(cool)cool(t)
   caption.text=title
-  evidence.visible=extent>.09
+  evidence.visible=extent>.09&&note!==title
   evidence.text=note
   if(i===14)put(evidence.anchor,[.31,2.18-1.62*t,.31])
   if(i===21)put(evidence.anchor,[.2,.87,.11])

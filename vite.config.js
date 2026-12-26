@@ -54,6 +54,10 @@ async function classroom(pages) {
  ${pages ? '<script>' + text('scripts/pages-runtime.js') + '</script>' : `<script src="./runtime/textures.js"></script><script src="./runtime/media.js"></script><script src="./runtime/exports.js"></script>
  <script src="./runtime/practice.js"></script>`}
  <script src="./app.js" id="orbit-engine"></script></body>`)
+  const css = text('dist/style.css')
+  if (!css || /<\/style/i.test(css)) throw Error('课堂样式打包异常')
+  html = html.replace(/<link rel="stylesheet"[^>]*href="\.\/style\.css"[^>]*>/, () => `<style id="orbit-skin">${css}</style>`)
+  if (!html.includes('id="orbit-skin"')) throw Error('缺失离线样式')
   if (pages) {
     const version = createHash('sha256').update(text('dist/app.js')).digest('hex').slice(0, 12)
     html = html.replace('./app.js', './app.js?v=' + version)
@@ -76,6 +80,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   build: {
     target: 'es2020',
+    // Keep styles native. They can be parsed in the head while offline assets load.
+    cssCodeSplit: false,
     chunkSizeWarningLimit: 2050,
     rollupOptions: {
       output: { entryFileNames: 'app.js', assetFileNames: '[name][extname]', format: 'iife', inlineDynamicImports: true },

@@ -1,38 +1,25 @@
 import { solutionBench } from './practical-solution.js'
 import { flightBench } from './practical-flight.js'
-import { createRenderer } from './webgl.js'
+import { acquireStudio } from './library/renderer-lease.js'
 // All three practicals keep a 960 × 510 coordinate system for the interaction layer.
 import { T, kit } from './library/rigs/kit.js'
-import { daylight } from './library/daylight.js'
 import { molecularKit } from './practical-molecule.js'
 const scenes = { molecules: molecularKit, projectile: flightBench, dilute: solutionBench }
-let pool
-function studio() {
-  if (pool && !pool.renderer.getContext().isContextLost()) return pool
-  const renderer = createRenderer({ alpha: true, antialias: true })
-  const canvas = renderer.domElement
-  canvas.className = 'pa-webgl'
-  canvas.setAttribute('aria-hidden', 'true')
-  renderer.setClearColor(0, 0)
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.02
-  pool = { renderer, env: daylight(renderer) }
-  return pool
-}
 export function practicalStage(host, id) {
   if (!scenes[id]) return null
   let shared
   try {
-    shared = studio()
+    shared = acquireStudio('practical')
   } catch {
     return null
   }
   if (!shared) return null
-  const { renderer, env } = shared
+  const { renderer, environment:env } = shared
   const canvas = renderer.domElement,
     scene = new T.Scene(),
     root = new T.Group(),
     lab = kit(root)
+  canvas.className='pa-webgl';canvas.setAttribute('aria-hidden','true')
   scene.add(root)
   scene.environment = env
   scene.environmentIntensity = 1.06
@@ -42,7 +29,9 @@ export function practicalStage(host, id) {
   key.position.set(-3, 6, 5)
   fill.position.set(4, 3, -5)
   scene.add(key, fill, new T.HemisphereLight(0xf1f8ff, 0x9bafcc, 0.52))
-  const model = scenes[id](lab)
+  let model
+  try { model=scenes[id](lab) }
+  catch { lab.dispose();shared.release(true);return null }
   let dead = false,
     sized = false
   const draw = () => {
@@ -70,13 +59,13 @@ export function practicalStage(host, id) {
     canvas.remove()
     model.dispose?.()
     lab.dispose()
-    renderer.renderLists.dispose()
-    scene.clear()
+    scene.environment=null;scene.clear();shared.release()
   }
   canvas.addEventListener('webglcontextlost', dispose, { once: true })
   observer.observe(host)
   return {
     dispose,
+    redraw: draw,
     show(s, ...parameters) {
       if (dead) return
       const initial = !host.contains(canvas)

@@ -448,7 +448,7 @@ export function createExplorer({ read, save, logo, book, afterClose, practice, s
     appearance()
     text(q('.e9-titlebar h1'), ch.title)
     text(q('.e8-top small'), `第 ${j + 1} / ${len} 步`)
-    document.title = `${ch.name} · 星穹课堂 1.0`
+    document.title = `${ch.name} · 星穹课堂 2.0`
     all('[data-unit]').forEach((b, n) => active(b, i === n))
     q('.e8-views').innerHTML = ch.views
       .map(

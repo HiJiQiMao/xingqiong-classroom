@@ -1,5 +1,12 @@
 // A photographic softbox environment downsampled to RGBE and embedded for file: URLs.
 import * as T from 'three'
+const targets=new WeakMap()
+export function releaseDaylight(texture){
+ if(!texture)return
+ const target=targets.get(texture)
+ if(target){targets.delete(texture);target.dispose()}
+ else texture.dispose()
+}
 export function daylight(renderer){
  const raw=atob(document.getElementById('orbit-light').textContent)
  if(raw.length!==256*128*4)throw Error('光照数据不完整')
@@ -11,14 +18,22 @@ export function daylight(renderer){
  }
  const tex=new T.DataTexture(data,256,128,T.RGBAFormat,T.HalfFloatType)
  tex.flipY=true;tex.colorSpace=T.LinearSRGBColorSpace;tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true
- const generator=new T.PMREMGenerator(renderer),env=generator.fromEquirectangular(tex)
- tex.dispose();generator.dispose();return env.texture
+ const generator=new T.PMREMGenerator(renderer)
+ try{
+  const env=generator.fromEquirectangular(tex)
+  targets.set(env.texture,env)
+  return env.texture
+ }finally{tex.dispose();generator.dispose()}
 }
 export function placeLights(renderer,scene,group,course){
  const physical=course.group==='physics',glass=physical&&[8,9,10,11,12,13,14,89].includes(course.index)
  scene.environmentIntensity=glass?.9:1.14;scene.environmentRotation.y=-.49
- const key=new T.DirectionalLight(0xfff8ed,2.45);key.position.set(-3,8,5);scene.add(key)
- const fill=new T.DirectionalLight(0x81c1ff,2.03);fill.position.set(4,3,-6);scene.add(fill)
+ const bio=course.group==='bio',neutral=bio||course.group==='chem'
+ const key=new T.DirectionalLight(neutral?0xfffbf6:0xfff6e9,glass?2.05:2.41);key.position.set(-3,8,5);scene.add(key)
+ const fill=new T.DirectionalLight(neutral?0xaad5ff:0x88c5ff,bio?2.25:1.79);fill.position.set(4,3,-6);scene.add(fill)
+ // The low strip light traces the edge of glass, moving parts and metal scales.
+ const edge=new T.DirectionalLight(bio?0xa4f6e8:0xd3eaff,glass?.74:bio?.68:.43)
+ edge.position.set(-6,1,-2.4);scene.add(edge)
  scene.add(new T.HemisphereLight(0xf2f9ff,0xa6b8d4,.61))
  const diorama=['geo-8','geo-10','geo-22','geo-25','geoPlus-0','geoPlus-1','geoPlus-7','geoPlus-11','geo-24','geoPlus-6','geoPlus-13'].includes(course.id)
  renderer.shadowMap.enabled=diorama||physical||course.group==='math'||course.group==='chem'

@@ -113,7 +113,8 @@ export function engine(l){
  cylinder([0,-.17,0],[0,.25,0],R-.043,chrome,piston,80)
  for(const y of [-.115,.094,.171])hoop([0,y,0],R-.04,.024,iron,piston,'y')
  cylinder([0,0,-.2],[0,0,1.129],.116,gold,piston);cylinder([0,0,1.11],[0,0,1.141],.06,iron,piston,6)
- cylinder([0,-.34,0],[0,head,0],R,glass(C.sky,.11),undefined,88,true)
+ l.shell(piston,.19)
+ l.shell(cylinder([0,-.34,0],[0,head,0],R,glass(C.sky,.11),undefined,88,true))
  for(const y of [-.32,head])hoop([0,y,0],R,.053,iron,undefined,'y')
  cylinder([0,head,0],[0,head+.13,0],R+.06,iron,undefined,82)
  const valves=[],stateLabels=[],pipes=[]

@@ -6,9 +6,10 @@ const glyph=(icon,w=16)=>createElement(icon,{width:w,height:w,'stroke-width':1.8
 const button=(key,label,icon)=>`<button data-connect="${key}" title="${label}" aria-label="${label}">${glyph(icon,17)}<span>${label}</span></button>`
 export function exercise(d,model,c,t,onFinish,onRefresh,onExit){
  const plan=wiringPlan(c.index,circuitState(c.index,t)),wires=[],q=s=>d.querySelector(s),board=q('.l12-model'),evs=new AbortController(),options={signal:evs.signal}
+ let lastWidth=0,lastHeight=0,diameter=34
  let selected=-1,pointer=null,done=false,showHint=[],origin=null,failed=false
  d.classList.add('wiring');q('.l12-left').insertAdjacentHTML('beforeend',`<section class="wlab-panel"><div class="wlab-brief"><b>${glyph(Cable,18)}${esc(plan.title)}</b><span>${esc(plan.goal)}</span></div><div class="wlab-controls"><strong data-wire-count></strong>${button('undo','撤销',Undo2)}${button('clear','重接',RotateCcw)}${button('hint','提示',Lightbulb)}${button('end','结束练习',X)}</div></section>`)
- q('.l12-summary').insertAdjacentHTML('beforeend',`<div class="wlab-status" role="status"></div>`)
+ q('.l12-summary').insertAdjacentHTML('beforeend',`<div class="wlab-status" role="status" aria-live="polite"></div>`)
  const work=document.createElement('div');work.className='wlab-pins';work.setAttribute('role','group');work.setAttribute('aria-label','选择两个接线柱，或从一个拖向另一个')
  work.innerHTML=`<svg width="100%" height="100%" aria-hidden="true"><path stroke="#1268ec" stroke-width="4" fill="none" stroke-dasharray="6 8" stroke-linecap="round"/></svg>`+plan.labels.map((label,k)=>`<button data-jack="${k}" aria-label="${esc(plan.names[k])}" title="${esc(plan.names[k])}">${esc(label.trim())}</button>`).join('')
  board.append(work);const pins=[...work.querySelectorAll('button')],path=work.querySelector('path'),state=q('.wlab-status')
@@ -45,10 +46,18 @@ export function exercise(d,model,c,t,onFinish,onRefresh,onExit){
  function cancel(){pointer=null;origin=null;dragged=false;path.removeAttribute('d')}
  work.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;const k=dragged?nearest(...xy(e)):origin;cancel();if(k===-1){selected=-1;highlight();message('将导线末端移到另一个圆形端子。')}else choose(k)},options)
  for(const name of ['pointercancel','lostpointercapture'])work.addEventListener(name,e=>{if(e.pointerId===pointer)cancel()},options)
- work.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)choose(+b.dataset.jack)},options)
+ // A cancelled touch pointerdown still produces a compatibility click with detail=0
+ // in Chromium. pointerup already connected that pin. Keep keyboard activation.
+ work.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(b&&e.detail===0&&!e.pointerType&&!e.sourceCapabilities?.firesTouchEvents)choose(+b.dataset.jack)
+ },options)
  q('.wlab-panel').addEventListener('click',e=>{const b=e.target.closest('[data-connect]');if(b)({undo:()=>reset(true),clear:()=>reset(false),hint,end:onExit})[b.dataset.connect]()},options)
- model.pins=positions=>{
-  const available=work.clientWidth,h=work.clientHeight,dist=(pins[0]?.clientWidth||29)+9
+ model.pins=(positions,available,h)=>{
+  if(available!==lastWidth||h!==lastHeight){
+   lastWidth=available;lastHeight=h;diameter=pins[0]?.clientWidth||29
+  }
+  const dist=diameter+9
   for(let j=0;j<positions.length;j++)pos[j]=[...positions[j]]
   for(let n=0;n<7;n++)for(let a=0;a<pos.length;a++)for(let b=a+1;b<pos.length;b++){
    const x=pos[b][0]-pos[a][0],y=pos[b][1]-pos[a][1],r=Math.hypot(x,y);if(r>=dist)continue
@@ -56,9 +65,25 @@ export function exercise(d,model,c,t,onFinish,onRefresh,onExit){
    pos[a][0]-=dx;pos[a][1]-=dy;pos[b][0]+=dx;pos[b][1]+=dy
   }
   for(const [k,p]of pos.entries()){
-   const [x,y]=p,el=pins[k];el.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;el.hidden=x<0||y<0||x>available||y>h
+   const [x,y]=p,el=pins[k],hidden=x<0||y<0||x>available||y>h
+   const transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`
+   if(el.style.transform!==transform)el.style.transform=transform
+   if(el.hidden!==hidden)el.hidden=hidden
   }
  }
  message('电源已断开。点选两个接线柱，或拖动连线。');render()
- return {get done(){return done},dispose(){evs.abort();d.classList.remove('wiring');work.remove();q('.wlab-panel')?.remove();state.remove();model.pins=null;model.setLeads(null,false)}}
+ // Only paint the instrument terminals. Names, notes and tool palettes are outside the capture.
+ function decorate(g,area){
+  if(done)return
+  const bounds=work.getBoundingClientRect(),r=diameter/2
+  g.save();g.translate(bounds.x-area.x,bounds.y-area.y);g.font=`650 ${Math.max(11,diameter*.42)}px system-ui`
+  g.textAlign='center';g.textBaseline='middle'
+  for(const [k,[x,y]]of pos.entries()){
+   if(pins[k].hidden)continue
+   g.fillStyle=k%2?'#132e53':'#ce2b31';g.strokeStyle=showHint.includes(k)||k===selected?'#2178ee':'#fff';g.lineWidth=showHint.includes(k)||k===selected?4:2
+   g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#fff';g.fillText(plan.labels[k],x,y+1)
+  }
+  g.restore()
+ }
+ return {get done(){return done},decorate,caption:()=>`${plan.title} · ${wires.length} / ${plan.count} · ${done?'通电验证完成':'断电接线'}`,dispose(){evs.abort();d.classList.remove('wiring');work.remove();q('.wlab-panel')?.remove();state.remove();model.pins=null;model.setLeads(null,false)}}
 }

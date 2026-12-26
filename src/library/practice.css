@@ -23,3 +23,4 @@
 #desktop10 .o12-card .o12-practice-hit:hover{background:#e2efff;color:#004aab}
 #desktop10 .o12-grid[data-layout=list] .o12-practice-hit{margin:0;border-radius:0;padding-inline:18px}
 @media(max-width:660px){#desktop10 .o12-rail .o12-layout{margin-left:0}#desktop10 .o12-card .o12-practice-hit{font-size:13px}}
+#orbit-practice .pd-frame-plane{position:absolute;pointer-events:none;z-index:3;overflow:hidden}

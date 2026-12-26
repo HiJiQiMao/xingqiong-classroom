@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright')
 const touch=process.argv.includes('--touch'),folder=process.argv.includes('--folder')
 const shots=process.env.SHOTS,root=path.resolve(process.env.SITE_TEST||'dist')
-const url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 1.0.html')).href
+const url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 2.0.html')).href
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'runtime/catalog.json')))
 const anchors={
  27:[151,206.3,/0.3 m.*3 kPa/],29:[112,262.5,/0.5 L.*5 N/],30:[665,402,/1200 kg.*12 N/],31:[338.5,416,/总质量 105 t.*向下 50 kN/],32:[820,210,/1200 kg.*66.67 cm³/],
@@ -29,7 +29,7 @@ assert.ok(cases.length&&(!chosen.size||cases.length===chosen.size))
  const b=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',args:['--disable-webgl']})
  const page=await b.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:900},hasTouch:touch,isMobile:touch,offline:true,reducedMotion:'reduce',locale:'zh-CN'})
  const lesson=page.locator('#lesson12'),canvas=lesson.locator('.l12-canvas'),read=()=>lesson.locator('.l12-readout').textContent(),faults=[]
- let id='',drags=0,compares=0,buttons=0
+ let id='',drags=0,compares=0,buttons=0,dockChecks=0
  page.setDefaultTimeout(7000)
  page.on('pageerror',e=>faults.push([id,e.message]));page.on('request',r=>{if(/^https?:/.test(r.url())||(!folder&&r.url().startsWith('file:')&&r.url().split('#')[0]!==url))faults.push([id,r.url().slice(0,110)])})
  const save=async name=>{if(shots)await page.screenshot({path:path.join(shots,(touch?'phone-':'desk-')+name+'.jpg'),quality:94,animations:'disabled'})}
@@ -37,6 +37,26 @@ assert.ok(cases.length&&(!chosen.size||cases.length===chosen.size))
  const point=async(x,y)=>{const q=await xy(x,y);if(touch)await page.touchscreen.tap(...q);else await page.mouse.click(...q)}
  const act=async key=>lesson.locator(`[data-act="${key}"]`).first().click()
  const check=async pattern=>{const val=await read();assert.match(val,pattern,id+' '+val);assert.equal(await canvas.getAttribute('aria-valuetext'),val,id)}
+ async function checkDock(x,y,expected){
+  const dock=lesson.locator('#sq-edge .sq-opener'),flip=lesson.locator('#sq-edge [data-sq=flip]')
+  for(const [width,height] of [[320,568],[390,844],[768,1024]]){
+   await page.setViewportSize({width,height})
+   for(const mode of ['prepare','present']){
+    if(mode==='present')await lesson.locator('.l12-header [data-act=focus]').tap()
+    for(const left of [true,false]){
+     await dock.tap();await flip.tap();await page.keyboard.press('Escape')
+     await page.waitForFunction(()=>document.querySelector('#sq-edge .sq-opener')?.ariaExpanded==='false')
+     const button=await dock.boundingBox(),plot=await canvas.boundingBox()
+     assert.ok(button.y+button.height<=plot.y+1,`${mode} ${width} 课堂助手遮住了图解`)
+     assert.equal(button.x<width/2,left)
+     await canvas.press('Home');await check(/空盘调零/);await point(x,y);await check(expected)
+     assert.equal(await dock.getAttribute('aria-expanded'),'false');dockChecks++
+    }
+    if(mode==='present')await lesson.locator('.l12-exit').tap()
+   }
+  }
+  await page.setViewportSize({width:390,height:844})
+ }
  try{
   await page.goto(url);await page.locator('.o12-showcase').waitFor();await page.locator('[data-d10-page=courses]').first().evaluate(el=>el.click())
   const search=page.locator('[data-o12-search]')
@@ -47,6 +67,7 @@ assert.ok(cases.length&&(!chosen.size||cases.length===chosen.size))
     assert.equal(await canvas.getAttribute('role'),'slider');await canvas.press('Home');const low=await read();await canvas.press('End');const high=await read()
     assert.equal(await canvas.getAttribute('aria-valuenow'),'100');assert.doesNotMatch(high,/undefined|NaN|Infinity/)
     await canvas.press('Home');buttons+=3;await point(x,y);const first=await read();await check(expected);await save(id)
+    if(touch&&id==='physics-17')await checkDock(x,y,expected)
     if(id==='physics-81'){await canvas.press('ArrowRight');await check(/3.510 mm/);buttons++}
     assert.ok(high!==low||low!==first,'所有位置的读数都相同')
     if(['physics-0','physics-6','physics-15'].includes(id)){
@@ -77,6 +98,6 @@ assert.ok(cases.length&&(!chosen.size||cases.length===chosen.size))
    }catch(e){faults.push([id,e.message.slice(0,198)]);await save(id+'-error')}
    if(await lesson.isVisible())await act('close')
   }
-  console.log(JSON.stringify({folder,touch,lessons:cases.length,drags,compares,buttons,faults},null,2));assert.deepEqual(faults,[])
+  console.log(JSON.stringify({folder,touch,lessons:cases.length,drags,compares,buttons,dockChecks,faults},null,2));assert.deepEqual(faults,[])
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message.slice(0,283));process.exitCode=1})

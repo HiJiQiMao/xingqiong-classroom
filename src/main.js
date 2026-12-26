@@ -1,3 +1,10 @@
+import {teachingSlides} from './podium/slide-player.js'
+import {teachingSource} from './podium/source.js'
+import { classroomAssistant } from './podium/assistant.js'
+import { courseIndex } from './podium/course-index.js'
+import { closePractice,showPractice,focusActivity } from './library/practice.js'
+import { attachBoard, boardButton } from './podium/board.js'
+import { setNotebookScope } from './podium/notebook.js'
 import { createExplorer } from './explorer.js'
 import { valence } from './valence.js'
 import { parallelLab } from './parallel.js'
@@ -34,6 +41,8 @@ import { initClassroom11 } from './classroom11.js'
 import { gallery, quiz } from './activities.js'
 import { courses } from './courses.js'
 import { createStage } from './stage.js'
+import './podium/workspace.css'
+import './exhibition.css'
 import {
   createElement,
   LayoutGrid,
@@ -88,14 +97,15 @@ import {
   Download,
 } from 'lucide'
 
-for (const [name, file] of [
-  ['sky', 'sky.webp'],
-  ['sun', '2k_sun.jpg'],
-]) {
-  document.documentElement.style.setProperty(
-    '--' + name,
-    `url("${window.textures?.[file] || './assets/' + file}")`,
-  )
+// Keep the original high-resolution sky and solar texture out of the root
+// style tree. Only the classic player and the satellite laboratory need them.
+let paintedSky=false
+function prepareSky(){
+  if(paintedSky)return
+  paintedSky=true
+  for(const [target,name,file] of [['#world .bg','sky','sky.webp'],['#world .sun','sun','2k_sun.jpg']]){
+    document.querySelector(target).style.setProperty('--'+name,`url("${window.textures?.[file] || './assets/'+file}")`)
+  }
 }
 const $ = (sel) => document.querySelector(sel),
   $$ = (sel) => [...document.querySelectorAll(sel)]
@@ -107,7 +117,9 @@ const two = (n) => String(n).padStart(2, '0'),
 
 const ico = { 地理: Globe2, 物理: Atom, 化学: FlaskConical, 生物: Dna, 数学: Shapes, 英语: Languages }
 const bundled = loadLesson()
+const carried = bundled?.data?.['teaching-slides-2']
 const prefix = bundled ? 'orbit-lesson-' + bundled.id + '-' : 'orbit-'
+setNotebookScope(prefix)
 const unsaved = new Map()
 const read = (k, f) => {
   if (unsaved.has(k)) return unsaved.get(k) ?? f
@@ -123,9 +135,11 @@ const save = (k, v) => {
   try {
     localStorage.setItem(prefix + k, JSON.stringify(v))
     unsaved.delete(k)
+    return true
   } catch {
     unsaved.set(k, structuredClone(v))
     toast('仅能在本页暂存，请检查存储空间和浏览器权限')
+    return false
   }
 }
 const savedStars = read('stars', [])
@@ -162,7 +176,7 @@ $('#app').innerHTML = `
  <div class="bg"></div><div class="sunbeam"><div class="sun"></div></div>
  <div id="stage"><div class="labels"></div><canvas id="ink"></canvas></div>
  <section id="heading"><button id="crumb" data-do="catalog"></button><div><h1></h1>${btn('star', Star, '收藏课件')}</div><button data-do="guide" id="teaching-prompt"></button></section>
- <aside id="tools">${btn('view', Box, '视角', true)}${btn('labels', Tags, '标注', true)}${btn('pen', PenLine, '画笔', true)}${btn('capture', Camera, '截图', true)}<i></i>${btn('reset', Focus, '复位', true)}<div class="popover" hidden></div></aside>
+ <aside id="tools">${btn('view', Box, '视角', true)}${btn('labels', Tags, '标注', true)}${btn('pen', PenLine, '画笔', true)}${btn('capture', Camera, '截图', true)}${boardButton(true)}<i></i>${btn('reset', Focus, '复位', true)}<div class="popover" hidden></div></aside>
  <div id="dock">
  <section class="panel settings"><h2>${icon(SlidersHorizontal, 20)}场景控制${btn('defaults', RotateCcw, '恢复默认设置')}</h2>
  <div id="adjust"></div><div id="layers"></div><div class="extraExperiments">${btn('twins', Columns2, '双组实验', true)}${btn('valence', Atom, '化合价升降', true)}</div></section>
@@ -338,6 +352,7 @@ function inquiry() {
     `<h2>${icon(Lightbulb, 21)}课堂探究${btn('guide', BookOpen, '讲解卡')}</h2><p>${active().question}</p><div class="ask"><button data-do="answer">查看解析${icon(ChevronRight, 16)}</button><button data-do="quiz">${icon(GraduationCap, 17)}随堂测验</button></div>`
 }
 function openScene(course, index = 0, auto = true) {
+  prepareSky()
   desktop?.close()
   if (demo) stopDemo()
   if (ready) persist()
@@ -348,6 +363,7 @@ function openScene(course, index = 0, auto = true) {
   drawInk()
   s.course = course
   s.index = (index + course.scenes.length) % course.scenes.length
+  classicBoard.close(false);classicBoard.sync()
   Object.assign(s, {
     speed: 1,
     progress: 0,
@@ -612,6 +628,11 @@ function help() {
 }
 const inkCanvas = $('#ink'),
   ctx = inkCanvas.getContext('2d')
+const classicBoard=attachBoard({
+  root:$('#app'),target:$('#stage'),
+  context:()=>({course:'classic-'+key(),title:s.course.title,caption:active().name}),
+  prepare:()=>{if(pen)setPen(false);run(false)},snapshot:()=>capture(true),
+})
 function drawInk() {
   let w = inkCanvas.clientWidth,
     h = inkCanvas.clientHeight
@@ -704,6 +725,7 @@ function popover(kind) {
       btn('pen', X, '收笔')
 }
 function setPen(value) {
+  if(value)classicBoard.close(false)
   if (pen === value) return
   pen = value
   if (pen) {
@@ -714,7 +736,7 @@ function setPen(value) {
   inkCanvas.classList.toggle('writing', pen)
   popover(pen ? 'pen' : null)
 }
-async function capture() {
+async function capture(asImage=false) {
   const out = document.createElement('canvas'),
     c = out.getContext('2d'),
     w = inkCanvas.clientWidth,
@@ -744,6 +766,7 @@ async function capture() {
     c.strokeText(e.textContent, e.offsetLeft, e.offsetTop + 5)
     c.fillText(e.textContent, e.offsetLeft, e.offsetTop + 5)
   }
+  if(asImage===true)return out
   download(out.toDataURL(), '星穹课堂-' + active().name + '.png')
   toast('已导出场景和笔迹')
 }
@@ -1386,6 +1409,7 @@ desktop = createDesktop11({
     actions.log()
   },
   closeAll: () => {
+    classicBoard.close(false)
     persist()
     // Returning to the desktop ends the running sequence, but keeps its saved draft.
     if (plan.playset()) plan.editor.exit()
@@ -1409,6 +1433,7 @@ document.addEventListener('click', (event) => {
 // AppKit sends the same destinations as the desktop. Finish the current teaching session first.
 document.addEventListener('orbit-navigate', ({ detail }) => {
   if (bundled || !['home', 'courses', 'trig', 'studio'].includes(detail)) return
+  if(window.OrbitPending){window.OrbitPending.then(()=>document.dispatchEvent(new CustomEvent('orbit-navigate',{detail})));return}
   desktop.open(detail === 'courses' ? 'courses' : 'home')
   if (detail === 'trig') explorer.open(0)
   if (detail === 'studio') studio.open('pendulum')
@@ -1418,9 +1443,10 @@ const lastScene = read('v2-last', null),
 function enterClassroom() {
   openScene(initial || courses.find((c) => c.id === 'dilute'), initial ? lastScene.index : 2)
 }
-if (bundled) enterClassroom()
+if (bundled&&!carried) enterClassroom()
 const screen = bundled ? read('v3-screen', 'class') : read('v5-screen', read('v4-screen', 'planets'))
-if (!bundled) {
+if(carried)desktop.open('plans')
+else if (!bundled) {
   desktop.open('home')
   if (document.getElementById('orbit-lesson')) toast('随身课件记录损坏，已打开课堂桌面，请从原文件重新导出')
 }
@@ -1430,4 +1456,32 @@ invalidate()
 
 initClassroom11()
 
-if(!bundled && location.hash.startsWith('#study/')){ const id=location.hash.slice(7); if(desktop.hub.byId.has(id)){desktop.open('courses');desktop.hub.open(id)} }
+function openSearchItem({kind,id}){
+  slides.stop(false)
+  closePractice()
+  desktop.hub.stopLesson()
+  if(studio.visible())studio.close('desktop')
+  if(practical.visible())practical.close()
+  if(explorer.visible())explorer.close()
+  desk.close()
+  if(!desktop.isOpen())desktop.open('home')
+  if(kind==='station')return studio.open(id)
+  if(kind==='hands')return practical.open(id)
+  if(kind==='activity')return showPractice(desktop.hub.byId.get(id),'返回课堂')
+  return desktop.hub.open(id)
+}
+teachingSource(document.body,()=>desktop.isOpen()||!ready?null:{title:s.course.title,step:{kind:'classic',id:s.course.id,index:s.index},pause:()=>run(false)})
+const assistant=classroomAssistant({read,save,notify:toast,items:()=>courseIndex(desktop.hub.byId),openItem:openSearchItem,onStep:(s,quiet)=>slides.add(s,quiet),onRunActive:()=>slides.live})
+const slides=teachingSlides({read,save,prefix,seed:carried,desktop,studio,practical,desk,plan,notify:toast,assistant:()=>assistant,
+  launchClassic:(id,index)=>openScene(courses.find(c=>c.id===id),index,false),openActivity:showPractice,closeActivity:closePractice,focusActivity})
+if(carried){
+  if(slides.length)slides.start()
+  else toast('串讲课单无法读取，请从原课件重新导出')
+}
+
+if(!bundled && location.hash.startsWith('#study/')){
+  const id=location.hash.slice(7)
+  const openLink=()=>{if(desktop.hub.byId.has(id)){desktop.open('courses');desktop.hub.open(id)}}
+  if(window.OrbitPending)window.OrbitPending.then(openLink)
+  else openLink()
+}

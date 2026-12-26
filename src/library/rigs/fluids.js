@@ -186,6 +186,22 @@ export function submarine(l){
  const force=arrow([0,0,0],[0,1,0],.039,light(0x028068),boat),sign=callout([0,0,0],'',C.mint,boat,[.514,.315])
  const load=callout([0,0,.05],'',C.yellow,thumb,[-.694,-.662])
  callout([-.311,.446,0],'排水质量 100 t',C.sky,boat,[-1.258,.67])
+ // The two internal tanks are a volume indicator, not a second buoyancy model.
+ l.shell(hull,.105);l.shell(deck,.075)
+ const inside=group([0,0,0],boat),water=[]
+ for(const side of [-1,1]){
+  const part=group([side*.731,-.06,0],inside)
+  box([0,0,0],[1.28,.71,.674],l.glass(0x87d4f9,.16),part,.116)
+  for(const end of [-1,1])box([end*.612,0,0],[.041,.69,.664],silver,part,.014)
+  for(const z of [-.32,.32])for(const y of [-.321,.321])cylinder([-.61,y,z],[.61,y,z],.023,silver,part)
+  const wet=box([0,0,0],[1.156,.614,.59],l.mat(0x0186de,.14,.13,{opacity:.87,transparent:true}),part,.054)
+  water.push(wet)
+  for(let j=0;j<5;j++)box([-.42,-.287+j*.144,.345],[j%2?.126:.24,.015,.01],light(C.pearl),part)
+ }
+ const thrust=arrow([0,0,0],[0,1,0],.046,light(0x008765),boat)
+ const weight=arrow([0,0,0],[0,-1,0],.046,light(0xe36518),boat)
+ const up=callout([-1.64,1.18,.72],'浮力 1000 kN',C.mint,boat,[-.5,.35]),down=callout([1.5,-1,.72],'',C.yellow,boat,[.52,-.39])
+ const tag=callout([-.4,.12,.326],'压载舱 · 示意',C.sky,boat,[.09,1.1])
  l.drag(deck,'拖动压载舱的银色滑块',(_,t,pos)=>(pos.x+.142+.891)/1.782)
  l.drag(hull,'向右拖动艇身增加压载水',(d,t,_,__,memo)=>t+d.dot(memo.right)/2.496,'screen')
  handle(deck,()=>.5,'调到悬浮');handle(hull,(_,t)=>t<.5?.5:t<1?1:0,'比较浮沉状态')
@@ -193,6 +209,12 @@ export function submarine(l){
   const s=l.art.trial(31,t).at(time),k=s.net/200
   boat.position.y=-.56+.284*s.dy;ballast.visible=t>0;ballast.scale.x=1.782*t;ballast.position.x=-.891+.891*t;thumb.position.x=-.891+1.782*t
   force.between([2.278,0,0],[2.278,1.183*k,0]);put(sign.anchor,[2.278,1.183*k,0])
+  inside.visible=up.visible=down.visible=tag.visible=!!l.cutaway
+  for(const part of water){part.visible=t>.001;part.scale.y=Math.max(.001,t);part.position.y=.307*(t-1)}
+  const length=.00118*s.mass*10
+  thrust.between([-1.64,0,.72],[-1.64,1.18,.72]);weight.between([1.5,0,.72],[1.5,-length,.72])
+  thrust.visible=weight.visible=!!l.cutaway;down.text=`重力 ${fmt(s.mass*10)} kN`;down.anchor.position.y=-length
+  load.visible=!l.cutaway;sign.visible=!l.cutaway;tag.text=`压载舱 ${fmt(s.mass-80)} t · 示意`
   sign.text=s.state;load.text=`压载水 ${fmt(s.mass-80)} t`;return s.reading
  }}
 }

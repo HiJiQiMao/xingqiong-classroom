@@ -2,9 +2,23 @@ import {dragPath} from './path-drag.js'
 import {T,C,D,TAU,PI,fmt,sin,cos,max,abs,point,put,span,linePoints,platePaint} from './kit.js'
 const maps=new Map()
 export function imageMap(name,l){
- if(maps.has(name)){const rec=maps.get(name);if(!rec.loaded)rec.wait.add(l.invalidate);return rec.map}
- const rec={wait:new Set([l.invalidate]),loaded:false};const ready=()=>{rec.loaded=true;for(const cb of rec.wait)cb?.();rec.wait.clear()}
- rec.map=new T.TextureLoader().load(window.textures?.[name]||'./assets/'+name,ready,undefined,ready);rec.map.userData.shared=true;rec.map.anisotropy=4;maps.set(name,rec);return rec.map
+ let rec=maps.get(name)
+ if(!rec){
+  rec={wait:new Set(),loaded:false,owners:new WeakSet(),users:0}
+  const ready=()=>{rec.loaded=true;for(const cb of rec.wait)cb?.();rec.wait.clear()}
+  rec.map=new T.TextureLoader().load(window.textures?.[name]||'./assets/'+name,ready,undefined,ready)
+  rec.map.userData.shared=true;rec.map.anisotropy=4;maps.set(name,rec)
+ }
+ if(!rec.owners.has(l)){
+  rec.owners.add(l);rec.users++
+  const refresh=l.invalidate
+  if(!rec.loaded)rec.wait.add(refresh)
+  l.onRelease?.(()=>{
+   rec.wait.delete(refresh);rec.users--
+   if(!rec.users){rec.map.dispose();maps.delete(name)}
+  })
+ }
+ return rec.map
 }
 const worldVert=`varying vec2 tex;
 varying vec3 normalW;

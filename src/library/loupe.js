@@ -7,7 +7,7 @@ export function magnifier(surface,button,paint){
  mark.setAttribute('aria-hidden','true');glass.setAttribute('aria-hidden','true');layer.append(glass,mark);surface.after(layer)
  let g
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
- let x=450,y=260,width=0,height=0,size=0,s=1,left=0,top=0,handle=null,pointer=null
+ let x=450,y=260,width=0,height=0,size=0,s=1,left=0,top=0,handle=null,pointer=null,side=1,zoom=2.25
  function layout(){
   width=surface.clientWidth;height=surface.clientHeight;s=Math.min(width/900,height/520)
   if(s<=0)return
@@ -22,10 +22,13 @@ export function magnifier(surface,button,paint){
   if(layer.hidden)return
   if(reflow)layout()
   if(s<=0)return
-  const X=left+x*s,Y=top+y*s,zoom=width<620?2.65:2.18,pad=8
+  const X=left+x*s,Y=top+y*s,pad=8
   // The finger stays next to the glass. Flip sides only after the pointer crosses the middle.
-  const cx=clamp(X+(X>width/2?-1:1)*(size*.61+22),size/2+pad,width-size/2-pad)
-  const cy=clamp(Y,size/2+pad,height-size/2-pad)
+  const band=Math.min(38,.08*width)
+  if(X>width/2+band)side=-1
+  else if(X<width/2-band)side=1
+  const cx=clamp(X+side*(size*.61+22),size/2+pad,width-size/2-pad)
+  const cy=clamp(Y-(pointer!=null?size*.26:0),size/2+pad,height-size/2-pad)
   glass.style.transform=`translate3d(${Math.round(cx-size/2)}px,${Math.round(cy-size/2)}px,0)`
   mark.style.transform=`translate3d(${X}px,${Y}px,0)`
   g??=glass.getContext('2d',{alpha:false})
@@ -40,7 +43,12 @@ export function magnifier(surface,button,paint){
  layer.onpointerdown=e=>{if(pointer!=null||e.button!==0)return;e.preventDefault();layer.focus({preventScroll:true});pointer=e.pointerId;layer.setPointerCapture(pointer);move(e)}
  layer.onpointermove=move
  layer.onpointerup=layer.onpointercancel=layer.onlostpointercapture=e=>{if(pointer===e.pointerId)pointer=null}
+ function magnify(next){
+  zoom=clamp(next,1.35,5);layer.setAttribute('aria-label',`局部放大镜 ${zoom.toFixed(1)} 倍。滚轮或加减键调倍率，方向键移动，Esc 退出。`);refresh()
+ }
+ layer.onwheel=e=>{e.preventDefault();e.stopPropagation();magnify(zoom*Math.exp(-e.deltaY*.0016))}
  layer.onkeydown=e=>{
+  if(['+','=','-'].includes(e.key)){e.preventDefault();e.stopPropagation();magnify(zoom*(e.key==='-'?1/1.15:1.15));return}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],Home:[0,0]}[e.key]
   if(!d)return
@@ -57,7 +65,7 @@ export function magnifier(surface,button,paint){
  function toggle(){
   if(!layer.hidden)return close()
   surface.inert=true;layer.hidden=glass.hidden=false;button.setAttribute('aria-pressed','true');button.querySelector('span').textContent='退出放大'
-  refresh(true);layer.focus({preventScroll:true})
+  layout();magnify(width<620?2.65:2.18);layer.focus({preventScroll:true})
  }
  return {toggle,close,refresh,get active(){return !layer.hidden}}
 }

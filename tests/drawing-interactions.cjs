@@ -2,7 +2,7 @@
 // as the art. Run once normally, and once with --touch for a portrait viewport.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const touch=process.argv.includes('--touch'),shots=process.env.SHOTS,folder=process.argv.includes('--folder')
-const root=path.resolve(process.env.SITE_TEST||'dist'),url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 1.0.html')).href
+const root=path.resolve(process.env.SITE_TEST||'dist'),url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 2.0.html')).href
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'runtime/catalog.json')))
 const cases=[
  ['chem-20',771,223,/铜.*在氢后/],['chem-20',129,223,/镁.*在氢前/],['chem-52',165,220,/HNO₃/],['chem-57',735,228,/酯基/],['chem-42',450,215,/过氧化物/],

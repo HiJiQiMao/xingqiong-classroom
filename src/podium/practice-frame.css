@@ -1,0 +1,47 @@
+/* This sheet is embedded only in the sandboxed activity document. */
+body.hosted.home :is(#practice-board,#practice-guess){display:none}
+body.hosted :is(#practice-board,#practice-guess){color:#075dcc;background:#edf5ff;border-radius:14px;flex-shrink:0}
+body.hosted :is(#practice-board,#practice-guess) svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+body.hosted.focus:not(.home){--ph:clamp(54px,7vh,72px);--pc:clamp(100px,15vh,164px);background:white}
+body.hosted.focus #top{height:var(--ph);gap:8px;padding-inline:20px}
+body.hosted.focus #top button{min-height:44px;font-size:16px;white-space:nowrap}
+body.hosted.focus #top #present-title{font-size:clamp(19px,1.55vw,30px);font-weight:630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body.hosted.focus #review{width:100%;padding:0;max-width:none}
+body.hosted.focus #review .panel.stage{padding:0;border:0;border-radius:0;box-shadow:none}
+body.hosted.focus #frame:not(.paired){display:flex;justify-content:center;align-items:center;width:100%;height:calc(100dvh - var(--ph) - var(--pc));background:#f8fbff;margin:0;max-height:none;padding:0 1.4%;box-sizing:border-box}
+body.hosted.focus #frame:not(.paired) #active-wrap{display:flex;align-items:center;justify-content:center;gap:2vw;width:100%;height:100%;min-height:0;max-width:none}
+body.hosted.focus #frame:not(.paired) #active-data:not([hidden]){flex:0 1 29%;overflow:auto;min-width:180px;max-height:100%;align-content:center;padding:10px}
+body.hosted.focus #frame:not(.paired,.zoom) #lens{display:flex;justify-content:center;align-items:center;flex:1;min-width:0;height:100%;max-width:none;margin:0}
+body.hosted.focus #frame:not(.paired,.zoom) #board{display:block;max-width:100%;max-height:100%;width:min(100%,calc((100dvh - var(--ph) - var(--pc)) * (var(--canvas-aspect))));height:auto;aspect-ratio:var(--canvas-aspect);margin:auto}
+body.hosted.focus #review .controls{height:var(--pc);border-top:1px solid #d7e3f1;margin:0;padding:8px 24px 12px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);align-items:center;gap:10px 25px}
+body.hosted.focus #review .playback{min-width:0;display:flex;gap:10px;align-items:center}
+body.hosted.focus #review .transport{flex:1;min-width:0}
+body.hosted.focus .controls button{min-height:43px;font-size:16px}
+body.hosted.focus .controls .ends{font-size:14px}
+body.hosted.focus #viewbar{margin:0;justify-content:flex-start;flex-wrap:wrap}
+body.hosted.focus #review .controls :is(.instruments,#settings,#word-bank,#word-feedback){grid-column:1/-1}
+body.hosted.focus .controls #status{font-size:clamp(16px,1.22vw,23px);color:#164573}
+body.hosted.focus .controls .row{margin:0}
+@media(max-width:1050px){body.hosted :is(#practice-board,#practice-guess) span{display:none}body.hosted :is(#practice-board,#practice-guess){padding-inline:8px}body.hosted.focus #top{padding-inline:10px;gap:4px}}
+@media(max-width:830px){
+  body.hosted #top :is(#practice-board,#practice-guess){padding-inline:6px}
+  body.hosted.focus #top button{font-size:14px;padding-inline:8px}
+  body.hosted.focus #review .controls{display:block;padding:8px 12px 18px;height:auto;overflow:visible}
+  body.hosted.focus #frame:not(.paired){height:auto;min-height:44dvh}
+  body.hosted.focus #frame:not(.paired) #active-wrap{height:auto;flex-direction:column;gap:2px}
+  body.hosted.focus #frame:not(.paired,.zoom) #board{max-height:61dvh;width:min(100%,calc(61dvh * (var(--canvas-aspect))))}
+  body.hosted.focus #frame:not(.paired) #active-data:not([hidden]){flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-height:28dvh}
+  body.hosted.focus #frame:not(.paired) #active-data strong{font-size:20px}
+}
+@media(max-width:650px){body.hosted:not(.home) #top :is(#home,#back){display:none}body.hosted #top{padding-inline:6px;gap:4px}body.hosted #top #focus{font-size:13px;padding-inline:7px}body.hosted #focus svg{display:none}}
+/* In the embedded exercise the exit, directory, previous/next, guess, board
+   and presentation controls must fit even in a 320 CSS-pixel WebView. */
+@media(max-width:395px){
+  body.hosted:not(.home) #top{display:flex;justify-content:space-between;gap:2px;padding-inline:4px}
+  body.hosted:not(.home) #top :is(.spacer,#present-title){display:none}
+  body.hosted:not(.home) #top button{min-height:40px;flex:none;justify-content:center;padding-inline:0}
+  body.hosted:not(.home) #top #exit-practice{width:62px;font-size:13px}
+  body.hosted:not(.home) #top button:not(#exit-practice){width:clamp(37px,12vw,44px)}
+  body.hosted:not(.home) #top :is(#folder,#focus) svg{display:inline-block;width:19px;height:19px}
+  body.hosted:not(.home) #top :is(#folder-label,#focus-label){position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+}

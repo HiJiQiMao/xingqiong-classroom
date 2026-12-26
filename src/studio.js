@@ -1,6 +1,13 @@
+import {teachingSource,teachingChanged,requestAssistant} from './podium/source.js'
+import {stationQuestion} from './podium/prediction.js'
+import { stationPair } from './podium/station-pair.js'
+import { Columns2 } from 'lucide'
+import { stationStops, sameConditions } from './podium/station-stops.js'
+import { attachBoard, boardButton } from './podium/board.js'
+import { composeStage } from './podium/capture.js'
 import './lesson-access.css'
 import { sequenceEditor } from './sequence.js'
-import { daylight, placeLights } from './library/daylight.js'
+import { daylight, releaseDaylight, placeLights } from './library/daylight.js'
 import { governor } from './quality.js'
 import { guideFor, tutorView } from './tutor.js'
 import {
@@ -59,7 +66,7 @@ import {
   csv,
 } from './physics3.js'
 import { openScan, openReport } from './investigate.js'
-import { makeModel } from './model3.js'
+import {stationDisplay} from './podium/station-display.js'
 import { saveLesson } from './portable.js'
 const icon = (component, size = 17) =>
   createElement(component, { width: size, height: size, 'aria-hidden': 'true', 'stroke-width': 1.8 })
@@ -119,7 +126,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     isDrawing = false,
     results,
     toastTimer
-  let tour = null
+  let tour = null, paired = null
   let color = palette[0],
     width = 3.2,
     redo = [],
@@ -159,6 +166,8 @@ export function createStudio({ read, save, leave, logo, tools }) {
     raf = timer = 0
   }
   function close(destination) {
+    if(paired)endPair(false)
+    whiteboard.close(false)
     flush()
     script.finish()
     endTour()
@@ -166,14 +175,17 @@ export function createStudio({ read, save, leave, logo, tools }) {
     persist()
     if (popup.open) popup.close()
     if (frame.open) frame.close()
+    quality.close();model?.dispose();model=null
     save('v5-screen', 'class')
     save('v3-screen', 'class')
     document.title = previousTitle
     if (frame.classList.contains('theatre')) focusMode()
     leave(destination, id)
   }
-  frame.oncancel = (e) => {
-    e.preventDefault()
+  frame.oncancel = (e) => {e.preventDefault();back()}
+  function back(){
+    if (whiteboard.escape()) return
+    if (paired) return endPair()
     if (ink) toggleInk()
     else if (frame.classList.contains('theatre')) focusMode()
     else if (tour) endTour()
@@ -188,7 +200,15 @@ export function createStudio({ read, save, leave, logo, tools }) {
       e.isComposing
     )
       return
-    if (e.target.tagName === 'INPUT') return
+    const target=e.target.closest('dialog') || document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('dialog')
+    if (target!==frame) return
+    if (e.key==='Escape') {e.preventDefault();e.stopPropagation();if(!e.repeat)back();return}
+    if (e.target.closest('input,select,textarea,[contenteditable]')) return
+    if(paired){
+      if(e.key===' '&&!e.target.closest('button')){e.preventDefault();paired.toggle()}
+      if(e.key.toLowerCase()==='f'&&!e.repeat)endPair()
+      return
+    }
     if (tour && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault()
       stepTour(e.key === 'ArrowLeft' ? -1 : 1)
@@ -203,7 +223,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
   })
   frame.innerHTML = `
   <div class="labTop">
-    <button class="labBrand" data-lab="exit" title="进入课堂"><img src="${logo}" alt="">星穹课堂 <em>1.0</em></button>
+    <button class="labBrand" data-lab="exit" title="进入课堂"><img src="${logo}" alt="">星穹课堂 <em>2.0</em></button>
     <div class="labNav">${button('practice', '动手实验', Hand)}${button('stations', '3D 实验室', Rings, 'here')}${button('catalog', '课件库', BookOpen)}${button('shelf', '教材', LibraryBig)}${button('plan', '备课单', CalendarDays)}${button('arena', '分组竞答', Trophy)}${button('progress', '学情分析', ChartNoAxesCombined)}</div>
     <div class="rigOut"><button type="button" data-home10 class="home10-inline" title="回到星穹桌面">⌂ 桌面</button>${button('find', '快搜', Search, 'launchFinder')}${document.getElementById('orbit-engine') ? button('pack', '导出课件', Download) : ''}${button('exit', '进入课堂', MonitorPlay, 'outlined')}</div>
   </div>
@@ -211,11 +231,12 @@ export function createStudio({ read, save, leave, logo, tools }) {
     <div class="labScene">
       <div class="rigHead"><small class="labMeta"></small><h1></h1><button data-lab="theory" class="labIntro"></button></div>
       <div class="labOptions"><button data-lab="endRecording" class="recording" hidden></button><output class="frameRate" hidden></output>${short('contrast', '切换画布明暗', Moon)}${button('quality','自动画质',Settings2)}<div class="qualityMenu" hidden></div></div>
-      <div class="labTools">${button('guide', '辅助线', Rings)}${button('view', '正视', Scan)}<i></i>${button('pen', '批注', PenLine)}${button('snap', '截图', Camera)}<i></i>${button('focus', '沉浸', Maximize)}</div>
+      <div class="labTools">${button('guide', '辅助线', Rings)}${button('view', '正视', Scan)}<i></i>${button('pen', '手写', PenLine)}${button('snap', '截图', Camera)}${boardButton(true)}<i></i>${button('focus', '授课', Maximize)}</div>
       <div class="rigScreen"><canvas class="labInk" aria-hidden="true" hidden></canvas>
         <div class="inkTools" hidden>${palette.map((c, j) => `<button data-paint="${c}" aria-pressed="${j === 0}" aria-label="${['金黄', '薄荷绿', '桃红', '白色', '紫色'][j]}" style="--ink:${c}" class="${j ? '' : 'on'}"></button>`).join('')}${button('width', '细笔')}${short('undo', '撤销', Undo2)}${short('redo', '重做', Redo2)}${short('wipe', '清空', Eraser)}${short('pen', '完成', Check)}</div>
       </div>
-      <div class="rigCaption"><span class="dragTip"></span><span class="liveTime"></span>${button('dual', '双星对照', Satellite)}</div>
+      <div class="pd-rig-stops" role="group" aria-label="控制变量预设"></div>
+      <div class="rigCaption"><span class="dragTip"></span><span class="liveTime"></span>${button('guess', '猜想', CircleHelp)}${button('twin', '双屏对照', Columns2)}${button('dual', '双星对照', Satellite)}</div>
       <div class="labPlay">${button('play', '开始绕行', Play, 'labPrimary')}${short('reset', '复位', RotateCcw)}<i></i>${short('reverse','倒放',Rewind)}${short('stepBack','后退 1%',StepBack)}<input type="range" min="0" max="1000" value="0" aria-label="回放进度" class="labSeek">${short('stepForward','前进 1%',StepForward)}<output aria-live="off" class="seekText"></output>${button('rate', '1×')}<i></i>${button('history', '实验记录', NotebookTabs)}${button('sequence','编排',ListVideo)}</div>
     </div>
     <div class="rigConsole">
@@ -255,6 +276,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
   }
   function turnModel(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || ink) return
+    if(paired)return paired.turn(event)
     const p = state.pose
     switch (event.key) {
       case 'ArrowLeft': p.ry -= 0.12; break
@@ -365,11 +387,39 @@ export function createStudio({ read, save, leave, logo, tools }) {
     feedback()
     switchPanel(taskView)
   }
+  let stops=[], stepButtons=[]
+  function buildStops() {
+    stops=stationStops(id)
+    const strip=Q('.pd-rig-stops')
+    strip.innerHTML=`<strong>${d.name}</strong><small>${stops[0].detail}</small>${stops.map((preset,i)=>`<button type="button" data-condition="${i}">${preset.label}</button>`).join('')}`
+    stepButtons=[...strip.querySelectorAll('button')]
+  }
+  function selectStop(n){
+    if(tour||!stops[n])return
+    stop()
+    if(ink)toggleInk()
+    state.v={...stops[n].values};state.p=0;state.reference=null;state.guide=true
+    state.estimate=estimate=Q('#estimate').value='';logged=false
+    act('guide').classList.add('on')
+    refresh()
+  }
+  function startPair(preset){
+    if(paired||tour||!model)return
+    flush();stop();paint();quality.close();whiteboard.close(false)
+    if(ink)toggleInk()
+    try{paired=stationPair(frame,id,state,model,endPair,preset);whiteboard.sync();teachingChanged(frame)}
+    catch(err){refresh();status('当前设备暂时无法显示双屏。');console.warn('对照',err)}
+  }
+  function endPair(restore=true){
+    if(!paired)return
+    whiteboard.close(false);paired.dispose();paired=null;whiteboard.sync()
+    if(restore){model.build(id,state.v,state.pose,state.p,state.guide,state.reference);paint(false);act('twin').focus({preventScroll:true});teachingChanged(frame)}
+  }
   function focusMode() {
     const large = frame.classList.toggle('theatre')
     act('focus').innerHTML =
-      icon(large ? Minimize : Maximize) + `<span>${large ? '退出' : '沉浸'}</span>`
-    act('focus').title = large ? '退出沉浸 (F)' : '沉浸模式 (F)'
+      icon(large ? Minimize : Maximize) + `<span>${large ? '退出' : '授课'}</span>`
+    act('focus').title = large ? '退出授课 (F)' : '大屏授课 (F)'
     act('focus').setAttribute('aria-label', act('focus').title)
     frame.scrollTop = 0
   }
@@ -384,6 +434,24 @@ export function createStudio({ read, save, leave, logo, tools }) {
     Q('.taskPage').hidden = !tasks
     Q('.rigConsole').scrollTop = 0
   }
+  const whiteboard=attachBoard({
+    root:frame, target:Q('.rigScreen'),
+    context:()=>({course:`station-${id}`,page:`station-${id}-${paired?'both':'single'}`,title:d.name,caption:paired?.caption()||`${valuesText(state.v)} · ${Q('.liveTime').textContent}`}),
+    prepare:()=>{if(paired)return paired.stop();if(ink)toggleInk();stop();paint()},
+    snapshot:()=>{
+      if(paired)paired.paint();else paint()
+      const host=Q('.rigScreen'),paper=frame.classList.contains('paperScene')
+      return composeStage(host,paired?[model.canvas]:[model.canvas,drawing],{background:paper?'#edf3fb':'#101d34',decor:g=>{
+        g.font='600 15px sans-serif';g.textAlign='center';g.lineWidth=4
+        g.strokeStyle=paper?'#fff':'#10233f';g.fillStyle=paper?'#12385d':'#edf6ff'
+        for(const label of host.querySelectorAll('.pPin:not([hidden])')){
+          g.strokeText(label.textContent,label.offsetLeft,label.offsetTop+5)
+          g.fillText(label.textContent,label.offsetLeft,label.offsetTop+5)
+        }
+        paired?.decorate(g,host.clientWidth,host.clientHeight)
+      }})
+    },
+  })
   const drawing = screen()
   const painter = drawing.getContext('2d')
   function drawPen() {
@@ -450,6 +518,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     persist()
   }
   function toggleInk() {
+    if(!ink)whiteboard.close(false)
     ink = !ink
     if (ink) {
       stop()
@@ -503,7 +572,15 @@ export function createStudio({ read, save, leave, logo, tools }) {
     d.variables
       .map(([k, n, , , u]) => (k === 'g' ? n + ' ' + planets[v[k]].name : n + ' ' + v[k] + ' ' + u))
       .join('   ') + (peer ? '   B 星 ' + peer + ' km' : '')
-  function open(which) {
+  function describeDisplay(lost=false){
+    frame.classList.toggle('rigDiagram',model.flat)
+    Q('.dragTip').innerHTML = model.flat ? '动态图解 · 调节参数观察' : icon(Move3d, 15) + '拖动旋转　滚轮缩放'
+    act('view').hidden=model.flat
+    if(lost){status('三维显示中断，已保留参数并切换到动态图解。');teachingChanged(frame)}
+  }
+  function open(which,step=null) {
+    if(!frame.style.getPropertyValue('--sky'))frame.style.setProperty('--sky',`url("${window.textures?.['sky.webp']||'./assets/sky.webp'}")`)
+    if(paired)endPair(false)
     flush()
     script.finish()
     endTour()
@@ -516,19 +593,21 @@ export function createStudio({ read, save, leave, logo, tools }) {
     }
     if (!model) {
       try {
-        model = makeModel(Q('.rigScreen'), change, () => {
+        model = stationDisplay(Q('.rigScreen'), change, () => {
           syncView()
           persist()
-        }, {daylight,placeLights})
+        }, {daylight,releaseDaylight,placeLights},()=>describeDisplay(true))
+        if(!model.flat){
         model.canvas.tabIndex = 0
         model.canvas.setAttribute('role', 'group')
         model.canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown = - Home')
         model.canvas.onkeydown = turnModel
+        }
       } catch {
         frame.close()
         save('v5-screen', 'class')
         save('v3-screen', 'class')
-        leave('fallback')
+        if(!step)leave('fallback')
         return
       }
     }
@@ -540,8 +619,8 @@ export function createStudio({ read, save, leave, logo, tools }) {
     id = Object.hasOwn(stations, which) ? which : 'planets'
     d = stations[id]
     frame.dataset.rig = id
-    model.canvas.setAttribute('aria-label', d.name + '，方向键旋转，加减键缩放，Home 键复位视角，可用实验参数面板调节装置')
-    document.title = d.name + ' · 星穹课堂 1.0'
+    if(!model.flat)model.canvas.setAttribute('aria-label', d.name + '，方向键旋转，加减键缩放，Home 键复位视角，可用实验参数面板调节装置')
+    document.title = d.name + ' · 星穹课堂 2.0'
     redo = []
     switchPanel(false)
     settings[id] ??= {
@@ -552,7 +631,9 @@ export function createStudio({ read, save, leave, logo, tools }) {
       strokes: [],
       rate: 1,
     }
-    state = settings[id]
+    state = step?{v:{...step.v},p:step.p,guide:step.guide,pose:{...(step.pose||basePose(id))},strokes:[],rate:1}:settings[id]
+    buildStops();teachingChanged(frame)
+    whiteboard.close(false);whiteboard.sync()
     act('dual').hidden = id !== 'planets'
     logged = state.logged ?? false
     estimate = state.estimate ?? ''
@@ -573,7 +654,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2
     Q('.labScene h1').textContent = d.name
     Q('.labIntro').innerHTML = d.heading + icon(CircleHelp, 15)
-    Q('.dragTip').innerHTML = icon(Move3d, 15) + '拖动旋转　滚轮缩放'
+    describeDisplay()
     setRate(state.rate)
     act('guide').classList.toggle('on', state.guide)
     Q('.rigFields').innerHTML = d.variables
@@ -620,6 +701,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     }
   }
   function refresh(defer = false) {
+    stepButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(sameConditions(stops[i].values,state.v))))
     syncView()
     act('guide').setAttribute('aria-pressed', state.guide)
     act('pen').setAttribute('aria-pressed', ink)
@@ -1024,8 +1106,11 @@ export function createStudio({ read, save, leave, logo, tools }) {
     const b = e.target.closest('button')
     if (!b) return
     flush()
-    if(b.closest('.qualityMenu')) return
+    if(b.closest('.qualityMenu')||b.dataset.podium) return
+    if(b.dataset.condition!=null)return selectStop(Number(b.dataset.condition))
     const { lab, g, mission } = b.dataset
+    if(lab==='guess')return requestAssistant('poe')
+    if(lab==='twin')return startPair()
     if (lab === 'practice') {
       if (playing) start()
       return tools(lab)
@@ -1221,6 +1306,7 @@ export function createStudio({ read, save, leave, logo, tools }) {
     cancelAnimationFrame(raf)
     raf = timer = 0
     if (document.hidden) {
+      paired?.stop()
       flush()
       persist()
       quality.reset()
@@ -1235,11 +1321,47 @@ export function createStudio({ read, save, leave, logo, tools }) {
       persist()
     }
   })
+  function suspendTeaching(){flush();paired?.stop();if(playing)start()}
+  function prepareTeaching(){
+    suspendTeaching();whiteboard.close(false);if(paired)endPair();if(tour)endTour();if(ink)toggleInk()
+  }
+  function observe(spec){
+    prepareTeaching();if(!frame.classList.contains('theatre'))focusMode()
+    const active=id,prior={v:{...state.v},p:state.p,guide:state.guide,reference:state.reference}
+    const index=spec.demo?.stop
+    if(index!=null)selectStop(index)
+    const ms=id==='planets'?5600:id==='pendulum'?5100:3200
+    return {ms,step:f=>{if(frame.open&&id===active){state.p=f;paint()}},end:ok=>{
+      if(!frame.open||id!==active)return
+      if(!ok)Object.assign(state,prior)
+      refresh()
+    }}
+  }
+  teachingSource(frame,()=>{
+    if(!frame.open||!model||!id)return null
+    const active=id
+    if(paired){
+      const twin=paired
+      return {title:d.name+' · 双屏对照',question:twin.question(),step:{kind:'station',id,v:{...state.v},p:state.p,guide:state.guide,pose:twin.pose,pair:twin.plan()},
+        pause:suspendTeaching,prepare(){suspendTeaching();whiteboard.close(false)},observe:twin.demonstrate,
+        valid:()=>frame.open&&active===id&&paired===twin,runLabel:'同步运行两组验证'}
+    }
+    return {title:d.name,question:stationQuestion(id),step:{kind:'station',id,v:{...state.v},p:state.p,guide:state.guide,pose:{...state.pose}},
+      pause:suspendTeaching,prepare:prepareTeaching,observe,valid:()=>frame.open&&active===id,runLabel:model.flat?'运行图解验证':'运行 3D 实验验证'}
+  })
   return {
     open,
     close,
     current: () => id,
+    present(step){
+      open(step.id,step)
+      if(!frame.open||!model)return null
+      if(!frame.classList.contains('theatre'))focusMode()
+      if(step.pair)startPair(step.pair)
+      return frame
+    },
     suspend() {
+      paired?.stop()
       flush()
       if (playing) start()
     },

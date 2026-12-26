@@ -1,0 +1,117 @@
+#lesson12 .l12-model-tools [data-podium=locate][hidden],#lesson12[open] [data-podium=reveal][hidden],#lesson12[open] .pd-dual-surface[hidden]{display:none!important}
+#lesson12[open] .l12-summary [data-podium=pair],#lesson12[open] .l12-summary [data-podium=reveal]{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;min-height:40px;border:1px solid #cde1fc;border-radius:12px;white-space:nowrap;color:#085cc7;background:#f2f7ff;font-weight:600}
+#lesson12[open] .l12-summary [data-podium=pair]:hover,#lesson12[open] [data-podium=reveal][aria-pressed=true]{background:#0b64dc;color:white;border-color:#0b64dc}
+#lesson12[open].w12 .l12-summary{gap:clamp(6px,.9vw,18px)}
+#lesson12[open].w12 .l12-summary .l12-readout{min-width:0}
+#lesson12[open] .l12-model-tools{overflow:auto;scrollbar-width:none;max-height:calc(100% - 132px)}
+#lesson12[open] .l12-model-tools>*{flex:none}
+#lesson12[open].w12 .l12-summary .l12-touch{flex-shrink:2;min-width:0}
+#lesson12[open].l12-cinema.pd-dual{--pd-controls:clamp(109px,14.5vh,156px);--pd-caption:0px;--pd-nav:clamp(55px,8vh,80px);--pd-a:#095ecf;--pd-b:#ac4d08}
+#lesson12[open].pd-dual .l12-stage-tools :is(.pd-teach-title,.l12-exit,[data-podium=overlay]),#lesson12[open].pd-dual .l12-kind>:not(.l12-switch),#lesson12[open].pd-dual :is(.pd-steps,.l12-summary){display:none!important}
+#lesson12[open].pd-dual .l12-stage-tools{gap:10px;padding:0 clamp(10px,1vw,22px)}
+#lesson12[open].pd-dual .pd-compare-head,#lesson12 .pd-pair-heading,#lesson12 .pd-shared-clock,#lesson12 .pd-condition,#lesson12 .pd-curve :is(header,footer){display:flex;align-items:center;min-width:0;gap:clamp(7px,.8vw,18px)}
+#lesson12[open].pd-dual .pd-compare-head{flex:1}
+#lesson12 .pd-pair-heading{flex:1;min-width:60px;color:#153150;font-size:clamp(17px,1.43vw,26px)}
+#lesson12 .pd-pair-heading svg{color:var(--pd-a);flex:none}
+#lesson12 .pd-pair-heading strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:630}
+#lesson12[open].pd-dual .pd-compare-head button,#lesson12 .pd-curve button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:var(--pd-touch);min-height:var(--pd-touch);padding-inline:10px;border-radius:12px;background:#f0f5fb;color:#254564;font-size:var(--pd-font);font-weight:600;flex:none;touch-action:manipulation}
+#lesson12[open].pd-dual .pd-compare-head button:is([data-podium=parallel],[aria-pressed=true]){color:white;background:#0965df;min-width:calc(var(--pd-touch) + 4px)}
+#lesson12[open].pd-dual .pd-compare-head button[data-podium=parallel]{min-width:7.3em}
+#lesson12[open].pd-dual .pd-compare-head [data-podium=unpair]{border:1px solid #d9e5f4;background:#fff}
+#lesson12[open].pd-dual .pd-compare-head button:hover{box-shadow:inset 0 0 0 2px #8cbbf8}
+#lesson12 .pd-shared-clock{flex:1;max-width:26vw;min-width:145px;font-variant-numeric:tabular-nums;color:#155490;font-size:clamp(15px,1.18vw,23px);font-weight:600}
+#lesson12 .pd-shared-clock output{background:none;margin:0;padding:0;font-size:inherit;color:#0a569d;white-space:nowrap;min-width:7ch;text-align:right}
+#lesson12[open].pd-dual :is(.pd-condition,.pd-shared-clock) input{appearance:auto;accent-color:var(--pair,var(--pd-a));display:block;flex:1;min-width:55px;width:100%;cursor:ew-resize;padding:0;margin:0;height:var(--pd-touch);touch-action:pan-y;background:transparent}
+#lesson12[open].pd-dual .l12-live{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:0;overflow:hidden}
+#lesson12[open].pd-dual .l12-live .l12-model:not([hidden]){position:absolute;inset:0;width:100%;height:100%}
+#lesson12[open].pd-dual .l12-live :is(.l12-canvas,.pd-dual-surface):not([hidden]){position:static;display:block;object-fit:contain;background:#fff;width:100%;height:100%;max-height:100%;max-width:100%;min-height:0;min-width:0;pointer-events:none}
+#lesson12 .pd-midline{pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 1px),#cbdcee 50%,transparent calc(50% + 1px));z-index:1}
+#lesson12 .pd-midline span,#lesson12 .pd-condition strong{display:grid;place-items:center;width:clamp(28px,2.25vw,42px);aspect-ratio:1;color:#fff;background:var(--pair,var(--pd-a));border-radius:10px;font-size:clamp(15px,1.2vw,22px);font-weight:670;flex:none}
+#lesson12 .pd-midline span{position:absolute;top:14px;left:16px;box-shadow:0 2px 8px #234f7a16}
+#lesson12 .pd-midline span+span{left:auto;right:16px;background:var(--pd-b)}
+#lesson12 .pd-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-row:2;min-height:0;min-width:0;overflow:hidden;border-top:1px solid #d6e3f2;background:white}
+#lesson12 .pd-comparison>section{--pair:var(--pd-a);padding:4px clamp(12px,1.5vw,34px) 8px;display:grid;min-width:0;min-height:0;grid-template-rows:min-content minmax(0,1fr);align-items:start}
+#lesson12 .pd-comparison>section+section{--pair:var(--pd-b);border-left:1px solid #d6e3f2}
+#lesson12 .pd-condition{font-size:clamp(16px,1.25vw,24px);color:#365370;white-space:nowrap;font-weight:560}
+#lesson12 .pd-condition b{color:var(--pair);font-variant-numeric:tabular-nums;font-weight:680}
+#lesson12 .pd-condition .pd-select{position:relative;color:var(--pair);display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #dce7f2;border-radius:11px;min-height:calc(var(--pd-touch) - 2px);min-width:var(--pd-touch);padding:0 10px;font-size:var(--pd-font)}
+#lesson12 .pd-select select{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;font-size:var(--pd-font)}
+#lesson12 .pd-select:focus-within{outline:3px solid #82baf9}
+#lesson12 .pd-comparison output{display:block;background:transparent;margin:3px 0 0;padding:0;border-radius:0;max-height:calc(100% - 3px);min-height:0;overflow-y:auto;scrollbar-width:thin;color:#162e4e;font-size:clamp(17px,1.4vw,28px);font-weight:600;line-height:1.35;letter-spacing:0}
+#lesson12[open].pd-dual .pd-curve:not([hidden]){position:absolute;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:clamp(295px,27vw,480px);max-width:calc(100% - 22px);max-height:calc(100% - 24px);overflow:auto;display:grid;gap:6px;border:1px solid #d8e5f3;box-shadow:0 8px 32px #0a325722;border-radius:20px;background:#fffffff7;padding:9px 15px 14px;font-size:var(--pd-font);color:#25405d}
+#lesson12 .pd-curve header,#lesson12 .pd-curve footer{justify-content:space-between;position:static;inset:auto;min-height:0;height:auto;width:100%;border:0;padding:0;box-shadow:none;background:none;color:inherit;backdrop-filter:none}
+#lesson12 .pd-curve>svg{display:block;width:100%}
+#lesson12 .pd-curve footer{font-size:.91em;line-height:1.42;flex-wrap:wrap}
+#lesson12[open].pd-dual.pd-stacked .l12-live{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#lesson12.pd-stacked .pd-midline{background:linear-gradient(transparent calc(50% - 1px),#cbdcee 50%,transparent calc(50% + 1px))}
+#lesson12.pd-stacked .pd-midline span+span{left:16px;right:auto;top:calc(50% + 14px)}
+@media(max-width:1150px){
+ #lesson12[open].pd-dual .pd-compare-head button:not([data-podium=parallel]) span,#lesson12[open].pd-dual .pd-pair-heading svg,#lesson12.w12[open] .l12-summary .l12-touch{display:none}
+ #lesson12[open].pd-dual .pd-compare-head button:not([data-podium=parallel]){padding-inline:6px}
+ #lesson12[open].pd-dual .pd-condition label[for]{display:none}
+}
+@media(max-width:940px){
+ #lesson12[open].pd-dual .pd-pair-heading{display:none}
+ #lesson12[open].pd-dual .pd-compare-head button[data-podium=parallel]{min-width:var(--pd-touch)}
+ #lesson12[open].pd-dual .pd-compare-head button[data-podium=parallel] span{display:none}
+ #lesson12[open].pd-dual .pd-compare-head{gap:5px}
+ #lesson12[open].pd-dual .pd-shared-clock{max-width:none}
+ #lesson12[open].pd-dual .l12-stage-tools{gap:4px}
+}
+@media(max-width:760px){
+ #lesson12[open].w12 .l12-summary button[data-podium] span,#lesson12[open].w12 .l12-summary [data-act=compare] span{display:none}
+ #lesson12[open].w12 .l12-summary button[data-podium]{padding:0 8px;min-width:40px}
+ #lesson12[open].pd-dual .l12-kind .l12-switch svg{display:none}
+ #lesson12[open].pd-dual .pd-shared-clock{min-width:100px}
+ #lesson12[open].pd-dual .pd-shared-clock output{font-size:14px}
+ #lesson12 .pd-condition{gap:6px;font-size:14px}
+ #lesson12 .pd-condition .pd-select{padding-inline:6px;font-size:14px}
+ #lesson12[open].pd-dual .pd-compare-head button,#lesson12[open].pd-dual .l12-kind .l12-switch button{padding:0 5px}
+}
+@media(max-width:650px){
+ #lesson12[open].l12-cinema.pd-dual{--pd-controls:182px;--pd-nav:96px}
+ #lesson12[open].pd-dual .pd-compare-head{flex:0 0 100%;gap:3px}
+ #lesson12[open].l12-cinema.pd-dual .l12-stage-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:4px}
+ #lesson12[open].pd-dual .pd-shared-clock{min-width:96px;gap:4px}
+ #lesson12[open].pd-dual .pd-shared-clock output{min-width:3ch}
+ #lesson12[open].pd-dual .pd-shared-clock input{min-width:24px}
+ #lesson12[open].l12-cinema.pd-dual .l12-stage-tools .l12-kind{order:8;flex:auto;justify-content:center}
+ #lesson12[open].pd-dual .l12-stage-tools .pd-head-actions{order:9}
+ #lesson12 .pd-comparison{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+ #lesson12 .pd-comparison>section{padding:3px 10px 6px}
+ #lesson12 .pd-comparison>section+section{border-top:1px solid #d6e3f2;border-left:0}
+ #lesson12 .pd-comparison output{font-size:15px;line-height:1.25}
+ #lesson12[open].pd-dual .l12-view .pd-midline span{left:auto;right:9px;top:8px}
+ #lesson12[open].pd-dual.pd-stacked .l12-view .pd-midline span+span{left:auto;right:9px;top:calc(50% + 8px)}
+ #lesson12.pd-dual[open].l12-cinema .l12-view>.l12-model-tools{max-width:calc(100% - 60px);overflow-x:auto;max-height:58px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lesson12[open].l12-cinema.pd-dual{--pd-controls:83px;--pd-nav:45px}
+ #lesson12 .pd-comparison output{font-size:15px;line-height:1.2}
+ #lesson12 .pd-comparison>section{padding:2px 8px 5px}
+ #lesson12 .pd-midline span{left:7px;top:5px}
+ #lesson12[open].pd-dual .l12-view>.l12-model-tools:not([hidden]){left:4px;top:calc(50% + 12px);max-height:calc(100% - 88px)}
+}
+#lesson12[open].l12-cinema.pd-dual .l12-left{--pd-controls:inherit;--pd-caption:inherit;--pd-nav:inherit}
+#lesson12[open].l12-cinema.pd-dual .l12-stage-tools>.l12-kind{flex:none}
+#lesson12[open].l12-cinema.pd-dual .pd-compare-head button{min-height:var(--pd-touch)}
+#lesson12[open].l12-cinema.pd-dual .l12-stage-tools>.l12-kind .l12-switch button{min-height:calc(var(--pd-touch) - 2px)}
+#lesson12[open].pd-dual .l12-view>.l12-model-tools:not([hidden]){max-height:calc(100% - var(--pd-nav) - 60px)}
+@media(max-width:650px){
+ #lesson12[open].l12-cinema.pd-dual .l12-stage-tools>.l12-kind{flex:auto}
+ #lesson12[open].pd-dual .l12-view>.l12-model-tools:not([hidden]){max-height:50px}
+ #lesson12[open].pd-dual .pd-shared-clock{min-width:80px}
+}
+#lesson12[open].pd-dual .pd-compare-head button[hidden]{display:none!important}
+#lesson12[open].pd-dual .pd-compare-head button[data-podium=pair-reveal]{padding-inline:5px}
+@media(max-width:766px){#lesson12[open].l12-cinema.pd-dual .pd-compare-head button[data-podium=swap]{display:none}}
+/* Leave the starting position, first scale reading and axis labels of A clear.
+   Keep the camera controls on the same line as its letter on wide displays. */
+@media(min-width:651px) and (min-height:541px){
+  #lesson12[open].l12-cinema.pd-dual .l12-view>.l12-model-tools:not([hidden]){
+    flex-direction:row;justify-content:flex-start;left:clamp(58px,4vw,84px);top:calc(var(--pd-nav) + 6px);
+    max-width:calc(50% - 74px);max-height:none;transform:none;overflow-x:auto;padding:3px;
+  }
+  #lesson12[open].l12-cinema.pd-dual .l12-model-tools .w12-orient{display:flex;flex-direction:row;align-items:center}
+  #lesson12[open].l12-cinema.pd-dual .l12-model-tools i{width:1px;height:18px;margin:3px}
+}

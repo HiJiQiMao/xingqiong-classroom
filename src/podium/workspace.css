@@ -1,0 +1,60 @@
+/* Shared navigation, desktop spacing and the persistent classroom commands. */
+#desktop10 {
+  --edge11:max(5.7vw,(100vw - 1590px)/2);
+  --bar11:clamp(70px,5.6vw,94px);
+  --text:#111e32;
+  --muted11:#52647b;
+  --blue:#0864da;
+  --line11:#e1e8f1;
+  --tool-fill:#edf4ff;
+  --sq-radius:clamp(16px,1.45vw,26px);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:0;
+  background:white;
+}
+#desktop10 :is(button,[tabindex]):focus-visible{outline:3px solid #3181e4;outline-offset:3px}
+#desktop10 .v11-bar{border-bottom:1px solid #1837550b;background:#fff;box-shadow:none;z-index:6}
+#desktop10 .v11-bar-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.6vw}
+#desktop10 .v11-brand{gap:.4em;color:#101e31;justify-self:start;font-size:clamp(21px,1.6vw,29px);font-weight:700;letter-spacing:-.04em;padding:0}
+#desktop10 .v11-brand img{width:1.79em;height:1.79em}
+#desktop10 .v11-tabs{gap:clamp(8px,1.68vw,34px)}
+#desktop10 .d10-nav{height:100%;min-height:44px;gap:.55em;padding:0 .55em;border:0;border-radius:0;color:#344256;letter-spacing:0;font-size:clamp(15px,1.06vw,20px);font-weight:520;transition:color .2s}
+#desktop10 .d10-nav svg{display:none}
+#desktop10 .d10-nav:is(.is-active,:hover){background:none;color:var(--blue)}
+#desktop10 .d10-nav.is-active{font-weight:635}
+#desktop10 .d10-nav.is-active:after{display:block;inset:auto 0 0;margin:auto;width:1.85em;height:2px;background:currentColor;box-shadow:none}
+#desktop10 .v11-tools{justify-self:end;gap:clamp(4px,.65vw,13px)}
+#desktop10 .v11-tools :is(.v11-icon,.v11-search){background:none;border:0;border-radius:50%;height:44px;width:44px;min-width:44px;margin:0;padding:0;justify-content:center;color:#243850}
+#desktop10 .v11-tools :is(.v11-icon,.v11-search):hover{color:var(--blue);background:var(--tool-fill)}
+#desktop10 .v11-tools .v11-favorites[aria-pressed=true] svg{color:#bd7500;fill:#ffc554}
+#desktop10 :is(.v11-start,.v11-save-full,.g12-enter){height:clamp(49px,3.85vw,64px);border-radius:16px;font-weight:600;font-size:clamp(16px,1.15vw,22px);gap:.65em;letter-spacing:0;min-width:0;padding:0 1.34em;white-space:nowrap}
+#desktop10 :is(.v11-start,.g12-enter){color:white;background:#0866df;box-shadow:0 5px 14px #0a63d523,inset 0 1px #ffffff29}
+#desktop10 .v11-start svg{width:1.1em;height:1.1em;fill:none}
+#desktop10 .v11-start svg.lucide-play{fill:currentColor}
+#desktop10 .g12-title h2{font-weight:680;font-size:clamp(21px,1.78vw,31px);letter-spacing:-.02em}
+@media(max-width:1100px){
+  #desktop10{--edge11:4vw;--bar11:68px}
+  #desktop10 .v11-brand{font-size:19px}
+  #desktop10 .d10-nav{padding-inline:8px;font-size:14px}
+  #desktop10 .v11-tabs{gap:1vw}
+}
+@media(max-width:850px){
+  #desktop10{--bar11:64px}
+  #desktop10 .v11-bar-inner{display:flex;gap:10px}
+  #desktop10 .v11-tabs.open{left:auto;right:var(--edge11);width:min(362px,92vw);gap:5px;height:auto;padding:10px;box-shadow:0 16px 68px #20406922;border:1px solid var(--line11);border-radius:18px;background:white}
+  #desktop10 .v11-tabs .d10-nav{height:48px;justify-content:flex-start;gap:10px;border-radius:12px;background:none;padding:0 12px}
+  #desktop10 .v11-tabs .d10-nav:is(.is-active,:hover){background:var(--tool-fill)}
+  #desktop10 .d10-nav svg{display:block;flex:none}
+  #desktop10 .d10-nav.is-active:after{display:none}
+  #desktop10 .v11-tools{gap:1px}
+}
+@media(max-width:680px){#desktop10{--bar11:60px;--edge11:4.45vw;--sq-radius:17px}}
+@media(max-height:480px){#desktop10{--bar11:54px}}
+@media(prefers-reduced-motion:reduce){#desktop10 *,#sq-deck *{transition-duration:0s!important;animation:none!important}}
+
+/* The desktop is real and scrollable while the rest of a local file streams in. */
+.sq-boot{position:fixed;right:16px;bottom:14px;z-index:12000;color:#31587b;background:#f3f8ff;border:1px solid #dae7f8;border-radius:24px;padding:9px 15px;font:500 14px/1.5 system-ui,sans-serif;pointer-events:none;opacity:0;animation:sq-boot-show .15s linear .4s forwards}
+.sq-boot.damaged{opacity:1;animation:none;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(480px,90vw);color:#6b3100;background:#fff8ee;border:1px solid #df9b50;box-shadow:0 6px 30px #18263942;font-size:19px;padding:24px}
+#desktop10 button[aria-busy=true]{outline:3px solid #297bf6;outline-offset:1px;cursor:progress}
+@keyframes sq-boot-show{to{opacity:1}}

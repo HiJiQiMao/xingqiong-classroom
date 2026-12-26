@@ -76,7 +76,14 @@ export function safeLessonTitle(title) {
 
 export async function saveLesson(plan, read, pair, rig = null) {
   const id = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
-  const seed = JSON.stringify(packLesson(plan, read, pair, id, rig)).replaceAll('<', '\\u003c')
+  return writeLesson(plan,packLesson(plan,read,pair,id,rig))
+}
+export function saveSlides(plan) {
+  const id = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return writeLesson(plan,{id,data:{'teaching-slides-2':plan}})
+}
+async function writeLesson(plan,record){
+  const seed = JSON.stringify(record).replaceAll('<', '\\u003c')
   const embedded = document.getElementById('orbit-embedded')
   if (import.meta.env.MODE === 'pages' && !embedded && window.OrbitLoadResource) {
     await Promise.all([
@@ -95,11 +102,13 @@ export async function saveLesson(plan, read, pair, rig = null) {
       : window.OrbitPracticePage
     if (typeof practice !== 'string' || !practice.includes('id="exit-practice"')) throw new Error(missing)
   } catch { throw new Error(missing) }
+  const skin = document.getElementById('orbit-skin')
+  if (!skin?.textContent.trim()) throw new Error(missing)
   const requiredNodes = ['orbit-pdf', 'orbit-player', 'orbit-credits', 'orbit-catalog', 'orbit-search', 'orbit-light', ...chapterKeys.map(chapterId)].map((elId) => document.getElementById(elId))
   if (requiredNodes.some((el) => !el?.textContent?.trim())) throw new Error(missing)
   await loadLibraryForExport()
   // Reuse the bundled assets and license text, never the active DOM or the current page's saved lesson.
-  const shell = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="${window.media['mark.svg']}"><title>星穹课堂 1.0 · 随身课件</title></head><body><div id="app"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`
+  const shell = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="${window.media['mark.svg']}"><title>星穹课堂 2.0 · 随身课件</title>${skin.outerHTML}</head><body><div id="app"></div><dialog id="modal"></dialog><div id="toast" role="status"></div>`
   const sections = [
     shell,
     ...requiredNodes.map((el) => el.outerHTML),

@@ -1,5 +1,5 @@
 import './labs11.css'
-import { createElement, ArrowUpRight, Box, Hand } from 'lucide'
+import { createElement, ArrowUpRight, Box, Hand, ChevronLeft, ChevronRight } from 'lucide'
 import { esc } from './offline.js'
 
 const icon = (symbol, size) =>
@@ -15,11 +15,10 @@ function card(type, id, name, question) {
   const rig = type === 'rig'
   const key = !rig && id === 'projectile' ? 'speed' : id
   const filename = `classic-${key}.webp`
-  const image = window.media?.[filename] || `./covers/${filename}`
   return `<button class="lab11-card" type="button" data-d10-${type}="${esc(id)}"
     aria-label="${rig ? '打开装置' : '开始实操'}，${esc(name)}，${esc(question)}">
       <span class="lab11-drawing">
-        <img class="lab11-sketch" width="1280" height="590" loading="lazy" decoding="async" src="${image}" alt="">
+        <img class="lab11-sketch" width="1280" height="590" decoding="async" data-cover-id="${filename}" alt="">
       </span>
       <span class="lab11-caption"><strong>${esc(name)}<span class="lab11-label">${icon(rig ? Box : Hand, 14)}${rig ? '三维探究' : '动手实验'}</span></strong><span>${esc(question)}</span>${icon(ArrowUpRight, 20)}</span>
   </button>`
@@ -34,12 +33,11 @@ const practicalCards = () => practice.map((row) => card('practice', ...row)).joi
 
 export function homeLabs(stations) {
   return `<section class="labs11" aria-label="实验项目">
-    <div class="v11-band"><h2>3D 实验室</h2>
-      <button class="v11-more" data-d10-page="labs">全部实验 ${icon(ArrowUpRight, 16)}</button>
+    <div class="v11-band"><h2>经典实验</h2>
+      <button class="v11-more v11-studio" data-d10-page="labs">3D 实验室 ${icon(ArrowUpRight,17)}</button>
+      <div class="v11-band-tools"><button class="v11-icon" data-shelf="back" aria-label="上一组实验">${icon(ChevronLeft,19)}</button><button class="v11-icon" data-shelf="forward" aria-label="下一组实验">${icon(ChevronRight,19)}</button></div>
     </div>
-    <div class="lab11-grid">${rigCards(stations)}</div>
-    <div class="v11-band"><h2>动手实验</h2></div>
-    <div class="lab11-grid">${practicalCards()}</div>
+    <div class="lab11-grid">${rigCards(stations)}${practicalCards()}</div>
   </section>`
 }
 

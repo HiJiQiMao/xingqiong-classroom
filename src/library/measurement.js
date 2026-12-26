@@ -1,16 +1,18 @@
-import {createElement,ScanSearch,Move3d,Target,X,Check,ArrowRight,Lightbulb,ChevronRight} from 'lucide'
+import {meterTools,numberPad} from '../podium/meter.js'
+import {meterRanges as spans} from './measurement-steps.js'
+import {createElement,Keyboard,ScanSearch,Move3d,Target,X,Check,ArrowRight,Lightbulb,ChevronRight} from 'lucide'
 import {instruments,scaleReading} from './rigs/scales.js'
 const icon=(name,w=16)=>createElement(name,{width:w,height:w,'stroke-width':1.85,'aria-hidden':true}).outerHTML
-const spans=[2.5,10,50]
 const challenges={1:[330,180,450,120,510,600,0,370,250,530],18:[10,21,5,28,0,15,25,14,8,30],83:[40,80,20,100,0,120,90,30,10,60],80:[7,2,8,0,5,9,4,1,6,3],81:[23,41,2,36,17,49,12,0,25,32],84:[45,68,26,80,12,55,76,50,34,90]}
 export function measurement(d,c,record,api){
  const spec=instruments[c.index];if(c.group!=='physics'||!spec)return null
  const q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)]
  const isMeter=c.index===84
- let focused=false,round=null,range=spans.includes(record.range)?record.range:10,old=null,complete=false
+ let pad,focused=false,round=null,range=spans.includes(record.range)?record.range:10,old=null,complete=false
  d.classList.add('m12-scale');d.dataset.instrument=String(c.index)
  q('.l12-kind').insertAdjacentHTML('beforeend',`<div class="mg-tools"><button data-gauge="lens" aria-label="刻度特写" aria-pressed="false" title="刻度特写">${icon(ScanSearch,18)}<span>刻度特写</span></button><button data-gauge="practice" aria-label="读数练习" title="读数练习">${icon(Target)}<span>读数练习</span></button></div>`)
  if(isMeter)q('.w12-meter').insertAdjacentHTML('afterbegin',`<div class="mg-range"><span>量程</span><div>${spans.map(v=>`<button data-span="${v}">${v} V</button>`).join('')}</div></div>`)
+ const steps=meterTools(d,c,{state:()=>({t:api.current(),range}),prepare:api.prepare,ensureFocus:api.focus,resize:api.refresh,exam:practice})
  function setRange(value){
   if(!isMeter)return
   range=spans.includes(value)?value:10;if(!round)record.range=range
@@ -29,7 +31,8 @@ export function measurement(d,c,record,api){
   api.cover(true);lens(q('.l12-view').dataset.view==='3d');api.jump(tick/spec.last)
   const el=q('.mg-test'),digits=isMeter&&range===2.5?3:spec.precision
   el.innerHTML=`<div class="mg-goal"><b>${icon(Target,18)}第 ${cursor+1} 题 · ${isMeter?range+' V 量程':spec.name}</b><span role="status">${spec.question||(isMeter?'读出电压值':c.index===81?'读到毫米的千分位，整格时末位填 0':'读出圆环外径，保留一位小数')}</span></div>
-   <div class="mg-answer"><label><input inputmode="decimal" maxlength="12" aria-label="输入测量结果" autocomplete="off" placeholder="${digits?'0.'+'0'.repeat(digits):'0'}">${spec.unit}</label><button data-gauge="check">核对${icon(Check)}</button><button data-gauge="hint">${icon(Lightbulb)}提示</button></div><button data-gauge="end" aria-label="结束读数练习" title="结束读数练习">${icon(X,18)}</button>`
+   <div class="mg-answer"><label><input inputmode="decimal" maxlength="12" aria-label="输入测量结果" autocomplete="off" placeholder="${digits?'0.'+'0'.repeat(digits):'0'}">${spec.unit}</label><button type="button" data-gauge="keys" title="数字键盘" aria-label="数字键盘">${icon(Keyboard,20)}</button><button data-gauge="check">核对${icon(Check)}</button><button data-gauge="hint">${icon(Lightbulb)}提示</button></div><button data-gauge="end" aria-label="结束读数练习" title="结束读数练习">${icon(X,18)}</button>`
+  pad=numberPad(el)
   if(innerWidth>950)el.querySelector('input').focus({preventScroll:true})
   else el.querySelector('[data-gauge=check]').focus({preventScroll:true})
  }
@@ -39,7 +42,7 @@ export function measurement(d,c,record,api){
  let crops=[],stamp=''
  function clearDetails(){for(const f of crops)f.remove();crops=[];stamp=''}
  function refreshDetails(){
-  if(!round)return
+  if(!round){steps.render();return}
   const flat=!focused,idx=c.index,t=round.tick
   if(!flat&&idx!==1&&idx!==83)return
   const w=live.clientWidth,h=live.clientHeight,dpr=Math.min(3,Math.max(1.5,window.devicePixelRatio))
@@ -69,7 +72,7 @@ export function measurement(d,c,record,api){
  }
  function practice(){
   if(round)return
-  old={range,t:api.current(),lens:focused};api.prepare();d.classList.add('mg-exam')
+  old={range,t:api.current(),lens:focused};api.prepare();d.classList.remove('pd-precision');d.classList.add('mg-exam')
   q('.l12-left').insertAdjacentHTML('beforeend','<section class="mg-test" aria-label="读数练习"></section>')
   q('.l12-live').inert=true;question()
  }
@@ -87,7 +90,7 @@ export function measurement(d,c,record,api){
    round.tries++;field.setAttribute('aria-invalid','true')
    msg.textContent=c.index===81?'数值正确。请写足三位小数，补上最后一位估读。':c.index===1?'数值正确。按厘米记两位小数，保留末位估读。':'数值正确。请按游标分度值记一位小数。';return
   }
-  complete=true;field.disabled=true;field.removeAttribute('aria-invalid');q('.mg-test [data-gauge=hint]').hidden=true
+  complete=true;pad?.close();field.disabled=true;field.removeAttribute('aria-invalid');q('.mg-test [data-gauge=hint]').hidden=true
   q('.mg-test [data-gauge=check]').innerHTML=`下一题${icon(ArrowRight)}`
   const history=record.measurement||{total:0,first:0};history.total++;if(!round.tries&&!round.assisted)history.first++
   history.last=data.caption;record.measurement=history;api.save()
@@ -96,7 +99,7 @@ export function measurement(d,c,record,api){
  }
  function finish(){
   if(!round)return
-  round=null;clearDetails();d.classList.remove('mg-exam');q('.mg-test')?.remove();q('.l12-live').inert=false
+  round=null;pad=null;clearDetails();d.classList.remove('mg-exam');q('.mg-test')?.remove();q('.l12-live').inert=false
   api.cover(false);setRange(old.range);lens(old.lens);api.jump(old.t);q('[data-gauge=practice]')?.focus({preventScroll:true})
  }
  function click(b){
@@ -105,6 +108,8 @@ export function measurement(d,c,record,api){
    if(tab!=null||['prev','next','close','focus','flat','space'].includes(act))finish()
    else return true
   }
+  if(!round&&steps.handle(b))return true
+  if(gauge==='keys'){pad?.toggle();return true}
   if(span!=null){setRange(Number(span));api.refresh();api.save();return true}
   if(['flat','compare','home'].includes(act)&&focused){lens(false);api.refresh()}
   if(!gauge)return false
@@ -120,5 +125,5 @@ export function measurement(d,c,record,api){
   if(!isMeter)return
   const range=q('.mg-range');if(on)q('.l12-kind').append(range);else q('.w12-meter').prepend(range)
  }
- return {pair,click,finish,submit,setRange,refreshDetails,interrupt(){finish();if(focused)lens(false)},get range(){return isMeter?range:undefined},get exam(){return !!round},get value(){return round?old.t:api.current()},get detail(){return focused}}
+ return {pair,click,finish,submit,closeSteps:steps.close,openSteps:()=>{if(!steps.active)steps.handle(q('.ms-open'))},get steps(){return steps.active},setRange,refreshDetails,interrupt(){finish();if(focused)lens(false)},get range(){return isMeter?range:undefined},get exam(){return !!round},get value(){return round?old.t:api.current()},get detail(){return focused}}
 }

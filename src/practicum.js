@@ -1,4 +1,7 @@
+import { attachBoard, boardButton } from './podium/board.js'
+import { practicalImage } from './podium/capture.js'
 import { practicalStage } from './practical-stage.js'
+import {teachingSource,teachingChanged} from './podium/source.js'
 import { replay } from './practical-replay.js'
 import {
   createElement,
@@ -139,7 +142,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const angle = () => bondAngle(...s.pair).toFixed(2) + '°'
 
-  let id,
+  let board, id,
     s,
     lesson,
     raf = 0,
@@ -207,6 +210,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
     stage = null
   }
   function close() {
+    board?.dispose();board=null
     stop()
     historyOpen = false
     if (frame.open) frame.close()
@@ -228,8 +232,9 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
     frame.focus({ preventScroll: true })
   }
   function select(which, index) {
+    board?.dispose();board=null
     stop()
-    frame.classList.remove('pa-expanded')
+    frame.classList.remove('pa-expanded','pd-guide-open')
     id = which
     lesson = topics[id]
     const r =
@@ -262,7 +267,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
     <div class="pa-wrap">
       <div class="pa-head"><div><div class="pa-kicker">${icon(Hand, 16)}动手实验 <i>/</i> ${lesson.field} <i>/</i> ${lesson.name}</div><h1>${lesson.title}</h1><p>${desc()}</p></div>
       <div class="pa-links">${button('learn', '原理课堂', BookOpen)}${button('studio', '3D 实验室', FlaskConical)}</div></div>
-      <div class="pa-layout"><div class="pa-board"><div class="pa-visual"><div class="pa-scene"></div><div class="pa-toolbox">${isChem() ? button('sample', '看整杯', null, '', 'title="切换取样镜的观察范围"') : ''}${button('reset', '重来', RotateCcw, '', 'title="重新开始本轮"')}${button('expand', '放大', Scan, '', 'title="放大器材"')}</div></div><div class="pa-values"></div></div>
+      <div class="pa-layout"><div class="pa-board"><div class="pa-visual"><div class="pa-scene"></div><div class="pa-toolbox">${isChem() ? button('sample', '看整杯', null, '', 'title="切换取样镜的观察范围"') : ''}${button('reset', '重来', RotateCcw, '', 'title="重新开始本轮"')}${boardButton(false)}${button('task-panel', '操作任务', null, '', 'aria-pressed="false"')}${button('expand', '大屏授课', Scan, '', 'title="大屏授课"')}</div></div><div class="pa-values"></div></div>
       <div class="pa-guide"><div class="pa-steps"></div><div class="pa-body"></div><div class="pa-help" role="status"></div></div></div>
       <div class="pa-foot"><span>${icon(isChem() ? Scale : isFlight() ? Ruler : Rotate3d, 17)}${isChem() ? '天平显示溶液净质量。点取样镜可切换整杯和 100 g 样品，微粒数量和液面为示意。' : isFlight() ? '理想模型 · 标尺读数以球心为准，计时器显示物理时间。' : '理想球棍模型 · 键角按空间坐标计算，视角不改变读数。'}</span><span>${icon(History, 16)}<span id="paSaved"></span></span></div></div>
       <div class="pa-log" hidden></div>`
@@ -272,8 +277,39 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
         `url("${window.media?.['daylab.webp'] || './covers/daylab.webp'}")`,
       )
     render()
+    board=attachBoard({root:frame,target:q('.pa-visual'),
+      context:()=>({course:'practical-'+stateKey,title:lesson.name,caption:q('.pa-values').innerText.trim().split(/\s+/).join(' ')}),
+      prepare:()=>{clearDrag();stopPour()},
+      snapshot:()=>practicalImage(q('.pa-visual'),stage),
+    })
+    teachingChanged(frame)
     frame.scrollTop = 0
   }
+  teachingSource(frame,()=>{
+    if(!frame.open||!s||historyOpen||!lesson)return null
+    const active=s,key=id
+    const prepare=()=>{board?.close(false);clearDrag();stopPour();if(raf){cancelAnimationFrame(raf);raf=0;render()}}
+    return {title:lesson.name,question:{prompt:lesson.question,options:lesson.answers,correct:lesson.correct,explain:lesson.reason},
+      step:{kind:'hands',id},pause:prepare,prepare,valid:()=>frame.open&&id===key,runLabel:'运行实操验证',
+      observe(){
+        if(!frame.classList.contains('pa-expanded'))expand()
+        const copy=init(active.index);copy.prediction=lesson.correct;copy.height=active.height;copy.setting=active.setting
+        s=copy;render();let mark=-1
+        return {ms:3300,step(f){
+          if(s!==copy)return
+          if(isFlight()){
+            copy.landed=true;copy.playback=f;renderFlight(q('.pa-scene'),copy,f);stage?.show(copy,f)
+          }else if(isChem()){
+            const next=Math.round(f*20)*5
+            if(mark!==next){mark=next;copy.added=next;art();values()}
+          }else{
+            const next=Math.min(4,Math.floor(5*f))
+            if(mark!==next){mark=next;copy.atoms=[0,1,2,3].slice(0,next);copy.pair=next===4?[0,1]:[];art();values()}
+            copy.yaw=-.5+f*1.15;rotateMethane(q('.pa-art'),copy);stage?.show(copy,0)
+          }
+        },end(){if(s===copy){s=active;if(frame.open)render()}}}
+      }}
+  })
   function art() {
     const n = q('.pa-scene')
     stopPour()
@@ -534,6 +570,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
     raf = requestAnimationFrame(animate)
   }
   function showLog() {
+    board?.close(false)
     clearDrag()
     clearReplay()
     if (raf) {
@@ -601,10 +638,16 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
     art()
     q('[data-pr=log]').focus()
   }
+  function taskPanel(on=!frame.classList.contains('pd-guide-open')) {
+    frame.classList.toggle('pd-guide-open',on)
+    const b=q('[data-pr=task-panel]')
+    b.setAttribute('aria-pressed',String(on));b.textContent=on?'收起任务':'操作任务'
+  }
   function expand() {
+    taskPanel(false)
     const on = frame.classList.toggle('pa-expanded')
     const b = q('[data-pr=expand]')
-    b.innerHTML = icon(on ? Minimize : Scan) + (on ? '还原' : '放大')
+    b.innerHTML = icon(on ? Minimize : Scan) + (on ? '退出授课' : '大屏授课')
     b.setAttribute('aria-pressed', String(on))
     b.title = on ? '还原视图 (Esc)' : '放大器材'
     frame.scrollTop = 0
@@ -655,6 +698,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
       select(row.id, state.recipe.scene)
       return
     }
+    if (action === 'task-panel') return taskPanel()
     if (action === 'expand') return expand()
     if (action === 'sample' && isChem() && !historyOpen) {
       s.whole = !s.whole
@@ -935,9 +979,11 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
   window.addEventListener('resize', clearDrag)
   frame.addEventListener('scroll', clearDrag, { passive: true })
   function back() {
+    if(board?.escape())return
     if (drag) clearDrag()
     else if (disposeReplay) showLog()
     else if (historyOpen) resume()
+    else if (frame.classList.contains('pd-guide-open')) taskPanel(false)
     else if (frame.classList.contains('pa-expanded')) expand()
     else close()
   }
@@ -948,6 +994,7 @@ export function createPracticum({ read, save, logo, classroom, isStudio, openStu
   }
   return {
     open,
+    present(which){open(which);if(!frame.classList.contains('pa-expanded'))expand();return frame},
     openLog: () => {
       open()
       showLog()

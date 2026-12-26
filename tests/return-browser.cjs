@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 async function verify(){
  const {chromium}=require('playwright')
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
- const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html'),url=pathToFileURL(file).href
+ const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html'),url=pathToFileURL(file).href
  const out=path.resolve(process.env.CHECKS||'test-results/return');fs.mkdirSync(out,{recursive:true})
  const findings=[],checks=[]
  try{
@@ -40,16 +40,19 @@ async function verify(){
      if(!await panel.isVisible()){fail('drawer','Escape exited the entire exercise');await enter()}
      else assert.equal(await f('folder').getAttribute('aria-expanded'),'false')
     }
-    await tap(f('pin'));await tap(f('split'));await escape();assert(await panel.isVisible());assert.equal(await f('split').getAttribute('aria-pressed'),'false')
+    await tap(f('pin'));await tap(f('split'))
+    assert.equal(await f('split').getAttribute('aria-pressed'),'true','未进入并排对照')
+    await escape();assert(await panel.isVisible(),'退出并排对照时关闭了整个拓展');assert.equal(await f('split').getAttribute('aria-pressed'),'false')
     await tap(f('focus'));await bounds(f('top'),'presentation');await back();assert.equal(await slider.inputValue(),before)
     await enter();if(await f('focus').getAttribute('aria-pressed')==='true'){fail('presentation','reopened without the lesson content');await tap(f('focus'))}
-    await tap(f('display'));await escape();assert(await panel.isVisible());assert(await f('settings').isHidden())
+    await tap(f('display'));assert(await f('settings').isVisible(),'设置菜单未打开')
+    await escape();assert(await panel.isVisible(),'收起设置菜单时关闭了整个拓展');assert(await f('settings').isHidden())
     await f('exit-practice').focus();await escape();await panel.waitFor({state:'hidden'});assert(await root.isVisible());assert.equal(await slider.inputValue(),before)
     await tap(root.locator('.l12-header [data-act=focus]'));await escape();assert(await root.isVisible());assert(await root.locator('.l12-header').isVisible())
     await tap(root.locator('[data-act=close]').first());await root.waitFor({state:'hidden'});await p.locator('.o12-hub').waitFor();await tap(p.locator('[data-d10-page=home]:visible').first());await p.locator('.o12-showcase').waitFor()
     await tap(p.locator('[data-hub=practice]').first());await f('landing').waitFor();await f('exit-practice').focus();await escape();await panel.waitFor({state:'hidden'});assert(await p.locator('.o12-showcase').isVisible())
     assert.equal(await p.locator('dialog[open]').count(),0);checks.push(width)
-   }catch(e){fail('flow',e);await p.screenshot({path:path.join(out,width+'-failed.png')})}
+   }catch(e){fail('flow',e.stack||e);await p.screenshot({path:path.join(out,width+'-failed.png')})}
    finally{await p.close();console.log('navigation',width,findings.filter(x=>x[0]===width))}
   }
  }finally{await browser.close();fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify({checks,errors:findings},null,2))}

@@ -2,14 +2,14 @@
 const {chromium}=require('playwright')
 const {strict:assert}=require('node:assert')
 const path=require('node:path'), fs=require('node:fs'), {pathToFileURL}=require('node:url')
-const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 1.0.html')
+const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
 const output='test-results/reader-voice'
 async function run(){
  fs.mkdirSync(output,{recursive:true})
  const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',args:['--enable-unsafe-swiftshader']})
  const issues=[]
  try{
-  for(const width of [1366,390,320]){
+  for(const pathName of [file,path.resolve('dist/index.html')])for(const width of [1366,390,320]){
    const page=await browser.newPage({viewport:{width,height:width===320?568:844},reducedMotion:'reduce',hasTouch:width<800})
    page.setDefaultTimeout(5000)
    page.on('pageerror',e=>issues.push(e.message))
@@ -29,7 +29,7 @@ async function run(){
     })})
     window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
    })
-   await page.goto(pathToFileURL(file).href+'#study/english-0')
+   await page.goto(pathToFileURL(pathName).href+'#study/english-0')
    const lesson=page.locator('#lesson12')
    const get=s=>lesson.locator(s).first()
    const click=s=>width<800?get(s).tap():get(s).click()
@@ -38,6 +38,17 @@ async function run(){
    const mode=()=>get('.r12-tools [data-story=find]').innerText()
    await get('.r12-points').waitFor()
    await click('[data-sentence]')
+   if(pathName===file){
+    // A detached copy can have a network connection but still must never ask
+    // an external voice provider. Exercise the optional prompt on the folder build below.
+    await get('.l12-notice').waitFor();assert.match(await get('.l12-notice').innerText(),/离线录音/)
+    assert.equal(await request.isVisible(),false);assert.deepEqual(await sent(),[]);assert.equal(await mode(),'看词找物')
+    await click('[data-story=find]');await get('.r12-feedback strong').waitFor();assert.deepEqual(await sent(),[])
+    await click('[data-story=find]');await page.evaluate(()=>{window.voices.push(english.local);window.hold=true})
+    await click('[data-sentence]');await get('[data-sentence].speaking').waitFor();assert.equal((await sent())[0].lang,'en-GB')
+    await click('[data-value="0.5"]');assert.equal(await get('[data-act=speak]').getAttribute('aria-label'),'听本段')
+    await page.close();console.log(width,'standalone text and local voices only, no online prompts or sends');continue
+   }
    await request.waitFor()
    assert.equal((await sent()).length,0)
    for(const button of await request.locator('button').all()){

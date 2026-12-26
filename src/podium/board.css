@@ -1,0 +1,80 @@
+/* Each board stays inside its owner's modal top layer. Its pixels never have to
+   be part of the WebGL renderer, so switching to a diagram keeps ink available. */
+:is(#lesson12,#studio,#folio,#app,#orbit-practice,#practicum,#explore,.pd-page) canvas.pd-ink-surface {
+  position:absolute;inset:0;display:block;max-width:none;max-height:none;width:100%;height:100%;z-index:9;
+  border:0;background:transparent;pointer-events:none;object-fit:fill;touch-action:none;user-select:none;
+  box-shadow:none;border-radius:0;transform:none;margin:0;padding:0;
+}
+:is(#lesson12,#studio,#folio,#app,#orbit-practice,#practicum,#explore,.pd-page) canvas.pd-ink-surface:not([data-mode=hand]) {pointer-events:auto;cursor:crosshair}
+:is(#lesson12,#studio,#folio,#app,#orbit-practice,#practicum,#explore,.pd-page) canvas.pd-ink-surface[data-mode=laser] {cursor:none}
+:is(#lesson12,#studio,#folio,#app,#orbit-practice,#practicum,#explore,.pd-page) canvas.pd-ink-surface[hidden],.pd-ink-tools[hidden],.pd-palette[hidden],.pd-ink-message[hidden]{display:none!important}
+.pd-ink-tools,.pd-ink-message,.pd-album {
+  font:500 16px/1.42 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  color:#142943;letter-spacing:0;color-scheme:light;
+}
+.pd-ink-tools,.pd-ink-message {
+  position:fixed;z-index:210;left:50%;transform:translateX(-50%);box-shadow:0 12px 40px #1738671f,0 2px 8px #1738670a;
+  width:max-content;max-width:calc(100% - 24px);border:1px solid #cfdef1;background:#fffffffa;
+}
+.pd-ink-tools {bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;padding:6px;gap:4px;border-radius:22px;isolation:isolate}
+.pd-ink-tools.pd-top{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+.pd-ink-message{bottom:clamp(100px,17vh,224px);padding:13px 21px;border-radius:16px;pointer-events:none;background:#123263f7;border-color:transparent;color:#fff;text-align:center}
+.pd-toolstrip,.pd-palette {display:flex;align-items:center;gap:3px;overscroll-behavior:contain}
+.pd-toolstrip {max-width:100%;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#cadaed transparent}
+.pd-ink-tools i {background:#dbe4f0;width:1px;height:22px;flex-shrink:0;margin-inline:4px}
+:is(:root, #pd) :is(.pd-ink-tools,.pd-album) button {
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;color:#284462;border:0;
+  background:transparent;font-family:inherit;font-size:15px;line-height:1.35;font-weight:600;
+  min-width:46px;width:auto;min-height:46px;height:46px;padding:0 11px;cursor:pointer;touch-action:manipulation;
+  gap:6px;box-shadow:none;border-radius:14px;white-space:nowrap;transition:background-color .12s;
+}
+:is(:root,#pd) :is(.pd-ink-tools,.pd-album) button:disabled{opacity:.34;cursor:default}
+:is(:root,#pd) :is(.pd-ink-tools,.pd-album) button:hover:not(:disabled){background:#eef5fd;color:#0d5abb}
+:is(:root,#pd) .pd-ink-tools button[aria-pressed=true]{background:#e6f0ff;color:#075ccd;box-shadow:inset 0 0 0 1px #bfd9ff}
+:is(:root,#pd) :is(.pd-ink-tools,.pd-album) button:focus-visible{outline:3px solid #2174ee;outline-offset:-3px}
+:is(:root,#pd) .pd-ink-tools button[data-podium=color] svg{color:var(--pd-pen);fill:var(--pd-pen);filter:drop-shadow(0 0 1px #4c5e78)}
+:is(:root,#pd) .pd-ink-tools button[data-podium=save],.pd-album footer button[data-podium=album-export]{color:white;background:#0964df}
+:is(:root,#pd) .pd-ink-tools button[data-podium=save]:hover,.pd-album footer button[data-podium=album-export]:hover{color:white;background:#0056c7}
+:is(:root,#pd) .pd-ink-tools button[data-podium=dismiss]{background:#eff3f9;color:#234467}
+.pd-palette {position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);max-width:100%;padding:6px;background:white;border:1px solid #d5e1f1;box-shadow:0 8px 30px #18386716;border-radius:20px;flex-wrap:wrap;justify-content:center}
+.pd-top .pd-palette {top:calc(100% + 8px);bottom:auto}
+:is(:root,#pd) .pd-palette button[data-color]{position:relative;isolation:isolate;color:white}
+.pd-palette button[data-color]::before {content:'';position:absolute;inset:8px;border-radius:50%;background:var(--pd-swatch);z-index:-1;border:1px solid #52698933}
+.pd-palette button[aria-pressed=false] svg{visibility:hidden}
+:is(:root,#pd) .pd-palette button[data-color="#ffffff"] svg{color:#182f4f}
+.pd-palette button b{display:block;background:currentColor;border-radius:50%}
+.pd-album[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(92vw,1060px);height:min(88dvh,920px);background:#f5f8fc;box-shadow:0 30px 100px #0c24443b;padding:0;border:0;border-radius:24px;overflow:hidden;margin:auto}
+.pd-album::backdrop{background:#102a4d65;backdrop-filter:blur(6px)}
+.pd-album header,.pd-album footer,.pd-album figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;background:white;padding:16px 22px}
+.pd-album header{border-bottom:1px solid #dce6f1}.pd-album footer{border-top:1px solid #dce6f1;font-size:14px;color:#536984}
+.pd-album h2{margin:3px 0 0;line-height:1.35;font-weight:650;font-size:22px;color:inherit;overflow-wrap:anywhere}
+.pd-album small{font-size:14px;color:#526b86}.pd-album header small{color:#095dca;font-weight:600}
+.pd-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));align-content:start;align-items:start;overflow:auto;padding:20px;gap:18px;overscroll-behavior:contain}
+.pd-pages figure{min-width:0;background:white;border:1px solid #d8e3f1;border-radius:16px;overflow:hidden;margin:0;box-shadow:0 3px 10px #1b416207}
+.pd-pages img,.pd-pages a{display:block;width:100%;cursor:zoom-in}.pd-pages img{max-height:45dvh;object-fit:contain}
+.pd-pages figure.pd-large{grid-column:1/-1}.pd-pages .pd-large img{max-height:none;cursor:zoom-out}
+.pd-album figcaption{padding:10px 14px;gap:4px;border-top:1px solid #e4ebf5}.pd-album figcaption div{flex:1;min-width:0}.pd-album figcaption p{color:#102744;margin:2px 0;font-size:16px;overflow-wrap:anywhere}
+.pd-empty{display:grid;justify-items:center;align-content:center;gap:12px;min-height:38vh;text-align:center;font-size:18px}.pd-empty svg{color:#0964de}.pd-empty p{font-size:15px;margin:0;color:#5b7089}
+@media(max-width:920px){
+  .pd-ink-tools {max-width:calc(100% - 12px);padding:4px;border-radius:17px}
+  .pd-ink-tools button span{display:none}.pd-ink-tools .pd-toolstrip{scroll-snap-type:x proximity}.pd-toolstrip button{scroll-snap-align:center}
+  .pd-album header,.pd-album footer{padding:11px 14px}.pd-pages{padding:11px;gap:12px}
+}
+@media(max-width:620px){
+  .pd-ink-tools {bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .pd-toolstrip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+  .pd-toolstrip i,.pd-palette i {display:none}
+  :is(:root,#pd) .pd-ink-tools button {min-width:38px;height:42px;min-height:42px;padding:0 8px;border-radius:11px}
+  .pd-ink-tools .pd-palette button{width:40px}
+  .pd-album[open]{border-radius:16px;width:96vw;height:94dvh;max-height:94dvh;max-width:96vw}
+  .pd-album figcaption{padding:8px}
+}
+/* Keep the time strip usable when returning to manipulation with ink visible. */
+@media(min-width:720px) and (min-height:580px){
+ #lesson12.l12-cinema:not(.pd-precision) .pd-ink-tools:not(.pd-top){bottom:calc(var(--pd-controls) + var(--pd-caption) + 10px)}
+ #studio.theatre .pd-ink-tools:not(.pd-top){bottom:calc(clamp(66px,9vh,102px) + 10px)}
+ #orbit-practice[data-immersive=true] .pd-ink-tools:not(.pd-top){bottom:calc(clamp(100px,15vh,164px) + 10px)}
+ #lesson12.l12-cinema .pd-ink-tools.pd-top{top:calc(var(--pd-nav) + 10px)}
+ #studio.theatre .pd-ink-tools.pd-top,#folio.pd-teach-paper .pd-ink-tools.pd-top,#orbit-practice .pd-ink-tools.pd-top{top:calc(clamp(54px,7vh,76px) + 14px)}
+}
+@media(max-width:370px){.pd-ink-tools .pd-toolstrip{grid-template-columns:repeat(7, minmax(0,1fr))}:is(:root,#pd) .pd-ink-tools .pd-toolstrip button{padding:0 4px;min-width:32px}}

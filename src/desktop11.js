@@ -1,6 +1,6 @@
 import {
   createElement,
-  Search,
+  Search, ArrowUp,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -9,17 +9,14 @@ import {
   Maximize2,
   Minimize2,
   BookOpen,
-  Box,
-  GraduationCap,
   Star,
   Earth,
-  Orbit,
   Atom,
   Dna,
   Languages,
   Shapes,
   FlaskConical,
-  Compass,
+  Compass, Clock3, BookOpenText, ListChecks, ChartColumn, Microscope, LayoutGrid,
   ZoomIn,
   ZoomOut,
   RotateCcw,
@@ -29,22 +26,24 @@ import {
   ScanLine,
   X,
 } from 'lucide'
+import {loadCovers} from './library/covers.js'
+import {exhibitionPlate,visits} from './podium/exhibition.js'
+import {requestAssistant} from './podium/source.js'
 import { esc } from './offline.js'
 import { mountPlans } from './plan-library.js'
 import { mountRecords } from './record-hub.js'
 import { labs11, homeLabs } from './labs11.js'
 import { chapters } from './explore-model.js'
-import { topicIcon } from './topic-icons.js'
 import { createShowcase } from './showcase11.js'
 import { createCardPreview } from './card-preview.js'
 import './desktop11.css'
 import { library } from './library/catalog.js'
-import './exhibition.css'
 
 const symbol = (ref, size = 18) =>
   createElement(ref, { width: size, height: size, 'stroke-width': 1.8, 'aria-hidden': true }).outerHTML
+const navIcons={home:Compass,courses:LayoutGrid,labs:Microscope,plans:ListChecks,records:ChartColumn,books:BookOpenText}
 const nav = [
-  ['home', '探索'],
+  ['home', '首页'],
   ['courses', '课程中心'],
   ['labs', '3D 实验室'],
   ['plans', '教学方案'],
@@ -60,19 +59,13 @@ const subjects = {
   英语: Languages,
 }
 const featured = [
-  ['earth', 0, '转动地球，找到白昼与黑夜交接的地方。', '地球', '显示地轴', '地球绕倾斜的地轴自转。金色圆圈是赤道，白线是晨昏线。'],
+  ['earth', 0, '转动地球，找一找白昼与黑夜的分界线。', '地球', '显示地轴', '地球绕倾斜的地轴自转。金色圆圈是赤道，白线是晨昏线。'],
   ['dna', 0, '顺着两条螺旋链，找出中间的碱基对。', 'DNA', '区分碱基', '橙色 A 与蓝色 T 配对，绿色 G 与紫色 C 配对。'],
   ['planets', 5, '从正面转向侧面，看看土星环会变成什么形状。', '土星', '侧看星环', '从环面侧边看去，宽阔的土星环几乎只剩一条线。'],
-  ['molecules', 0, '旋转分子模型，观察中心原子与四条键的空间关系。', '分子', '显示键角', '四面体构型让每条键都朝向不同的空间方向。'],
-  ['waves', 3, '拖动模型，比较三组波形的振幅与相位变化。', '波动', '显示网格', '同一张空间网格里，三组波形保持不同的相位差。'],
+  ['molecules', 0, '旋转分子模型，观察中心原子与四条键的空间关系。', '分子', '显示键角', '甲烷呈正四面体构型，相邻两条键的夹角约为 109.5°。'],
+  ['waves', 3, '转动视角，比较三列波的振幅和相位。', '波动', '显示网格', '黄色小球上下振动，波形沿横轴向前传播。'],
 ]
-const featuredFacts = {
-  earth: ['23.44° 地轴倾角', '昼夜交替', '晨昏线'],
-  dna: ['双螺旋', '碱基配对', '遗传信息'],
-  planets: ['环面视角', '轨道运动', '天体观察'],
-  molecules: ['空间构型', '键角观察', '分子模型'],
-  waves: ['振幅', '相位差', '波形叠加'],
-}
+const chapterImages = ['sine', 'section', 'flight', 'reaction', 'satellite']
 const picks = ['dna', 'planets', 'molecules', 'waves', 'pendulum', 'solid', 'earth', 'projectile']
 const art = new Set(['dna', 'pendulum', 'planets', 'molecules'])
 const shortcut = (key, ref, title) =>
@@ -114,38 +107,23 @@ export function createDesktop11({
     savedOnly = false,
     slide = 0,
     offset = 0
-  let cleanup, showcase
+  let cleanup, showcase, pendingCover=0
   const active = () => byID.get(featured[slide][0])
   const hub = library({root,stations,courses,learning,cover,read,save,fav,toggleStar,notify,navigate,launchCourse,subjects})
-  function recent() {
-    const summary = read('v2-history', {})
-    const progress = read('v12-progress', {})
-    const items = courses.map((c) => {
-      const scenes = c.scenes.map((s, index) => ({ index, date: summary?.[c.id + '-' + index]?.date || 0 }))
-      const last = scenes.reduce((best, item) => item.date > best.date ? item : best, { index: 0, date: 0 })
-      const date = Math.max(last.date, Number(progress?.[c.id]?.date) || 0)
-      return { c, index: last.index, date }
-    })
-    const seen = new Set()
-    return items
-      .filter((x) => Number.isFinite(x.date))
-      .sort((a, b) => b.date - a.date)
-      .filter((x) => !seen.has(x.c.id) && seen.add(x.c.id))
-      .slice(0, 4)
-  }
+  const recent=()=>visits(hub.byId,read('v2-history',{}),read('v12-progress',{}))
   function shell(content) {
     const logo = window.media?.['mark.svg'] || './mark.svg'
     const tabs = nav
       .map(
         ([key, name]) =>
-          `<button type="button" class="d10-nav ${page === key ? 'is-active' : ''}" data-d10-page="${key}" ${page === key ? 'aria-current="page"' : ''}>${name}</button>`,
+          `<button type="button" class="d10-nav ${page === key ? 'is-active' : ''}" data-d10-page="${key}" ${page === key ? 'aria-current="page"' : ''}>${symbol(navIcons[key],18)}<span>${name}</span></button>`,
       )
       .join('')
     return `<div class="v11-bar"><div class="v11-bound v11-bar-inner">
       <button class="v11-brand" data-d10-page="home" aria-label="星穹课堂首页"><img src="${logo}" alt="">星穹课堂</button>
       <div class="v11-tabs" id="desk-navigation" role="navigation" aria-label="主导航">${tabs}</div>
       <div class="v11-tools">
-        <button data-op="search" class="v11-search" title="搜索课程" aria-label="搜索课程">${symbol(Search, 17)}<span>搜索课程</span><kbd>${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
+        <button data-op="search" class="v11-search" title="搜索课程、实验和绘本 · ${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K" aria-label="搜索课程">${symbol(Search, 21)}</button>
         <button class="v11-icon v11-favorites" aria-label="我的收藏" title="我的收藏" data-op="saved" aria-pressed="${savedOnly && page === 'courses'}">${symbol(Star, 20)}</button>
         <button class="v11-icon v11-menu" aria-label="展开导航" aria-expanded="false" aria-controls="desk-navigation" data-op="menu">${symbol(Menu, 22)}</button>
       </div>
@@ -154,103 +132,69 @@ export function createDesktop11({
   function star(c, full = false) {
     const on = fav.has(c.id),
       label = on ? '取消收藏' : '收藏课程'
-    return `<button class="v11-save ${full ? 'v11-save-full' : ''}" data-favorite="${c.id}" title="${label}" aria-label="${label} · ${esc(c.title)}" aria-pressed="${on}">${symbol(Star, full ? 18 : 16)}${full ? (on ? '已收藏' : '收藏课程') : ''}</button>`
+    return `<button class="v11-save ${full ? 'v11-save-full' : ''}" data-favorite="${c.id}" title="${label}" aria-label="${label} · ${esc(c.title)}" aria-pressed="${on}">${symbol(Star, full ? 21 : 16)}${full ? `<span>${on ? '已收藏' : '收藏'}</span>` : ''}</button>`
   }
   function heroCopy() {
-    const c = active()
-    const facts = featuredFacts[c.id] || []
-    return `<div class="v11-kicker">${symbol(Orbit, 19)}${c.subject}课堂<i></i>${c.scenes.length} 个互动场景</div>
+    const c=active(), count=c.scenes.length
+    return `<div class="v11-kicker">${symbol(subjects[c.subject],20)}${c.subject}课堂<i></i><span>${count} 个互动场景</span></div>
       <h1>${esc(c.title)}</h1><p data-sky-caption>${featured[slide][2]}</p>
-      <div class="v11-facts" aria-label="模型知识点">${facts.map((fact) => `<span>${esc(fact)}</span>`).join('')}</div>
-      <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">${symbol(Play, 17)}进入课堂</button>${star(c, true)}</div>`
-  }
-  function shortcuts() {
-    return `<section class="v11-direct" aria-label="快速进入">
-      <button type="button" class="v11-trig" data-featured="0" aria-label="三角函数精品课，圆与正弦曲线，五步讲解">
-        <img class="v11-special-art" alt="" src="${media('porcelain-sine.webp')}">
-        <span class="v11-special-title">
-          <small>${symbol(GraduationCap, 17)}数学精品课</small>
-          <strong>三角函数 ${symbol(ChevronRight)}</strong>
-          <span>圆与正弦曲线 · 5 步讲解</span>
-        </span>
-      </button>
-      <button type="button" class="v11-studio" data-d10-page="labs" aria-label="进入 3D 实验室，浏览各学科实验">
-        <img class="v11-special-art" src="${media('porcelain-bench.webp')}" alt="">
-        <span class="v11-special-title">
-          <small>${symbol(Box, 16)}多学科探究</small>
-          <strong>3D 实验室 ${symbol(ChevronRight)}</strong>
-          <span>${hub.gallery.count} 个三维模型 · 9 项经典实验</span>
-        </span>
-      </button>
-      <button type="button" class="v11-route" data-d10-page="plans" aria-label="打开教学方案，管理课堂流程">
-        <span class="v11-route-visual" aria-hidden="true"><i></i><i></i><i></i><b>课堂路径</b></span>
-        <span class="v11-special-title">
-          <small>${symbol(Layers, 16)}课堂工作台</small>
-          <strong>教学方案 ${symbol(ChevronRight)}</strong>
-          <span>把课程、实验与课后任务排成一条教学路径</span>
-        </span>
-      </button>
-    </section>`
+      <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">进入课堂 ${symbol(ArrowRight,21)}</button>${star(c,true)}</div>`
   }
   function continueBlock(history) {
-    const item = history[0]
-    if (!item) {
-      return `<section class="v11-continue v11-continue-empty" aria-label="开始第一堂课">
-        <div class="v11-continue-copy"><span class="v11-kicker">${symbol(Play, 17)}开始一堂课</span><h2>从一门课开始探索</h2><p>按学科找到课程，进入后会自动记住你的学习位置。</p></div>
-        <button class="v11-continue-cta" type="button" data-d10-page="courses">打开课程中心 ${symbol(ArrowRight, 17)}</button>
-      </section>`
-    }
-    const { c, index } = item
-    const total = Math.max(c.scenes.length, 1)
-    const progress = Math.min(100, Math.round(((index + 1) / total) * 100))
+    if(!history.length)return ''
+    const {c,index,detail}=history[0]
+    const target=c.legacy?`data-d10-course="${c.id}" data-d10-index="${index}"`:`data-study="${c.id}"`
     return `<section class="v11-continue" aria-label="继续上课">
-      <div class="v11-continue-cover"><img src="${preview(c, index)}" alt=""><span>${symbol(subjects[c.subject], 14)}${esc(c.subject)}课堂</span></div>
-      <div class="v11-continue-copy"><span class="v11-kicker">${symbol(Play, 17)}继续上课<i></i>${index + 1} / ${total} 个场景</span><h2>${esc(c.title)}</h2><p>${esc(c.scenes[index]?.name || '返回上次的学习位置')}</p><div class="v11-progress" aria-label="课程进度 ${progress}%"><i style="width:${progress}%"></i></div></div>
-      <button class="v11-continue-cta" type="button" data-d10-course="${c.id}" data-d10-index="${index}">${symbol(Play, 17)}继续学习</button>
+      <button type="button" class="sq-continue" ${target}><div class="v11-continue-cover">${c.legacy?`<img src="${preview(c.legacy,index)}" alt="">`:hub.poster(c)}</div>
+        <div class="v11-continue-copy"><span class="v11-kicker">${symbol(Clock3,17)}上次学习<i></i>${c.subject}</span><h2>${esc(c.title)}</h2><p>${esc(detail||'')}</p></div>
+        <span class="sq-resume">继续上课 ${symbol(ArrowRight,18)}</span>
+      </button><button class="sq-history" data-d10-page="records">学习记录 ${symbol(ChevronRight,17)}</button>
     </section>`
   }
+  root.addEventListener('orbit-refresh-continue',()=>{
+    const el=q('[data-home-continue]');if(el)el.innerHTML=continueBlock(recent())
+  })
+  function classroomPaths(){
+    const quick=[['compare','physics-72','双屏对照','哪辆车加速更快？'],['predict','physics-31','猜想验证','潜艇怎样悬停在水中？'],['read','english-8','绘本点读','谁给花朵送来花粉？']]
+    return `<div class="v11-band"><h2>互动精选</h2><button class="v11-more" data-hub="practice">全部拓展 ${symbol(ChevronRight,17)}</button></div>
+      <div class="sq-launches">${quick.map(([mode,id,name,question])=>`<button type="button" data-quick="${mode}" data-lesson-id="${id}">
+        <span><b>${name}</b><small>${question}</small>${symbol(ArrowRight,21)}</span><i><img data-cover-id="desk-${mode}.webp" alt="" decoding="async"></i></button>`).join('')}</div>`
+  }
   function chapterList() {
-    return `<div class="v11-band"><h2>精品课</h2></div>
+    return `<div class="v11-band"><h2>专题精讲</h2><button class="v11-more" data-d10-page="plans">教学方案 ${symbol(ChevronRight,17)}</button></div>
       <div class="v11-chapters">${chapters
         .map(
           (chapter, i) => `<button type="button" data-featured="${i}">
-        ${topicIcon(i, 'home-topic-')}<span><strong>${esc(chapter.name)}</strong><small>${chapter.steps.length} 步讲解</small></span>
+        <img class="subject-art" alt="" data-cover-id="desk-${chapterImages[i]}.webp" decoding="async"><span><strong>${esc(chapter.name)}</strong><small>${chapter.steps.length} 步讲解</small></span>
         ${symbol(ChevronRight, 16)}
       </button>`,
         )
         .join('')}</div>`
   }
   function home() {
-    const history = recent()
+    const recentVisit=continueBlock(recent())
+    const previewTabs=featured.map(([id,,,label],i)=>`<button type="button" aria-label="预览${byID.get(id).title}" title="${byID.get(id).title}" data-slide="${i}" aria-pressed="${slide===i}"><span>${label}</span></button>`).join('')
     return `<section class="v11-hero" data-sky="${active().id}" aria-label="互动课程预览">
-      <div class="v11-bound v11-wide">
-        <div class="v11-view" tabindex="0" role="group" aria-label="拖动或用方向键旋转三维模型"></div>
+      <img class="sq-horizon" alt="" aria-hidden="true" decoding="async" src="${media('skydawn.webp')}">
+      <div class="v11-bound v11-wide">${exhibitionPlate()}
+        <div class="v11-view" tabindex="0" role="group" aria-label="拖动或用方向键旋转三维模型">${active().id==='earth'?`<img class="sq-standby" alt="" fetchpriority="high" decoding="async">`:''}</div>
         <div class="v11-copy" aria-live="polite">${heroCopy()}</div>
-        <div class="v11-slider">${shortcut('prev', ChevronLeft, '上一个模型')}
-          <div>${featured.map(([id,,,label], i) => `<button type="button" aria-label="预览${byID.get(id).title}" data-slide="${i}" aria-pressed="${slide === i}">${label}</button>`).join('')}</div>
-          ${shortcut('next', ChevronRight, '下一个模型')}</div>
-        <div class="v11-pad"><button type="button" class="sky-inspect" aria-pressed="false" data-op="inspect">${symbol(ScanLine,17)}<span>${featured[slide][4]}</span></button>
+        <div class="v11-slider" role="group" aria-label="切换预览课程">${shortcut('prev',ChevronLeft,'上一个模型')}<div>${previewTabs}</div>${shortcut('next',ChevronRight,'下一个模型')}</div>
+        <div class="v11-pad"><button type="button" class="sky-inspect" aria-pressed="false" data-op="inspect" aria-label="${featured[slide][4]}" title="${featured[slide][4]}">${symbol(ScanLine,18)}<span>${featured[slide][4]}</span></button>
           <div class="v11-zoom">${shortcut('minus', ZoomOut, '缩小')}${shortcut('plus', ZoomIn, '放大')}${shortcut('reset', RotateCcw, '复位')}</div>
           ${shortcut('pause', Pause, '暂停旋转')}${shortcut('expand', Maximize2, '放大预览')}
         </div>
       </div>
     </section>
     <div class="v11-bound v11-feed">
-      ${continueBlock(history)}
-      ${hub.featureBlock(shortcuts(), false)}
-      <div class="v11-band"><h2>精选课程</h2>
-        <div class="v11-band-tools"><button class="v11-more" data-d10-page="courses">全部课程 ${symbol(ArrowRight, 16)}</button>
-          ${shortcut('earlier', ChevronLeft, '上一组课程')}${shortcut('later', ChevronRight, '下一组课程')}</div>
-      </div>
-      <div class="v11-grid v11-picks">${groupCards()}</div>
-      ${
-        history.length > 1
-          ? `<div class="v11-band"><h2>更多最近学习</h2><button class="v11-more" data-d10-page="records">学习记录 ${symbol(ArrowRight, 16)}</button></div>
-        <div class="v11-recent">${history.slice(1).map(({ c, index }) => `<button data-d10-course="${c.id}" data-d10-index="${index}"><img src="${preview(c, index)}" alt=""><span><strong>${esc(c.title)}</strong><small>第 ${index + 1} 个场景 · ${esc(c.scenes[index].name)}</small></span>${symbol(Play, 15)}</button>`).join('')}</div>`
-          : ''
-      }
+      ${hub.featureBlock(recentVisit,classroomPaths())}
       ${chapterList()}
       ${homeLabs(stations)}
+      <div class="v11-band"><h2>经典课程</h2>
+        <div class="v11-band-tools">${shortcut('earlier', ChevronLeft, '上一组课程')}${shortcut('later', ChevronRight, '下一组课程')}</div>
+      </div>
+      <div class="v11-grid v11-picks">${groupCards()}</div>
+      <div class="sq-endmark"><button data-op="top">${symbol(ArrowUp,17)} 返回顶部</button></div>
     </div>`
   }
   function groupCards() {
@@ -306,9 +250,26 @@ export function createDesktop11({
       syncPlay()
     }
   })
-  root.addEventListener('pointerover', (event) => previews.over(event, byID))
+  root.addEventListener('pointerover', (event) => {if(!window.OrbitPending)previews.over(event, byID)})
   root.addEventListener('pointerout', previews.out)
+  function loadPreview(){
+    cancelAnimationFrame(pendingCover);pendingCover=0
+    const view=q('.v11-view')
+    if(!view||showcase)return
+    showcase=createShowcase(view,active().id,()=>{
+      const expanded=q('.v11-hero.expanded')
+      if(expanded)expand()
+      showcase?.dispose()
+      showcase=null
+      view.classList.add('gl-unavailable')
+      setSlide(slide)
+      if(expanded)q('.v11-start').focus({preventScroll:true})
+    })
+    if(!showcase)setSlide(slide)
+    syncPlay()
+  }
   function clean() {
+    cancelAnimationFrame(pendingCover);pendingCover=0
     hub.close()
     previews.stop()
     showcase?.dispose()
@@ -325,7 +286,8 @@ export function createDesktop11({
   function setInspection(active) {
     const button = q('.sky-inspect')
     button.setAttribute('aria-pressed', String(active))
-    button.querySelector('span').textContent = active ? '还原模型' : featured[slide][4]
+    button.title = button.querySelector('span').textContent = active ? '还原模型' : featured[slide][4]
+    button.setAttribute('aria-label',button.title)
     q('[data-sky-caption]').textContent = featured[slide][active ? 5 : 2]
     showcase?.inspect(active)
   }
@@ -337,15 +299,17 @@ export function createDesktop11({
     root
       .querySelectorAll('[data-slide]')
       .forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.slide === slide)))
-    if (showcase) {
+    if(pendingCover){loadPreview();if(showcase)setInspection(false)}
+    else if (showcase) {
       showcase.select(active().id)
       setInspection(false)
     } else {
       const view = q('.v11-view')
-      view.style.backgroundImage = 'url("' + cover(active()) + '")'
+      view.querySelector('.sq-standby')?.remove()
+      view.style.backgroundImage = 'url("' + media(active().id+'-standby.webp') + '")'
       view.removeAttribute('tabindex')
       view.setAttribute('aria-label', active().title + '静态预览')
-      q('[data-sky-caption]').textContent = '打开课堂，查看' + active().scenes.length + '个教学场景。'
+      q('[data-sky-caption]').textContent = ['找一找地球上白昼与黑夜的分界线。','沿着两条螺旋链，找出中间的碱基对。','从侧面看，土星环会变成什么形状？','中心原子和四条键是怎样排列的？','比较三列波的振幅和相位。'][slide]
     }
   }
   function expand() {
@@ -354,7 +318,8 @@ export function createDesktop11({
     b.setAttribute('aria-label', (b.title = on ? '退出预览' : '放大预览'))
     b.innerHTML = symbol(on ? Minimize2 : Maximize2)
     q('.v11-bar').inert = q('.v11-feed').inert = on
-    q('.v11-view').focus({ preventScroll: true })
+    if(on)q('.v11-view').focus({ preventScroll: true })
+    else b.focus({preventScroll:true})
   }
   function render() {
     clean()
@@ -371,17 +336,34 @@ export function createDesktop11({
               ? books()
               : `<div class="v11-pagehead"><h1>${title}</h1></div>${page==='records'?hub.recordsBlock():''}<div id="d10-embed-host"></div>`
     root.innerHTML = shell(content)
-    hub.mount()
+    if(!window.OrbitPending)hub.mount()
     const host = q('#d10-embed-host')
     if (page === 'home') {
-      showcase = createShowcase(q('.v11-view'), active().id)
-      if (!showcase) setSlide(slide)
-      syncPlay()
+      // Show the rest pose first. A quick tap on a control requests the
+      // renderer immediately. Leaving the desk cancels the pending work.
+      const image=q('.sq-standby'),view=q('.v11-view')
+      if(image)image.src=media('earth-standby.webp')
+      const ready=()=>{
+        if(!view.isConnected)return
+        const posters = ['.v11-chapters','.labs11'].map(selector => loadCovers(q(selector),media,0))
+        cleanup = () => posters.forEach(release => release())
+        pendingCover=requestAnimationFrame(()=>{pendingCover=requestAnimationFrame(loadPreview)})
+      }
+      if(window.OrbitPending)window.OrbitPending.then(()=>{if(view.isConnected){hub.mount();ready()}})
+      else ready()
+      // The first finger may arrive before the deferred renderer. Forward that
+      // pointer once, and retain the original pointerId for direct manipulation.
+      const activate=e=>{
+        if(pendingCover)loadPreview()
+        if(showcase&&view.onpointerdown!==activate)view.onpointerdown?.(e)
+      }
+      view.onpointerdown=activate
     }
     if (page === 'plans') cleanup = mountPlans(host, { plan, notify })
     if (page === 'records')
       cleanup = mountRecords(host, { read, notify, launch: launchKey, action: openLog })
-    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 1.0'
+    document.dispatchEvent(new Event('orbit-nav'))
+    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 2.0'
   }
   function launchKey(key) {
     const [type, id, index] = key.split(':')
@@ -405,7 +387,24 @@ export function createDesktop11({
     const b = e.target.closest('button')
     if (!b) return
     const d = b.dataset
+    if(d.op==='top'){q('.d10-main').scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});q('.v11-start')?.focus({preventScroll:true});return}
     if (d.d10Page) return navigate(d.d10Page)
+    if(d.quick){
+      const item=hub.byId.get(d.lessonId)
+      if(item)hub.quick(item,d.quick,b).catch(()=>{if(document.getElementById('lesson12').open)notify('课程资源未能打开，请重试')})
+      return
+    }
+    if(['inspect','pause','expand','minus','plus','reset'].includes(d.op)){
+      if(pendingCover)loadPreview()
+      if(!showcase)return
+    }
+    if(d.shelf){
+      const row=q('.labs11 .lab11-grid'),first=row.querySelector('.lab11-card')
+      const stride=first.offsetWidth+parseFloat(getComputedStyle(row).columnGap)
+      const step=stride*Math.max(1,Math.round(row.clientWidth/stride))
+      const left=d.shelf==='forward'?(row.scrollLeft+row.clientWidth>=row.scrollWidth-2?0:row.scrollLeft+step):(row.scrollLeft<=1?row.scrollWidth:row.scrollLeft-step)
+      row.scrollTo({left,behavior:motion.matches?'instant':'smooth'});return
+    }
     if (d.featured != null) return openFeatured(Number(d.featured), 0)
     if (d.op === 'studio') return launchRig('pendulum')
     if (d.d10Course) return launchCourse(d.d10Course, Number(d.d10Index) || 0)
@@ -437,7 +436,7 @@ export function createDesktop11({
         break
       }
       case 'search':
-        hub.find()
+        requestAssistant('search')
         break
       case 'book':
         openBook()
@@ -504,6 +503,7 @@ export function createDesktop11({
     root.hidden = true
     root.replaceChildren()
     document.body.classList.remove('desktop10-open')
+    document.dispatchEvent(new Event('orbit-nav'))
   }
   return { open, close, hub, isOpen: () => !root.hidden, page: () => page }
 }

@@ -1,0 +1,98 @@
+#lesson12 .ms-read[hidden],#lesson12 .ms-pad[hidden],#lesson12.w12 .l12-summary button.ms-open[hidden],#lesson12.w12 .l12-view.paired .ms-open,#lesson12.pd-dual .ms-open{display:none!important}
+#lesson12.w12 .l12-summary button.ms-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:0 12px;font-size:15px;min-height:40px;color:#095dbe;border-radius:12px;background:#eaf3ff;border:0}
+#lesson12.w12.l12-cinema.ms-breakdown .l12-view{grid-template-columns:minmax(0,1fr) clamp(300px,27%,488px)}
+#lesson12.w12.l12-cinema.ms-breakdown .l12-view :is(.l12-stage-tools,.l12-summary){grid-column:1/-1}
+#lesson12.w12.l12-cinema.ms-breakdown .l12-view .l12-playground{grid-column:1}
+#lesson12 .ms-read{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;gap:clamp(6px,1.6vh,22px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-left:1px solid #d8e6f4;background:#f7faff;padding:clamp(12px,1.35vw,32px);padding-right:clamp(48px,3.65vw,65px);color:#143051}
+#lesson12 .ms-read :is(.ms-ranges,.ms-top){display:flex;align-items:center;justify-content:space-between;gap:5px}
+#lesson12 .ms-read .ms-top{font-size:clamp(18px,1.47vw,32px)}
+#lesson12 .ms-read button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:var(--pd-touch);padding:0 .72em;border-radius:12px;border:0;background:#e7effb;color:#1655a5;font-size:var(--pd-font);font-weight:590;flex-shrink:0}
+#lesson12 .ms-ranges button{flex:1 0 auto}
+#lesson12 .ms-read button[aria-pressed=true],#lesson12 .ms-read button[data-gauge=exam]{background:#0969db;color:white}
+#lesson12 .ms-formula{display:grid;gap:8px;margin-block:auto}
+#lesson12 .ms-read .ms-formula button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:clamp(72px,11vh,148px);padding-block:9px;white-space:normal;text-align:left;background:white;border:1px solid #dfebf6}
+#lesson12 .ms-read .ms-formula button span{display:inline-flex;gap:8px;align-items:center}
+#lesson12 .ms-formula i{display:grid;place-items:center;background:#e5f1ff;color:#085cbc;width:1.45em;height:1.45em;border-radius:50%;font-style:normal}
+#lesson12 .ms-formula button strong{color:#536a80;font-size:clamp(15px,1.14vw,25px);font-weight:480;line-height:1.32;font-variant-numeric:tabular-nums}
+#lesson12 .ms-formula button[aria-expanded=true] strong{font-size:clamp(18px,1.44vw,30px);color:#0e345a;font-weight:625}
+#lesson12.l12-cinema.ms-breakdown:has(.ms-formula [aria-expanded=false]) .l12-summary .l12-readout{visibility:hidden}
+#lesson12.l12-cinema.ms-breakdown .l12-summary:has(.ms-open[aria-pressed=true]) .ms-open{color:#fff;background:#0a68dc}
+#lesson12.m12-scale .mg-test{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(7px,1vw,18px);row-gap:12px;padding:clamp(11px,2.1vh,22px) var(--frame,24px);background:#fff}
+#lesson12.m12-scale .mg-test .mg-answer{display:flex;flex-wrap:nowrap;gap:8px;min-width:0}
+#lesson12.m12-scale .mg-test button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:0 13px;border-radius:12px;font-size:16px;white-space:nowrap}
+#lesson12.m12-scale .mg-test button[hidden]{display:none!important}
+#lesson12.m12-scale .mg-test :is([data-gauge=end],[data-gauge=keys]){padding:0}
+#lesson12 .mg-answer [data-gauge=keys][aria-pressed=true]{color:#075dc7;background:#e8f1fe}
+#lesson12 .mg-test .ms-pad{grid-column:1/-1;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(5px,.68vw,15px);max-width:1450px;width:100%;justify-self:center;touch-action:manipulation}
+#lesson12.m12-scale .mg-test .ms-pad button{background:#f0f5fc;color:#17395d;border:1px solid #dae6f5;font-size:clamp(20px,1.65vw,35px);font-variant-numeric:tabular-nums;font-weight:620;height:clamp(48px,6.2vh,77px);min-width:0;padding:0}
+#lesson12.m12-scale .mg-test .ms-pad [data-digit=clear]{font-size:clamp(14px,1.15vw,24px)}
+#lesson12 .mg-test .ms-pad button:active{color:#fff;background:#0b69e2;transform:scale(.97)}
+#lesson12.l12-cinema.m12-scale .mg-test{padding-inline:var(--pd-inset)}
+#lesson12.l12-cinema.m12-scale .mg-goal b{font-size:clamp(18px,1.4vw,30px)}
+#lesson12.l12-cinema.m12-scale .mg-goal span{font-size:clamp(16px,1.22vw,26px)}
+#lesson12.l12-cinema.m12-scale .mg-goal:has(+.mg-answer input[aria-invalid=true]) span{color:#ac390d}
+@media(max-width:1100px){
+ #lesson12.m12-scale .mg-test .mg-answer label{padding-inline:9px}
+ #lesson12.m12-scale .mg-test{padding-inline:12px}
+ #lesson12.m12-scale .mg-test button:not([hidden]){padding-inline:9px}
+ #lesson12.m12-scale .mg-test .mg-answer{gap:4px}
+ #lesson12.w12 .l12-summary button.ms-open span{display:none}
+}
+@media(max-width:920px) and (min-height:541px){
+ #lesson12.w12.l12-cinema.ms-breakdown .l12-view{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--pd-nav) minmax(0,1fr) auto var(--pd-caption)}
+ #lesson12.w12.l12-cinema.ms-breakdown .l12-view .l12-summary{grid-row:4}
+ #lesson12 .ms-read{grid-column:1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;max-height:33vh;gap:6px;padding:6px 10px;border-top:1px solid #deebf8}
+ #lesson12 .ms-read .ms-top{grid-row:1/3;grid-column:2;justify-content:center}
+ #lesson12 .ms-read .ms-top strong{display:none}
+ #lesson12 .ms-read .ms-formula{display:flex;flex-direction:column;gap:4px;grid-row:2;grid-column:1}
+ #lesson12 .ms-read .ms-formula button{flex-direction:row;justify-content:space-between;align-items:center;gap:4px;min-height:40px;flex-wrap:wrap;padding:5px 10px}
+ #lesson12 .ms-formula button[aria-expanded=true] strong{font-size:16px}
+ #lesson12 .ms-read button[data-gauge=exam]{display:none}
+ #lesson12 .ms-read .ms-ranges{grid-row:1;grid-column:1}
+}
+@media(max-width:800px) and (min-height:541px){
+ #lesson12.m12-scale .mg-test{grid-template-columns:minmax(0,1fr) auto;row-gap:5px;padding:9px 8px}
+ #lesson12.m12-scale .mg-test .mg-goal{grid-row:1;grid-column:1}
+ #lesson12.m12-scale .mg-test [data-gauge=end]{grid-row:1;grid-column:2}
+ #lesson12.m12-scale .mg-test .mg-answer{grid-column:1/-1;grid-row:2}
+ #lesson12 .mg-test .ms-pad{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ #lesson12 .mg-test .ms-pad button:last-child{grid-column:span 2}
+ #lesson12.m12-scale .mg-test .ms-pad button{height:42px}
+ #lesson12.m12-scale .mg-test .mg-answer button:not([hidden]){min-width:40px;padding:0 6px;font-size:15px}
+ #lesson12.m12-scale .mg-test .mg-answer button:not([hidden]) svg{display:none}
+ #lesson12.m12-scale .mg-test .mg-answer [data-gauge=keys]:not([hidden]) svg{display:block}
+ #lesson12.m12-scale .mg-test .mg-answer label{flex:1;min-width:0;gap:4px;padding:0 7px}
+ #lesson12.m12-scale .mg-test input{min-width:0;flex:1}
+ #lesson12.m12-scale .mg-goal :is(span,b){font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lesson12.m12-scale .mg-test{padding:5px 7px;gap:4px;grid-template-columns:minmax(0,1fr) auto auto}
+ #lesson12.m12-scale .mg-test .mg-answer{grid-column:2;grid-row:1}
+ #lesson12.m12-scale .mg-test .mg-answer label{min-height:40px;gap:3px}
+ #lesson12.m12-scale .mg-test input{width:6ch;min-width:0;font-size:18px}
+ #lesson12.m12-scale .mg-goal :is(span,b){font-size:14px;line-height:1.25}
+ #lesson12.m12-scale .mg-test .mg-answer :is([data-gauge=check],[data-gauge=hint]) svg{display:none}
+ #lesson12.m12-scale .mg-test .ms-pad button{height:40px;font-size:18px}
+ #lesson12.w12.l12-cinema.ms-breakdown .l12-view{grid-template-columns:minmax(0,1fr) minmax(187px,33%)}
+ #lesson12 .ms-read{padding:6px 45px 6px 8px;gap:4px}
+ #lesson12 .ms-read .ms-formula button{min-height:40px;padding:3px 7px;gap:3px}
+ #lesson12 .ms-formula button[aria-expanded=true] strong{font-size:15px}
+ #lesson12 .ms-read .ms-top{font-size:16px}
+}
+/* One row on short boards. Fractional reading stages get available space,
+   independent of the older compact prep panel. */
+#lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-kind,#lesson12.l12-cinema[open].w12 .l12-stage-tools .l12-kind:has(.mg-inspect){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-kind>*{flex-shrink:0}
+#lesson12.l12-cinema[open].m12-scale .ms-read .ms-ranges [data-span][aria-pressed=true]{color:#fff;background:#0867d6}
+#lesson12.l12-cinema[open].m12-scale .ms-read .ms-ranges [data-span]{border-radius:12px;font-size:var(--pd-font);min-height:var(--pd-touch)}
+@media(max-width:680px){
+ #lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-kind{gap:2px}
+ #lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-kind .mg-tools button{min-width:40px;width:40px;flex:none;padding:0}
+ #lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-kind .mg-tools{gap:1px}
+ #lesson12.l12-cinema[open].m12-scale .l12-stage-tools .l12-switch button{font-size:13px;padding-inline:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #lesson12.l12-cinema[open].ms-breakdown .ms-formula button{gap:2px;padding:3px 6px;min-height:40px}
+ #lesson12.l12-cinema[open].ms-breakdown .ms-formula{gap:3px}
+ #lesson12.l12-cinema[open].ms-breakdown .ms-read .ms-ranges [data-span]{font-size:13px;padding-inline:6px}
+}

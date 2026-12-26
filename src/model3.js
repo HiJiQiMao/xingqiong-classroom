@@ -1,3 +1,4 @@
+import { splitRects, pointerSession } from './library/view-geometry.js'
 import { createRenderer } from './webgl.js'
 import { newModels } from './apparatus.js'
 import * as T from 'three'
@@ -14,15 +15,18 @@ const metal = 0x7796bd,
 const V = (...args) => new T.Vector3(...args),
   tau = Math.PI * 2
 const clamp = T.MathUtils.clamp
-export function makeModel(host, onSlide, saveView, studio) {
-  const renderer = createRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+export function makeModel(host, onSlide, saveView, studio, shared = null) {
+  // In a paired experiment only the first apparatus owns a drawing buffer,
+  // event surface, texture cache and environment. The second owns a scene.
+  let peer=null,buildingPair=false, otherTime=0, offsetX=0,offsetY=0
+  const renderer = shared?.renderer || createRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
   let density = Math.min(2, devicePixelRatio),
     lastShape = '',
     lastFrame = '',
     disposed = false
-  const canvas = renderer.domElement
+  const canvas = shared ? document.createElement('div') : renderer.domElement
   canvas.setAttribute('aria-label', '三维实验装置，可拖动金色部件、转动视角或滚轮缩放')
-  host.prepend(canvas)
+  if(!shared){host.prepend(canvas);canvas.dataset.views='1'}
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-4, 4, 2, -2, 0.1, 100),
     model = new T.Group()
@@ -32,8 +36,16 @@ export function makeModel(host, onSlide, saveView, studio) {
   if (studio) {
     renderer.toneMapping = T.ACESFilmicToneMapping
     renderer.toneMappingExposure = .983
-    scene.environment = studio.daylight(renderer)
-    releaseLight = studio.placeLights(renderer,scene,model,{group:'physics'})
+    try {
+      scene.environment = shared?.environment || studio.daylight(renderer)
+      releaseLight = studio.placeLights(renderer,scene,model,{group:'physics'})
+    } catch(error) {
+      if(!shared){
+        studio.releaseDaylight(scene.environment)
+        canvas.remove();renderer.dispose();renderer.forceContextLoss()
+      }
+      throw error
+    }
   } else scene.add(new T.HemisphereLight(0xf4faff, 0x7794d2, 1.65))
   if (!studio) for (const [color, intensity, a] of [
     [0xfff5e4, 2.65, [-3, 6, 4]],
@@ -127,6 +139,7 @@ export function makeModel(host, onSlide, saveView, studio) {
     const element = document.createElement('span')
     element.className = 'pPin ' + cls
     element.textContent = text
+    element.dataset.half=shared?'b':'a'
     host.appendChild(element)
     const row = { anchor, element, essential }
     pins.push(row)
@@ -516,14 +529,17 @@ export function makeModel(host, onSlide, saveView, studio) {
     progress = p
     show = g
     if (disposed || !id || !host.clientWidth || !host.clientHeight) return
-    w = host.clientWidth
-    h = host.clientHeight
-    const size = w + 'x' + h + '@' + density
+    const width=host.clientWidth,height=host.clientHeight,split=!!(peer||shared)
+    const box=splitRects(width,height,split)[shared?1:0]
+    w=box.width;h=box.height;offsetX=box.x;offsetY=box.y
+    if(!w||!h)return
+    const size = width+'x'+height+'@'+density+(split?'x2':'')
     const key = [size, p, g, pose.rx, pose.ry, pose.zoom].join('|')
-    if (lastFrame === key) return
+    if (lastFrame === key) {if(!buildingPair)peer?.render(otherTime,g);return}
     lastFrame = key
     if (prevSize !== size) {
-      renderer.setDrawingBufferSize(w, h, density)
+      if(!shared)renderer.setDrawingBufferSize(width, height, density)
+      if(peer)host.classList.toggle('rigPortrait',!!splitRects(width,height,true)[1].y)
       prevSize = size
     }
     let fitH = worldH
@@ -544,7 +560,13 @@ export function makeModel(host, onSlide, saveView, studio) {
     model.position.y = id === 'projectile' ? -0.18 : id === 'pendulum' ? -0.1 : 0
     model.rotation.set(pose.rx, pose.ry, 0)
     run(p)
-    renderer.render(scene, cam)
+    if(split){
+      renderer.setScissorTest(true)
+      renderer.setViewport(offsetX,height-h-offsetY,w,h)
+      renderer.setScissor(offsetX,height-h-offsetY,w,h)
+    }
+    try{renderer.render(scene,cam)}
+    finally{if(split){renderer.setScissorTest(false);renderer.setViewport(0,0,width,height)}}
     for (const { anchor, element, essential } of pins) {
       const [a, b] = projectNode(anchor)
       let active = true
@@ -565,20 +587,41 @@ export function makeModel(host, onSlide, saveView, studio) {
       if (hidden) continue
       // Keep the satellite callout clear of display controls on short screens.
       const byControls = id==='planets' && a>w-205 && b<60 && w>470 && element.classList.contains('craft')
-      element.style.left = (byControls ? a-114 : clamp(a, 30, w - 30)) + 'px'
-      element.style.top = b + 'px'
+      element.style.left = offsetX+(byControls ? a-114 : clamp(a, 30, w - 30)) + 'px'
+      element.style.top = offsetY+b + 'px'
     }
+    if(!buildingPair)peer?.render(otherTime,g)
   }
-  const textures = new Map()
+  const textures = shared?.textures || new Map()
+  function compare(on){
+    if(shared||disposed||!!peer===on)return
+    pointers.clear();drag=null
+    if(on){
+      peer=makeModel(host,onSlide,saveView,studio,{renderer,environment:scene.environment,textures,invalidate})
+    }else{
+      peer.dispose();peer=null;host.classList.remove('rigPortrait');renderer.renderLists.dispose()
+    }
+    lastFrame=prevSize='';canvas.dataset.views=on?'2':'1'
+  }
+  function both(which,values,camera,a,b,g){
+    if(!peer)compare(true)
+    otherTime=b
+    buildingPair=true
+    try{
+      build(which,values[0],camera,a,g)
+      peer.build(which,values[1],camera,b,g)
+    }finally{buildingPair=false}
+  }
   function invalidate() {
     if (disposed) return
     lastFrame = ''
+    peer?.dirty()
     scheduleView()
   }
   canvas.addEventListener('webglcontextrestored', invalidate)
   function texture(name) {
     if (!textures.has(name)) {
-      const map = new T.TextureLoader().load(window.textures?.[name] || './assets/' + name, invalidate)
+      const map = new T.TextureLoader().load(window.textures?.[name] || './assets/' + name, shared?.invalidate||invalidate)
       map.wrapS = T.RepeatWrapping
       textures.set(name, map)
     }
@@ -643,6 +686,7 @@ export function makeModel(host, onSlide, saveView, studio) {
     return [e.clientX - r.left, e.clientY - r.top]
   }
   function nearest(x, y) {
+    if(peer)return {d:Infinity,scale:0}
     let match, distance = Infinity
     for (const grip of grips) {
       const [i, j] = projectNode(grip.anchor)
@@ -654,11 +698,13 @@ export function makeModel(host, onSlide, saveView, studio) {
     }
     return { ...match, d: Math.sqrt(distance) }
   }
+  const pointers=pointerSession()
   canvas.onpointerdown = (e) => {
-    if (drag || e.button !== 0) return
+    if (disposed||!id||e.button!==0) return
+    canvas.setPointerCapture(e.pointerId)
+    if(!pointers.down(e.pointerId,e.clientX,e.clientY)){drag=null;return}
     const [x, y] = position(e),
       a = nearest(x, y)
-    canvas.setPointerCapture(e.pointerId)
     const unit = (a.direction ? a.direction() : V(a.axis === 'x' ? 1 : 0, a.axis === 'y' ? 1 : 0, 0))
       .multiplyScalar(a.scale)
       .applyQuaternion(model.quaternion)
@@ -689,6 +735,12 @@ export function makeModel(host, onSlide, saveView, studio) {
       })
   }
   canvas.onpointermove = (e) => {
+    if(disposed||!id)return
+    const action=pointers.move(e.pointerId,e.clientX,e.clientY,e.pointerType==='touch'?6:2)
+    if(action.type==='pinch'){
+      pose.zoom=clamp(pose.zoom*action.ratio,.72,1.7);scheduleView(true);return
+    }
+    if(action.type==='ignore')return
     const [x, y] = position(e)
     if (!drag) {
       canvas.style.cursor = nearest(x, y).d < 36 ? 'move' : 'grab'
@@ -706,9 +758,11 @@ export function makeModel(host, onSlide, saveView, studio) {
       scheduleView()
     }
   }
-  canvas.onlostpointercapture = () => {
-    drag = null
-    saveView()
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    const released=pointers.up(e.pointerId)
+    if(!released||disposed)return
+    drag=null
+    if(released.last)saveView()
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
@@ -716,8 +770,9 @@ export function makeModel(host, onSlide, saveView, studio) {
     scheduleView(true)
   }
   const observer = new ResizeObserver(() => render())
-  observer.observe(host)
+  if(!shared)observer.observe(host)
   return {
+    compare,both,pairProgress(a,b){otherTime=b;render(a,true)},dirty(){lastFrame=''},
     build,
     render,
     canvas,
@@ -727,15 +782,25 @@ export function makeModel(host, onSlide, saveView, studio) {
       render()
     },
     dispose() {
+      if(disposed)return
       disposed = true
+      peer?.dispose();peer=null
+      pointers.clear();drag=null
+      canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=null
+      canvas.onlostpointercapture=canvas.onwheel=canvas.onkeydown=null
       cancelAnimationFrame(viewFrame)
       canvas.removeEventListener('webglcontextrestored', invalidate)
       observer.disconnect()
       disposeParts()
+      releaseLight?.()
+      if(shared){scene.environment=null;scene.clear();return}
       textures.forEach((t) => t.dispose())
-      releaseLight?.();scene.environment?.dispose();scene.environment=null
+      if(studio?.releaseDaylight)studio.releaseDaylight(scene.environment)
+      else scene.environment?.dispose()
+      scene.environment=null;scene.clear()
       renderer.dispose()
-      canvas.remove()
+      if(!renderer.getContext().isContextLost())renderer.forceContextLoss()
+      canvas.remove();canvas.width=canvas.height=1
     },
   }
 }
