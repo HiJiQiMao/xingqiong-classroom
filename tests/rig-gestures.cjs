@@ -3,7 +3,7 @@
 // becoming hidden behind larger objects, missing mobile hits and camera drift.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const touch=process.argv.includes('--touch'),folder=process.argv.includes('--folder'),selected=process.argv.filter(v=>/^[a-zA-Z]+-\d+$/.test(v))
-const root=path.resolve(process.env.SITE_TEST||'dist'),shots=process.env.SHOTS,url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 2.0.html')).href
+const root=path.resolve(process.env.SITE_TEST||'dist'),shots=process.env.SHOTS,url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 3.0.html')).href
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'runtime/catalog.json')))
 const {sin,cos,PI}=Math
 const settings={

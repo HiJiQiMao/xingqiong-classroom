@@ -53,7 +53,14 @@ function verify(file,modelIds,teachingBlocks,portableLibrary) {
   for(const name of ['media','textures']){
     const source=payload(name,'window.'+name+'=')
     assert.deepEqual(Object.keys(data[name]).sort(),Object.keys(source).sort())
-    for(const [key,src] of Object.entries(source))assert(data[name][key]===src,'changed asset '+key)
+    for(const [key,src] of Object.entries(source)){
+      assert(data[name][key]===src,'changed asset '+key)
+      if(name==='media'&&key.endsWith('.glb')){
+        const compressed=Buffer.from(src.slice(src.indexOf(',')+1),'base64')
+        const bytes=src.startsWith('data:application/gzip;')?require('node:zlib').gunzipSync(compressed):compressed
+        assert(bytes.equals(fs.readFileSync('public/covers/'+key)),'changed model '+key)
+      }
+    }
   }
   for(const {id,poster,index,group} of catalog){
     if(poster)assert(data.poster[id]==='data:image/webp;base64,'+fs.readFileSync('dist/'+poster).toString('base64'),'poster '+id)
@@ -93,6 +100,6 @@ function verify(file,modelIds,teachingBlocks,portableLibrary) {
 if(!process.env.NODE_TEST_CONTEXT && require.main===module) {
   const files=process.argv.slice(2)
   Promise.all([import('../src/library/models.js'),import('../scripts/teaching-blocks.mjs'),import('../scripts/portable-library.mjs')]).then(([{models},{teachingBlocks},{portableLibrary}])=>{
-    for(const file of files.length?files:['dist/星穹课堂 2.0.html'])verify(file,Object.keys(models).sort(),teachingBlocks,portableLibrary)
+    for(const file of files.length?files:['dist/星穹课堂 3.0.html'])verify(file,Object.keys(models).sort(),teachingBlocks,portableLibrary)
   }).catch(e=>{console.error(e);process.exitCode=1})
 }

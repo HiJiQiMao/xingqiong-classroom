@@ -1,0 +1,236 @@
+#lesson12.w12 .l12-switch [data-act=field]{color:#0664ba}
+#lesson12.w12.field-active .w12-orient,#lesson12.w12.field-active .l12-model-tools>i,#lesson12.w12.field-active .w12-meter{display:none}
+#lesson12.w12.field-active .l12-view:before{display:none}
+#lesson12.w12.field-active .l12-playground{margin:10px var(--frame) 0 calc(var(--frame) + 67px);border-radius:20px}
+#lesson12.w12.field-active.l12-cinema .l12-playground{margin:0 clamp(5px,1vw,16px)}
+#lesson12.w12.field-active .l12-live{border-radius:18px;overflow:hidden;isolation:isolate}
+#lesson12.w12.field-active .l12-model.field-view,#lesson12.w12.field-active .field-view canvas{mask:none;mask-image:none;object-fit:fill;border-radius:0;background:transparent}
+#lesson12.w12.field-active .l12-model.field-view{background:#092237;isolation:isolate;container:field / size;cursor:default}
+#lesson12.w12.field-active .field-view canvas{display:block;width:100%;height:100%;inset:0;position:absolute;touch-action:none}
+#lesson12 .field-view .field-ground,#lesson12 .field-view .field-web{pointer-events:none}
+#lesson12 .field-view .field-face{cursor:ew-resize}
+#lesson12 .field-view:is([data-field=geo-25],[data-field=geo-22],[data-field=physics-31],[data-field=math-6]) .field-face{cursor:grab}
+#lesson12 .field-view:is([data-field=geoPlus-6],[data-field=physics-27],[data-field=chem-8]) .field-face{cursor:ns-resize}
+#lesson12 .field-ui{position:absolute;inset:0;pointer-events:none;user-select:none;z-index:1}
+#lesson12 .field-ui>div{display:flex;align-items:center;position:absolute;gap:2px;pointer-events:auto;max-width:calc(100% - 20px);padding:4px;border-radius:16px;background:rgba(9,27,44,.76);border:1px solid #ffffff40;box-shadow:0 3px 14px #00132622}
+#lesson12 .field-ui .field-modes{top:12px;right:14px}
+#lesson12 .field-ui .field-stops{bottom:14px;left:50%;transform:translateX(-50%);width:max-content;overflow:auto;scrollbar-width:none}
+#lesson12 .field-ui button{min-width:0;flex:none;background:transparent;color:#f2f7ff;font-family:inherit;font-size:clamp(13px,1.45cqw,18px);font-weight:600;line-height:1.4;min-height:clamp(35px,4cqw,48px);padding:4px clamp(12px,1.45cqw,21px);border:0;border-radius:12px;white-space:nowrap;box-shadow:none;text-align:center;touch-action:manipulation}
+#lesson12 .field-ui .field-modes button{font-size:clamp(12px,1.33cqw,16px);min-height:clamp(30px,3.15cqw,41px)}
+#lesson12 .field-ui button:hover{background:#ffffff24;color:white}
+#lesson12 .field-ui button[aria-pressed=true]{background:#f9fcff;color:#073051;box-shadow:0 1px 6px #0001}
+#lesson12 .field-ui button:focus-visible{outline:3px solid #76ddff;outline-offset:-3px}
+#lesson12 .field-wait{position:absolute;inset:0;display:grid;place-items:center;color:white;background:#112e47;font-size:18px}
+#lesson12 .field-lens{position:absolute;display:block;z-index:1;width:min(34%,var(--page-width,550px) * .33,var(--page-height,350px) * .5);aspect-ratio:1;left:4%;top:5%;padding:0;border-radius:100%;background:white;box-shadow:0 6px 34px #0b1d3440,0 0 0 1px #142c423b;border:4px solid white;overflow:hidden;cursor:zoom-out;animation:field-lens-in .24s ease-out}
+#lesson12 .field-lens[hidden]{display:none}
+#lesson12 .field-lens.at-right{left:auto;right:4%}
+#lesson12 .field-lens.at-bottom{top:auto;bottom:5%}
+#lesson12 .field-lens canvas{position:absolute;width:100%;height:100%;inset:0}
+#lesson12 .r12-tools [data-story=photo][aria-pressed=true],#lesson12 .r12-tools [data-story=lens][aria-pressed=true]{color:#075dcc;background:#edf5ff}
+@keyframes field-lens-in{from{opacity:0;transform:scale(.84)}}
+@media (prefers-reduced-motion:reduce){#lesson12 .field-lens{animation:none}}
+@media(max-width:1160px){
+ #lesson12.w12.field-active .l12-touch{display:none}
+ #lesson12 .r12-tools [data-story=photo] span{display:none}
+}
+@media(max-width:900px),(max-height:560px){
+ #lesson12.w12.field-active .l12-playground{margin:5px 8px 0}
+ #lesson12.w12.field-active .l12-live{border-radius:13px}
+}
+@media(max-width:630px){
+ #lesson12.w12.field-active .l12-model-tools [data-act=zoom-in],#lesson12.w12.field-active .l12-model-tools [data-act=zoom-out]{display:none}
+ #lesson12.reader12 .r12-tools button[data-story] span{display:none}
+}
+@container field (max-width:600px) or (max-height:320px){
+ #lesson12 .field-ui .field-modes{top:7px;right:7px}
+ #lesson12 .field-ui .field-stops{bottom:7px}
+ #lesson12 .field-ui button,#lesson12 .field-ui .field-modes button{font-size:12px;min-height:29px;padding:3px 9px;border-radius:9px}
+ #lesson12 .field-ui>div{padding:3px;border-radius:12px}
+}
+@container field (max-height:210px){
+ #lesson12 .field-ui .field-stops{display:none}
+}
+
+/* Keep teaching illustrations aligned with their tap targets. When the stage
+   has spare room the controls move into that space, outside the photograph. */
+#lesson12.w12.field-active .field-view .field-window{position:absolute;inset:0 auto auto 0;width:var(--fw);height:var(--fh);overflow:hidden;border-radius:18px;background:#0e202f;isolation:isolate}
+#lesson12.w12.field-active .field-view{--ink:#102744;--accent:#0966c8}
+#lesson12.w12.field-active .field-view .field-ui>.field-copy,
+#lesson12.w12.field-active .field-view .field-ui>.field-ask{display:none}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]){background:#f0f5fb;box-shadow:inset 0 0 0 1px #e3ecf7}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(10px,3.8cqh,23px);padding:clamp(12px,2cqw,30px);color:var(--ink);overflow:auto;pointer-events:auto}
+#lesson12 .field-view[data-field-layout=wide] .field-ui{inset:0 0 0 var(--fw);container:field-rail / size}
+#lesson12 .field-view[data-field-layout=tall] .field-ui{inset:var(--fh) 0 0 0;container:field-rail / size}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui>div{display:flex;position:static;margin:0;transform:none;border:0;background:none;box-shadow:none;flex:none;padding:0;border-radius:0;width:auto;max-width:100%}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui>.field-copy{flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+#lesson12 .field-ui .field-copy strong{font-weight:650;color:var(--ink);font-size:clamp(18px,8.7cqw,30px);line-height:1.25;letter-spacing:-.025em;overflow-wrap:anywhere}
+#lesson12 .field-ui .field-copy span,#lesson12 .field-ui .field-ask{font-size:clamp(13px,5.85cqw,17px);line-height:1.55;color:#45627e;text-align:left;overflow-wrap:anywhere}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui>.field-ask{border-top:1px solid #d6e1ed;padding-top:clamp(10px,2.6cqh,18px);display:block;text-align:left}
+#lesson12 .field-ui .field-ask b{color:var(--accent);display:block;font-size:.85em;margin-bottom:3px;letter-spacing:.035em}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-modes{background:#dee8f3;padding:4px;gap:2px;border-radius:13px}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui button{flex:1 1 auto;padding:4px 6px;background:transparent;box-shadow:none;color:#34526f;min-height:clamp(33px,11.3cqh,46px);font-size:clamp(13px,5.48cqw,17px);border-radius:10px;font-weight:580}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-modes button[aria-pressed=true]{background:white;color:#035ec6;box-shadow:0 2px 5px #163f7010}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-stops{gap:7px;flex-wrap:wrap;overflow:visible}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-stops button{border:1px solid #d3dfed;background:#ffffffbd;flex-basis:28%;padding-inline:9px}
+#lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui .field-stops:has(button:nth-child(4)) button{flex-basis:40%}
+#lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui .field-stops:has(button:nth-child(5)) button{flex-basis:27%}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-stops button[aria-pressed=true]{background:#1267ce;color:white;border-color:#1267ce}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui button:hover{filter:brightness(.96)}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-stops{flex-wrap:nowrap;gap:4px}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui button{padding-inline:5px!important;font-size:clamp(12px,4.0cqw,16px)}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-stops button{flex-basis:auto}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui{gap:10px;padding:10px 12px}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-copy{gap:4px}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-copy strong{font-size:clamp(16px,5cqw,22px)}
+#lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-copy span{font-size:clamp(13px,4cqw,15px)}
+@container field-rail (max-height:365px){
+ #lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui .field-ask{display:none}
+}
+@container field-rail (max-height:266px){
+ #lesson12.w12.field-active .field-view[data-field-layout=tall] .field-ui .field-ask{display:none}
+}
+@container field-rail (max-height:262px){
+ #lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui .field-copy span{display:none}
+}
+@container field-rail (max-height:180px){
+ #lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-copy{display:none}
+}
+@container field-rail (max-height:132px){
+ #lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui .field-stops{display:none}
+}
+@container field-rail (max-width:207px){
+ #lesson12.w12.field-active .field-view[data-field-layout=wide] .field-ui button{font-size:12px;padding-inline:3px}
+}
+@media(max-width:650px){
+ #lesson12.w12.field-active.l12-cinema .l12-model-tools{top:10px;left:8px;transform:none;box-shadow:none}
+ #lesson12.w12.field-active .field-view .field-window{border-radius:12px}
+}
+@media(min-width:651px){
+ #lesson12.w12.field-active[open].l12-cinema .l12-view>.l12-model-tools{left:clamp(14px,2vw,34px);top:calc(var(--pd-nav) + 10px);bottom:auto;height:max-content;min-height:0;transform:none;flex-direction:row;max-height:none;box-shadow:0 4px 12px #05162416}
+ #lesson12.w12.field-active[open].l12-cinema .field-view[data-field-layout=wide] .field-ui{padding-right:clamp(34px,3.8vw,56px)}
+}
+
+/* The task stays beside or below the scene. It never takes pointer input
+   above a diagram, a dial, a boat or a drop of water. */
+#lesson12 .field-view .field-ui .field-modes [data-field-task]{border:1px solid #9de8fe55;color:#a3f3fa}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui{justify-content:safe center;overscroll-behavior:contain}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-modes [data-field-task]{border:none;background:#ccdef3;color:#0c518c}
+#lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-modes [data-field-task][aria-pressed=true]{background:#1267ce;color:white}
+#lesson12.w12.field-active .field-view.field-on-task .field-ui:is(.field-ui) :is(.field-copy,.field-ask),
+#lesson12.w12.field-active .field-view.field-on-task.field-solved .field-ui .field-stops,
+#lesson12 .field-view .field-mission [hidden],#lesson12 .field-view .field-mission[hidden]{display:none!important}
+#lesson12.w12.field-active .field-view.field-on-task .field-ui{gap:clamp(8px,2.65cqh,20px)}
+#lesson12 .field-mission{display:flex;flex-direction:column;gap:clamp(8px,2cqh,15px);text-align:left;font-size:clamp(14px,5.6cqw,20px);line-height:1.52;color:#132f4e;flex:none}
+#lesson12 .field-mission-title{display:flex;align-items:baseline;justify-content:space-between;color:#1463bb;font-size:.92em;line-height:1.4;gap:6px}
+#lesson12 .field-mission-title b{font-weight:660}
+#lesson12 .field-mission-title span{font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+#lesson12 .field-mission strong{font-weight:590;text-wrap:pretty}
+#lesson12 .field-mission ol{display:grid;gap:6px;color:#076d62;margin:0;padding:0;list-style:none;font-size:.92em}
+#lesson12 .field-mission li{border-left:3px solid #4dbaa5;padding-left:10px}
+#lesson12 .field-signal{color:#526481;font-size:.93em}
+#lesson12 .field-signal[data-kind=ok]{color:#067665}
+#lesson12 .field-responses{display:flex;gap:9px}
+#lesson12.w12.field-active .field-on-task .field-ui .field-responses button{border:1px solid #cbddec;background:#fff;color:#184979;min-height:clamp(35px,10cqh,48px);font-weight:600}
+#lesson12.w12.field-active .field-on-task .field-ui .field-responses [data-check=verify]{background:#0666d9;color:#fff;border-color:transparent;flex:1.6 0 auto}
+#lesson12.w12.field-active .field-on-task .field-ui .field-responses [data-check=verify]:disabled{background:#d8ebe6;color:#156558}
+#lesson12 .field-view[data-field=physics-31]:has([data-field-mode="1"][aria-pressed=true]) .field-face{cursor:ns-resize}
+@container field-rail (max-width:260px){
+ #lesson12.w12.field-active .field-view:not([data-field-layout=overlay]) .field-ui .field-modes button{font-size:clamp(11px,6.1cqw,14px);padding-inline:clamp(2px,1.4cqw,5px)}
+}
+@container field-rail (max-height:315px){
+ #lesson12 .field-mission{font-size:clamp(13px,4cqw,16px);gap:6px;line-height:1.45}
+ #lesson12.w12.field-active .field-view.field-on-task:not([data-field-layout=overlay]) .field-ui .field-stops{display:flex;flex-flow:row nowrap;overflow-x:auto;gap:4px}
+ #lesson12.w12.field-active .field-view.field-on-task:not([data-field-layout=overlay]) .field-ui .field-stops button{min-height:30px;font-size:12px;padding-inline:5px!important;flex:1 0 auto}
+ #lesson12 .field-mission ol{display:flex;flex-flow:row wrap}
+}
+@container field-rail (max-height:210px){
+ #lesson12 .field-mission-title{display:none}
+}
+
+/* Use the full row on short landscapes. More specific than the normal
+   two-column presets. The primary action remains reachable on small screens. */
+@container field-rail (max-height:315px){
+ #lesson12.w12.field-active .field-view.field-on-task:is([data-field-layout=wide],[data-field-layout=tall]) .field-ui .field-stops:has(button:nth-child(4)) button{flex:1 0 auto;min-width:0}
+}
+@container field-rail (max-height:190px){
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-modes{padding:2px}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-modes button{min-height:27px}
+ #lesson12 .field-view.field-on-task .field-mission{font-size:13px;gap:3px;line-height:1.32}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-responses button{min-height:28px}
+ #lesson12 .field-view .field-signal[data-kind=ok]{display:none}
+}
+@media(max-width:359px) and (max-height:650px),(min-width:605px) and (max-height:430px){
+ #lesson12.w12.field-active .field-view.field-on-task:not([data-field-layout=overlay]) .field-ui{gap:4px;padding:5px 8px}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-stops{gap:3px}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-mission-title{display:none}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui:has(.field-signal[data-kind=try]:not([hidden])) .field-stops{display:none}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui:has(.field-signal[data-kind=try]:not([hidden])) .field-mission strong{display:none}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-mission ol{font-size:12px;line-height:1.4}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-mission li{padding-left:5px}
+}
+@media(max-width:359px) and (max-height:650px){
+ #lesson12.w12.field-active:not(.l12-cinema):has(.field-on-task) .l12-model-tools{display:none}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-signal[data-kind=ok]{display:none}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-modes{padding:2px}
+ #lesson12.w12.field-active .field-view.field-on-task .field-ui .field-modes button{min-height:26px}
+}
+#lesson12 .r12-points button.r12-distant i{background:transparent;width:clamp(24px,3vw,44px);height:clamp(24px,3vw,44px);border:2px solid #c0e8ff;box-shadow:0 0 0 3px #1769f0bb,0 0 20px #3cb8ff8c}
+#lesson12 .r12-points button.r12-distant[data-found=true] i{border-color:#a4fbe4;box-shadow:0 0 0 3px #008964ba,0 0 20px #1fedd2a8}
+#lesson12 .r12-points button.r12-distant[data-found=true] svg{position:absolute;right:-7px;bottom:-4px;border-radius:50%;background:#067456}
+#lesson12 .field-view:is([data-field=chem-31],[data-field=bio-0],[data-field=physics-15]):has([data-field-mode="1"][aria-pressed=true]) .field-face{cursor:grab}
+#lesson12 .field-view .field-face:active{cursor:grabbing}
+
+/* Keep every verified reading reachable by touch and keyboard. */
+#lesson12.w12.field-active .field-mission ol li{border:0;padding:0;min-width:0}
+#lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]{
+ display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;
+ gap:9px;font:inherit;line-height:1.35;text-align:left;min-height:40px;border-radius:10px;
+ background:#edf5fb;color:#175d9e;padding:7px 10px;white-space:nowrap;box-shadow:none
+}
+#lesson12.w12.field-active .field-view .field-ui .field-mission [data-review] span{white-space:normal;color:#194669;font-weight:530;text-wrap:pretty}
+#lesson12.w12.field-active .field-view .field-ui .field-mission [data-review][aria-pressed=true]{background:#d6f2ec;color:#076655;box-shadow:inset 3px 0 #11967b}
+#lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]:focus-visible{outline-color:#146ddb}
+@container field-rail (max-height:315px){
+ #lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]{min-height:30px;padding:4px 7px;gap:6px;font-size:13px}
+}
+
+/* A phone has room for one strip of numbered replay buttons. The full
+   reading appears below the stage as each sample is restored. */
+@container field-rail (max-height:260px){
+ #lesson12.w12.field-active .field-solved .field-mission ol{display:flex;flex-flow:row nowrap;gap:6px}
+ #lesson12.w12.field-active .field-solved .field-mission ol li{flex:1}
+ #lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]{justify-content:center;gap:4px}
+ #lesson12.w12.field-active .field-view .field-ui .field-mission [data-review] span,#lesson12 .field-solved .field-signal{display:none}
+ #lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]:after{content:attr(data-ordinal);font-variant-numeric:tabular-nums}
+}
+@container field-rail (max-height:190px){
+ #lesson12.w12.field-active .field-view .field-ui .field-mission [data-review]{min-height:27px}
+ #lesson12.w12.field-active .field-view.field-solved .field-mission strong{font-size:12px;line-height:1.35}
+}
+
+#lesson12.w12.field-active .field-solved .field-ui .field-responses{gap:6px}
+#lesson12.w12.field-active .field-solved .field-ui .field-responses button{padding-inline:5px;font-size:clamp(12px,5.1cqw,17px)}
+#lesson12.w12.field-active .field-solved .field-ui [data-check=vary]{color:#005999;background:#e0efff;border-color:#bddaf6}
+#lesson12.w12.field-active .field-solved .field-ui .field-transfer{display:grid;gap:clamp(9px,2.6cqh,18px)}
+#lesson12 .field-transfer :is(.field-choices,.field-return){display:flex;gap:8px}
+#lesson12.w12.field-active .field-solved .field-ui .field-transfer button{
+ min-width:0;background:#fff;color:#165688;min-height:clamp(39px,11cqh,50px);
+ border:1px solid #b3d2f0;flex:1 1 0;padding:5px;font-weight:600}
+#lesson12.w12.field-active .field-solved .field-ui .field-choices button{background:#0666cf;color:white;border-color:transparent}
+#lesson12.w12.field-active .field-solved .field-ui .field-choices button:disabled{background:#e3ebf4;color:#324e68;opacity:1}
+#lesson12.w12.field-active .field-solved .field-ui .field-choices button[data-outcome=right]{background:#077060;color:white}
+#lesson12.w12.field-active .field-solved .field-ui .field-choices button[data-outcome=right]:before{content:'✓';margin-right:5px}
+#lesson12.w12.field-active .field-solved .field-ui .field-choices button[data-outcome=miss]{background:#ffeccf;color:#723c0b}
+#lesson12.w12.field-active .field-solved .field-ui .field-transfer p{margin:0;color:#104875;font-size:.95em;line-height:1.52;text-wrap:pretty}
+@container field-rail (max-height:335px){
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer{gap:5px}
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer button{min-height:31px;font-size:13px}
+ #lesson12.w12.field-active .field-variant .field-mission:has(.field-transfer p:not([hidden])) strong{display:none}
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer p{font-size:13px;line-height:1.4}
+}
+@container field-rail (max-height:187px){
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer button{min-height:27px;padding:3px;font-size:12px}
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer p{font-size:12px;line-height:1.34}
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer{gap:4px}
+ #lesson12.w12.field-active .field-solved .field-ui .field-transfer:has(p:not([hidden])) .field-choices{display:none}
+}

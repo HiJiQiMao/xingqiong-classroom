@@ -2,7 +2,7 @@
 // wrapper records only frequencies and state transitions. No media is captured.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const root=path.resolve(process.env.SITE_TEST||'dist'),flat=process.argv.includes('--flat'),folder=process.argv.includes('--folder'),phone=process.argv.includes('--phone')
-const file=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 2.0.html')).href
+const file=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 3.0.html')).href
 const rows=JSON.parse(fs.readFileSync(path.join(root,'runtime/catalog.json')))
 ;(async()=>{
  const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',args:flat?['--disable-webgl']:['--enable-unsafe-swiftshader']})

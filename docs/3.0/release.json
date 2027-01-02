@@ -1,0 +1,17 @@
+{
+  "name": "星穹课堂",
+  "edition": "科考站动态版",
+  "version": "3.0.0",
+  "tag": "v3.0.0",
+  "date": "2027-01-02",
+  "standalone": {
+    "path": "星穹课堂 3.0.html",
+    "bytes": 100074134,
+    "sha256": "7978515b4924e957dd2f115b1f0a2aa320f9d63a264209fc110946ea9d0fef8b"
+  },
+  "embeddedAssets": 497,
+  "glbModels": 20,
+  "experiments": 14,
+  "views": 40,
+  "presets": 48
+}

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright')
 const touch=process.argv.includes('--touch'),folder=process.argv.includes('--folder')
 const shots=process.env.SHOTS,root=path.resolve(process.env.SITE_TEST||'dist')
-const url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 2.0.html')).href
+const url=pathToFileURL(path.join(root,folder?'index.html':'星穹课堂 3.0.html')).href
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'runtime/catalog.json')))
 const anchors={
  27:[151,206.3,/0.3 m.*3 kPa/],29:[112,262.5,/0.5 L.*5 N/],30:[665,402,/1200 kg.*12 N/],31:[338.5,416,/总质量 105 t.*向下 50 kN/],32:[820,210,/1200 kg.*66.67 cm³/],

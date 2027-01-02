@@ -1,0 +1,35 @@
+#xq-bay .co-shore.co-workshop .co-zone [data-lab=trace]{color:white;background:linear-gradient(110deg,#134a65,#0d6470);margin-bottom:0}
+#xq-bay .co-rotation :is(.co-telemetry b,.co-compare,.co-hoist output){font-variant-numeric:tabular-nums}
+#xq-bay .co-rotation .co-zone [data-meter=flux]{color:#166aa9}
+#xq-bay .co-rotation .co-zone [data-meter=emf]{color:#ae4816}
+#xq-bay .co-phase-plot{background:#f7fbfd;border:1px solid #d4e4ec;border-radius:14px;padding:3px 5px 8px;margin-bottom:8px}
+#xq-bay .co-phase-plot canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;border-radius:9px}
+#xq-bay .co-phase-plot canvas:focus-visible{outline:2px solid #1c7898;outline-offset:1px}
+#xq-bay .co-phase-plot>div{display:flex;align-items:center;gap:15px;padding:0 8px;font-size:13px;color:#174363}
+#xq-bay .co-phase-plot span{display:flex;align-items:center;gap:5px}
+#xq-bay .co-phase-plot span:before{content:"";display:block;width:15px;height:3px;background:#1772b4;border-radius:3px}
+#xq-bay .co-phase-plot span+span:before{background:#ce6125}
+#xq-bay .co-phase-plot small{font-size:13px;font-weight:700;letter-spacing:.08em;margin-left:auto}
+#xq-bay .co-phase-stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#xq-bay .co-phase-stops button{min-width:0;min-height:41px;background:#deebf2;color:#13415e;border-radius:11px;padding:3px;font-size:15px}
+#xq-bay .co-phase-stops button[aria-pressed=true]{background:#16516f;color:white}
+#xq-bay .co-rotation .co-switches button:disabled{opacity:.5}
+#xq-bay .co-rotation .co-compare{line-height:1.5;color:#1c4e63;font-size:13px;padding:8px 11px;background:#e3f1f6;border-radius:10px;margin:6px 0}
+#xq-bay .co-rotation .co-compare[hidden]{display:none}
+#xq-bay .co-shore.co-rotation .co-zone .co-rule{line-height:1.5;margin:6px 0;padding:4px 2px;min-height:0}
+#xq-bay .co-rotation .co-zone .co-cover{margin:0}
+@media(min-width:751px) and (max-height:845px){
+ #xq-bay .co-shore.co-rotation .co-zone{max-height:calc(100% - 2 * var(--gap) - 96px);padding:12px 15px}
+ #xq-bay .co-shore.co-rotation .co-zone h2{margin:2px 0 6px;font-size:21px}
+ #xq-bay .co-shore.co-rotation .co-zone .co-hoist{display:flex;align-items:center;gap:9px;margin-block:6px;padding:5px 8px}
+ #xq-bay .co-shore.co-rotation .co-zone .co-hoist span{width:124px;flex:none;font-size:13px;gap:3px;white-space:nowrap}
+ #xq-bay .co-shore.co-rotation .co-zone .co-hoist input{min-width:0}
+ #xq-bay .co-shore.co-rotation .co-zone .co-telemetry{margin:5px 0 8px}
+ #xq-bay .co-shore.co-rotation .co-zone .co-switches{margin-block:6px}
+ #xq-bay .co-rotation .co-zone .co-phase-plot{padding:1px 4px 5px}
+}
+@media(max-width:750px),(max-height:556px){
+ #xq-bay .co-shore.co-rotation .co-zone .co-phase-plot canvas{max-height:124px}
+ #xq-bay .co-shore.co-rotation .co-zone .co-phase-plot>div{font-size:12px;gap:9px}
+ #xq-bay .co-shore.co-rotation .co-zone .co-switches button{min-width:0;padding-inline:4px}
+}

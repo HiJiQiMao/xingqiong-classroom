@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
 async function offlineSuite(name,body,options={}){
   const {chromium}=require('playwright')
-  const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
+  const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')
   const url=pathToFileURL(file).href, catalog=JSON.parse(fs.readFileSync('dist/runtime/catalog.json','utf8'))
   const out=path.resolve(process.env.CHECKS||'test-results/upgrade',name);fs.mkdirSync(out,{recursive:true})
   const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',args:['--enable-unsafe-swiftshader',...(options.flat?['--disable-webgl']:[])]})

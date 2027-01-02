@@ -1,0 +1,5 @@
+/* Keep the home actions reachable on short touch screens. */
+@media (max-width:680px) and (max-height:480px){
+ #desktop10 .v11-hero:not(.expanded) .v11-copy .v11-actions .v11-save-full{min-width:44px;min-height:44px;padding-inline:11px}
+ #desktop10 .v11-hero:not(.expanded) .v11-copy .v11-actions .v11-save-full>svg{width:21px;height:21px}
+}

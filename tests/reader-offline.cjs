@@ -2,7 +2,7 @@
 const {chromium}=require('playwright')
 const {strict:assert}=require('node:assert')
 const path=require('node:path'), {pathToFileURL}=require('node:url')
-const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
+const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')
 const channel=process.env.CHANNEL||'chrome'
 async function run(){
  const browser=await chromium.launch({channel,args:['--mute-audio','--enable-unsafe-swiftshader']})

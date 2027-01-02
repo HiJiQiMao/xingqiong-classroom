@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright')
 const samples=Math.max(2,Number(process.env.SAMPLES)||4),runs=[]
-const baseline=process.env.BASELINE||'test-results/upgrade/baseline-1.0.html',next=process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html'
+const baseline=process.env.BASELINE||'test-results/upgrade/baseline-1.0.html',next=process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html'
 const list=process.argv.includes('--baseline')?[['baseline',baseline]]:[['baseline',baseline],['stage',next]]
 const output=process.env.BENCHMARK||'test-results/upgrade/performance.json'
 const errors=[]

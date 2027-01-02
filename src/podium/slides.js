@@ -1,5 +1,6 @@
 // Only teaching parameters cross a device boundary. In particular, never spread
 // untrusted imports, saved browser records, student names or per-page notes.
+import {fieldMode,fieldFor,hallByCourse} from '../field/courses.js'
 import {stations,initialValues} from '../physics3.js'
 import {instruments} from '../library/rigs/scales.js'
 import {meterRanges} from '../library/measurement-steps.js'
@@ -64,6 +65,7 @@ export function teachingStep(source,byId){
       if(c.group==='physics'&&instruments[c.index]&&source.showMethod===true)s.showMethod=true
       if(guidance(id,source.guideIndex))s.guideIndex=source.guideIndex
       if(c.group==='english'&&readMode(source.readingMode))s.readingMode=source.readingMode
+      if(c.group==='english'&&hallByCourse.has(id)&&['illustration','photo'].includes(source.picture))s.picture=source.picture
       const slice=cleanSlice(id,source.slice);if(slice)s.slice=slice
       if(source.reveal===true)s.reveal=true
       const camera=source.camera
@@ -76,6 +78,9 @@ export function teachingStep(source,byId){
   }
   const pair=pairState(s,byId.get(id),source.pair)
   if(pair)s.pair=pair
+  if(kind==='lesson'&&source.view==='field'&&fieldFor(id)&&!pair&&!s.slice&&s.guideIndex==null){
+    s.view='field';s.fieldMode=fieldMode(id,source.fieldMode);delete s.reveal;delete s.camera
+  }
   if(source.predict===true){s.predict=true;if(source.question)s.question=questionSpec(source.question)}
   return s
 }

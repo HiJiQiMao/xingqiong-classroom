@@ -8,7 +8,7 @@ async function measure() {
   const { chromium } = require('playwright')
   const baseline = process.argv.includes('--baseline')
   const out = process.env.CHECKS || `test-results/upgrade/${baseline ? 'before' : 'after'}`
-  const url = pathToFileURL(path.resolve(process.env.ORBIT_INTEGRATED_FILE || 'dist/星穹课堂 2.0.html')).href
+  const url = pathToFileURL(path.resolve(process.env.ORBIT_INTEGRATED_FILE || 'dist/星穹课堂 3.0.html')).href
   const browser = await chromium.launch({channel:process.env.CHANNEL || 'chrome', args:['--enable-unsafe-swiftshader']})
   const errors = [], measurements = []
   const screenshots = !process.argv.includes('--no-images')

@@ -1,3 +1,4 @@
+import { classroomImages } from './classroom-images.js'
 import { createRenderer } from './webgl.js'
 import * as T from 'three'
 
@@ -353,11 +354,28 @@ export function createShowcase(el, initial, onLost) {
   const materialMaps = new Set(),
     groups = new Map()
   const standby=el.querySelector('.sq-standby')
+  const homeAbort = new AbortController()
+  const readPhoto = classroomImages(homeAbort.signal)
   const manager=new T.LoadingManager()
   const loader = new T.TextureLoader(manager)
   manager.onLoad=()=>{if(!disposed)request()}
   function load(file, color = false) {
-    const map = loader.load(window.textures?.[file] || './assets/' + file, request)
+    const uri = window.textures?.[file]
+    let map
+    if (uri && typeof createImageBitmap === 'function' && typeof Uint8Array.fromBase64 === 'function') {
+      map = new T.Texture()
+      readPhoto(uri, () => new Promise(resolve => {
+        const img = new Image()
+        img.onload = () => resolve(img)
+        img.onerror = () => resolve(null)
+        img.src = uri
+      })).then(image => {
+        if (disposed || !image) return
+        map.image = image
+        map.needsUpdate = true
+        request()
+      })
+    } else map = loader.load(uri || './assets/' + file, request)
     if (color) map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 4
     materialMaps.add(map)
@@ -381,6 +399,7 @@ export function createShowcase(el, initial, onLost) {
   let playing = !motion.matches
   let inspection = false
   let pendingPointer = null
+  let covered = false
   let blocked = !!document.querySelector('dialog[open]')
   let pointerX = 0,
     pointerY = 0,
@@ -483,13 +502,13 @@ export function createShowcase(el, initial, onLost) {
     request()
   }
   function request() {
-    if (!disposed && !blocked && visible && !frame && !document.hidden) frame = requestAnimationFrame(draw)
+    if (!disposed && !blocked && !covered && visible && !frame && !document.hidden) frame = requestAnimationFrame(draw)
   }
   function draw(t) {
     frame = 0
     const dt = last ? Math.min(0.055, (t - last) / 1000) : 0
     last = t
-    if (!current || disposed || !visible || document.hidden || blocked) return
+    if (!current || disposed || !visible || document.hidden || blocked || covered) return
     if (pendingPointer) {
       const rect = hero.getBoundingClientRect()
       if (rect.width && rect.height) {
@@ -620,6 +639,11 @@ export function createShowcase(el, initial, onLost) {
     select,
     adjust,
     inspect,
+    cover(on) {
+      covered=on
+      last=0
+      if(!on)request()
+    },
     get playing() {
       return playing
     },
@@ -639,6 +663,7 @@ export function createShowcase(el, initial, onLost) {
       observer.disconnect()
       document.removeEventListener('visibilitychange', request)
       dialogs.disconnect()
+      homeAbort.abort()
       manager.onLoad=undefined
       hero.onpointermove=hero.onpointerleave=null
       scene.traverse((o) => {

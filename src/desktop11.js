@@ -26,6 +26,9 @@ import {
   ScanLine,
   X,
 } from 'lucide'
+import {stationWindow} from './field/bay/postcard.js'
+import './field/bay/home-touch.css'
+import './field/bay/postcard.css'
 import {loadCovers} from './library/covers.js'
 import {exhibitionPlate,visits} from './podium/exhibition.js'
 import {requestAssistant} from './podium/source.js'
@@ -138,7 +141,12 @@ export function createDesktop11({
     const c=active(), count=c.scenes.length
     return `<div class="v11-kicker">${symbol(subjects[c.subject],20)}${c.subject}课堂<i></i><span>${count} 个互动场景</span></div>
       <h1>${esc(c.title)}</h1><p data-sky-caption>${featured[slide][2]}</p>
-      <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">进入课堂 ${symbol(ArrowRight,21)}</button>${star(c,true)}</div>`
+      <div class="v11-actions"><button data-d10-course="${c.id}" data-d10-index="${featured[slide][1]}" class="v11-start">进入课堂 ${symbol(ArrowRight,21)}</button><button type="button" data-field-explore>${symbol(Compass,19)}实景探索</button>${star(c,true)}</div>
+      <button class="bay-shortcut" type="button" data-bay aria-label="进入 3D 科考站，探索海岸基地">
+       <span class="bay-window"><img alt="" decoding="async"><i>${symbol(Play,13)}</i></span>
+       <span class="bay-route"><strong>3D 科考站</strong><span>海岸基地 · 14 个实验</span></span>
+       <span class="bay-go">${symbol(ArrowRight,19)}</span>
+      </button>`
   }
   function continueBlock(history) {
     if(!history.length)return ''
@@ -178,6 +186,7 @@ export function createDesktop11({
       <img class="sq-horizon" alt="" aria-hidden="true" decoding="async" src="${media('skydawn.webp')}">
       <div class="v11-bound v11-wide">${exhibitionPlate()}
         <div class="v11-view" tabindex="0" role="group" aria-label="拖动或用方向键旋转三维模型">${active().id==='earth'?`<img class="sq-standby" alt="" fetchpriority="high" decoding="async">`:''}</div>
+        <button class="bay-theater" type="button" tabindex="-1" data-bay hidden inert aria-label="进入海岸基地"><img alt="" decoding="async"><span>海岸基地 ${symbol(ArrowRight,20)}</span></button>
         <div class="v11-copy" aria-live="polite">${heroCopy()}</div>
         <div class="v11-slider" role="group" aria-label="切换预览课程">${shortcut('prev',ChevronLeft,'上一个模型')}<div>${previewTabs}</div>${shortcut('next',ChevronRight,'下一个模型')}</div>
         <div class="v11-pad"><button type="button" class="sky-inspect" aria-pressed="false" data-op="inspect" aria-label="${featured[slide][4]}" title="${featured[slide][4]}">${symbol(ScanLine,18)}<span>${featured[slide][4]}</span></button>
@@ -252,6 +261,8 @@ export function createDesktop11({
   })
   root.addEventListener('pointerover', (event) => {if(!window.OrbitPending)previews.over(event, byID)})
   root.addEventListener('pointerout', previews.out)
+  let station
+  function previewStation(){station?.bind()}
   function loadPreview(){
     cancelAnimationFrame(pendingCover);pendingCover=0
     const view=q('.v11-view')
@@ -266,10 +277,13 @@ export function createDesktop11({
       if(expanded)q('.v11-start').focus({preventScroll:true})
     })
     if(!showcase)setSlide(slide)
+    else if(q('.v11-hero.sq-coast-view'))showcase.cover(true)
     syncPlay()
   }
   function clean() {
     cancelAnimationFrame(pendingCover);pendingCover=0
+    station?.dispose()
+    station=null
     hub.close()
     previews.stop()
     showcase?.dispose()
@@ -295,7 +309,9 @@ export function createDesktop11({
     slide = (i + featured.length) % featured.length
     q('.v11-hero').dataset.sky = active().id
     const copy = q('.v11-copy')
+    station?.hide()
     copy.innerHTML = heroCopy()
+    previewStation()
     root
       .querySelectorAll('[data-slide]')
       .forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.slide === slide)))
@@ -342,9 +358,11 @@ export function createDesktop11({
       // Show the rest pose first. A quick tap on a control requests the
       // renderer immediately. Leaving the desk cancels the pending work.
       const image=q('.sq-standby'),view=q('.v11-view')
+      station=stationWindow(q('.v11-hero'),on=>showcase?.cover(on))
       if(image)image.src=media('earth-standby.webp')
       const ready=()=>{
         if(!view.isConnected)return
+        previewStation()
         const posters = ['.v11-chapters','.labs11'].map(selector => loadCovers(q(selector),media,0))
         cleanup = () => posters.forEach(release => release())
         pendingCover=requestAnimationFrame(()=>{pendingCover=requestAnimationFrame(loadPreview)})
@@ -363,7 +381,7 @@ export function createDesktop11({
     if (page === 'records')
       cleanup = mountRecords(host, { read, notify, launch: launchKey, action: openLog })
     document.dispatchEvent(new Event('orbit-nav'))
-    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 2.0'
+    document.title = (page === 'home' ? '' : title + ' · ') + '星穹课堂 3.0'
   }
   function launchKey(key) {
     const [type, id, index] = key.split(':')

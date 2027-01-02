@@ -2,7 +2,7 @@
 // Interrupt that exact interval instead of making an assumption about timing.
 const path=require('node:path'),fs=require('node:fs'),os=require('node:os'),{pathToFileURL}=require('node:url')
 const {strict:assert}=require('node:assert'),{chromium}=require('playwright')
-const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
+const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')
 async function run(){
   const b=await chromium.launch({channel:process.env.CHANNEL||'chrome',args:['--disable-webgl']})
   const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'classroom-start-')),cut=path.join(scratch,'partial.html')

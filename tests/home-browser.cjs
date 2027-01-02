@@ -52,7 +52,7 @@ async function inspect({p,ctx,run,loc,click,wait,hidden,escape,settle,shot,numbe
   }
   await run('models',async()=>{
     await ready()
-    assert.equal(await p.title(),'星穹课堂 2.0')
+    assert.equal(await p.title(),'星穹课堂 3.0')
     const samples=[]
     for(let i=0;i<skies.length;i++){
       await choose(i)

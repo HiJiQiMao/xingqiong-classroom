@@ -1,0 +1,66 @@
+#xq-bay .co-sample-tabs{
+ display:flex;align-items:center;margin:4px 0 10px;background:#e1ecf2;padding:3px;
+ border:1px solid #cddfe9;border-radius:15px;gap:3px
+}
+#xq-bay .co-shore .co-zone .co-sample-tabs button{
+ flex:1;min-width:0;min-height:37px;border-radius:11px;padding:3px 4px;font-size:14px;
+ background:transparent;color:#3c6073;white-space:nowrap
+}
+#xq-bay .co-shore .co-zone .co-sample-tabs button[aria-pressed=true]{
+ color:#0c405c;background:white;box-shadow:0 2px 5px #002c4817
+}
+#xq-bay .co-shore.co-bottles .co-zone>:is(.co-info,.co-gauge,.co-pressure,.co-go,.co-wet-meter,.co-next,.co-depth,.co-switches){display:none}
+#xq-bay .co-samples[hidden],#xq-bay .co-water-list[hidden]{display:none}
+#xq-bay .co-samples{font-size:14px;font-variant-numeric:tabular-nums;color:#184058}
+#xq-bay .co-bottle-head{display:flex;justify-content:space-between;align-items:baseline;margin:12px 2px 7px}
+#xq-bay [data-sealed-count]{color:#096d73;font-size:13px}
+#xq-bay .co-bottle-deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#xq-bay .co-shore .co-zone .co-bottle-deck button{
+ background:#e6eff5;font-size:16px;font-weight:650;min-height:42px;
+ padding:4px;border-radius:11px;color:#224965;position:relative
+}
+#xq-bay .co-shore .co-zone .co-bottle-deck button.co-sealed{color:#05615b;background:#ceefeb}
+#xq-bay .co-shore .co-zone .co-bottle-deck button[aria-pressed=true]{color:#fff;background:#155373}
+#xq-bay .co-bottle-deck .co-sealed::after{
+ content:"";height:7px;width:4px;position:absolute;top:6px;right:8px;border:solid currentColor;
+ border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+#xq-bay .co-bottle-reading{
+ display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 8px;margin:10px 0;
+ border:1px solid #dce9f1;border-radius:15px;background:#f5fafd;text-align:center
+}
+#xq-bay .co-bottle-reading div+div{border-left:1px solid #dce9f1}
+#xq-bay .co-bottle-reading small{color:#3f6175;font-size:12px}
+#xq-bay .co-bottle-reading b{font-size:19px;display:block;line-height:1.5;letter-spacing:-.45px}
+#xq-bay .co-sample-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}
+#xq-bay .co-zone .co-samples .co-sample-actions button{
+ border-radius:13px;min-height:44px;background:#dcecf4;padding:5px;font-size:14px
+}
+#xq-bay .co-zone .co-samples .co-sample-actions .co-collect{background:#0b6576;color:white}
+#xq-bay .co-zone .co-samples button:disabled{opacity:.56}
+#xq-bay .co-samples p,#xq-bay .co-samples .co-sample-log{
+ margin:9px 2px 0;color:#38596c;font-size:13px;line-height:1.55
+}
+#xq-bay .co-water-list{border-top:1px solid #d6e6ee;margin-top:9px}
+#xq-bay .co-shore .co-zone .co-water-list button{display:block;color:#155373;background:#e4eff4;width:100%;min-height:38px;border-radius:11px;margin-top:8px}
+@media(max-height:870px),(max-width:860px){
+ #xq-bay .co-shore[data-view=sampler] .co-zone .co-number{position:absolute;right:12px;top:10px}
+ #xq-bay .co-shore[data-view=sampler] .co-zone .co-number span{display:none}
+ #xq-bay .co-shore[data-view=sampler] .co-zone h2{font-size:21px;margin:2px 0 8px}
+ #xq-bay .co-shore.co-bottles .co-zone .co-hoist{display:flex;gap:8px;align-items:center;margin-block:5px;padding:3px 8px}
+ #xq-bay .co-shore.co-bottles .co-zone .co-hoist input{min-width:0}
+ #xq-bay .co-shore.co-bottles .co-zone .co-hoist span{font-size:13px;white-space:nowrap;gap:5px}
+ #xq-bay .co-shore .co-zone .co-sample-tabs button{font-size:13px;min-height:34px}
+ #xq-bay .co-sample-tabs{margin:4px 0 6px}
+ #xq-bay .co-bottle-reading{padding:5px 4px;margin:6px 0}
+ #xq-bay .co-bottle-head{margin:7px 2px 5px}
+ #xq-bay .co-shore .co-zone .co-bottle-deck button{min-height:36px}
+}
+@media(max-width:750px),(max-height:525px){
+ #xq-bay .co-samples{display:flex;flex-direction:column}
+ #xq-bay .co-sample-actions{order:-2;margin-top:2px}
+ #xq-bay .co-bottle-reading{order:-1;margin-bottom:0}
+ #xq-bay .co-shore .co-zone .co-sample-actions button{min-height:38px}
+ #xq-bay .co-shore .co-zone .co-bottle-deck button{font-size:14px}
+ #xq-bay .co-bottle-reading b{font-size:16px;line-height:1.25}
+}

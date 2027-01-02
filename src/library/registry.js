@@ -1,3 +1,4 @@
+import {photoAlbum} from '../field/books.js'
 import {primaryFile} from './lesson-files.js'
 import scope from './scope.json' with { type: 'json' }
 const cache=new Map(), pending=new Map()
@@ -26,14 +27,20 @@ function loadSource(key){
 // Resolve just the teaching objects used by this view. An in-flight decode can be shared
 // between a thumbnail and an opening lesson. Other image references are bounded by an LRU.
 const images=new Map(),decoding=new Map()
-function imageFor(key){
+export function imageFor(key){
  const image=images.get(key)
  if(image){images.delete(key);images.set(key,image);return image}
  if(decoding.has(key))return decoding.get(key)
- const file=key+'.webp',im=new Image()
- im.src=window.media?.[file]||new URL('./covers/'+file,document.baseURI).href
+ const file=key+'.webp',src=window.media?.[file]
+ if(!src&&window.OrbitLocal?.embedded)return null
+ const im=new Image()
+ im.src=src||new URL('./covers/'+file,document.baseURI).href
  const request=im.decode().then(()=>{
   images.set(key,im)
+  if(key.startsWith('field-')){
+   const fieldKeys=[...images.keys()].filter(k=>k.startsWith('field-'))
+   while(fieldKeys.length>9)images.delete(fieldKeys.shift())
+  }
   while(images.size>40)images.delete(images.keys().next().value)
   return im
  }).catch(()=>null).finally(()=>decoding.delete(key))
@@ -52,8 +59,9 @@ async function preloadArt(key,draw,index){
  return Object.fromEntries(pairs)
 }
 export async function loadGroup(key,index){
+ if(globalThis.OrbitPending)await globalThis.OrbitPending
  const source=loadSource(key)
- const [course,art]=await Promise.all([source,key==='english'?album(index):source.then(({draw})=>preloadArt(key,draw,index))])
+ const [course,art]=await Promise.all([source,key==='english'?album(index).then(book=>photoAlbum(index,book,imageFor)):source.then(({draw})=>preloadArt(key,draw,index))])
  for(const key of ['trial','forceBench'])if(course.draw[key])art[key]=course.draw[key]
  return {...course,art}
 }
@@ -62,7 +70,7 @@ export async function loadGroup(key,index){
 // Drop the decoded originals when a book leaves the recent working set. Thumbnails are canvases.
 const storyRequests=new Map(), openedBooks=new Map()
 if(typeof window!=='undefined')window.OrbitPanels=(index,frames)=>storyRequests.get(index)?.accept(frames)
-function album(index){
+async function album(index){
  if(typeof Image==='undefined'||!Number.isInteger(index)||index<0||index>=scope.english.length)return Promise.resolve({})
  if(openedBooks.has(index)){
   const cached=openedBooks.get(index);openedBooks.delete(index);openedBooks.set(index,cached);return cached

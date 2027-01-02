@@ -4,18 +4,25 @@ import { practicePage } from './scripts/practice-page.mjs'
 import { buildLessons } from './scripts/build-lessons.mjs'
 import { subjectIndex } from './scripts/subject-index.mjs'
 import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 import { defineConfig } from 'vite'
 import { encodeDirectory } from './src/library/directory.js'
 import { chapterId, chapterKeys } from './src/library/chapters.js'
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
 
-const mime = { '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
+const mime = { '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
 function inline(paths) {
   const table = {}
   for (const path of paths) {
     const type = mime[extname(path)]
-    if (type) table[basename(path)] = `data:${type};base64,` + readFileSync('public/' + path).toString('base64')
+    if (!type) continue
+    const bytes = readFileSync('public/' + path)
+    // Compress only the embedded models. Pages keeps the GLBs addressable
+    // as regular files, and a byte-for-byte round trip is tested at release.
+    const pack = type === 'model/gltf-binary'
+    table[basename(path)] = `data:${pack ? 'application/gzip' : type};base64,` +
+      (pack ? gzipSync(bytes, { level: 9 }) : bytes).toString('base64')
   }
   return table
 }

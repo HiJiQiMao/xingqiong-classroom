@@ -1,0 +1,90 @@
+/* Reserve the top of each narrow instrument panel for its readings and
+   operating controls. Any remaining content has a real, reachable scroll cue. */
+#xq-bay .co-shore .co-more{
+ position:absolute;z-index:6;display:flex;align-items:center;justify-content:center;
+ gap:2px;min-height:34px;border:1px solid #17629222;border-radius:20px;padding:0 9px;
+ color:#11597d;background:#e0f2f9;font-weight:600;font-size:12px
+}
+#xq-bay .co-more svg{width:16px;height:16px}
+#xq-bay .co-menu .co-more,#xq-bay .co-shore .co-more[hidden]{display:none}
+@media(max-width:750px) and (min-height:496px){
+ #xq-bay .co-shore.co-workshop .co-zone{padding:11px 14px 12px;max-height:44vh}
+ #xq-bay .co-shore.co-workshop .co-zone .co-number{top:6px}
+ #xq-bay .co-shore.co-workshop .co-zone h2{margin:1px 0 6px;line-height:28px}
+ #xq-bay .co-workshop .co-zone .co-hoist{display:flex;gap:9px;align-items:center;padding:0 9px;margin:4px 0}
+ #xq-bay .co-workshop .co-zone .co-hoist span{width:124px;flex:none;gap:4px;white-space:nowrap;font-size:13px}
+ #xq-bay .co-workshop .co-zone .co-hoist output{font-size:13px;padding-inline:4px;min-width:0}
+ #xq-bay .co-workshop .co-zone .co-hoist input[type=range]{height:40px;min-width:0}
+ #xq-bay .co-workshop .co-zone .co-telemetry{margin:5px 0}
+ #xq-bay .co-workshop .co-zone .co-cover{min-height:37px;margin:4px 0}
+ #xq-bay .co-workshop .co-zone .co-rule{min-height:0;line-height:1.44}
+ #xq-bay .co-workshop .co-zone .co-next{padding-top:3px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore.co-workshop .co-zone{width:clamp(254px,36vw,319px);padding:9px 11px;max-height:calc(100% - 114px)}
+ #xq-bay .co-workshop .co-zone .co-telemetry{margin:3px 0 5px}
+ #xq-bay .co-workshop .co-zone .co-telemetry>div{padding:4px 0}
+ #xq-bay .co-workshop .co-zone .co-telemetry span{padding:0 1px 2px;font-size:11px}
+ #xq-bay .co-workshop .co-zone .co-telemetry b{font-size:16px}
+ #xq-bay .co-workshop .co-zone h2{font-size:16px;line-height:29px;margin:0 0 4px}
+ #xq-bay .co-workshop .co-zone .co-number{top:4px}
+ #xq-bay .co-workshop .co-zone .co-hoist{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center;padding:0 7px;margin:4px 0}
+ #xq-bay .co-workshop .co-zone .co-hoist span{font-size:12px;gap:4px;white-space:nowrap}
+ #xq-bay .co-workshop .co-zone .co-hoist output{min-width:0;font-size:13px;padding:2px 3px}
+ #xq-bay .co-workshop .co-zone .co-hoist input[type=range]{min-width:0;height:36px}
+ #xq-bay .co-workshop .co-zone .co-switches{margin:4px 0}
+ #xq-bay .co-workshop .co-zone button:not(.co-number button){min-height:35px;font-size:13px;padding:4px 7px;margin:0}
+ #xq-bay .co-workshop .co-zone .co-rule{min-height:0}
+}
+
+@media(max-height:550px),(max-width:750px){
+ #xq-bay .co-shore .co-more{padding-inline:7px;gap:0;min-height:32px;color:#196082;background:#e4eff5}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore.co-workshop .co-zone .co-number{top:6px}
+ #xq-bay .co-workshop .co-zone .co-number button{min-height:34px;min-width:34px}
+}
+@media(max-width:750px) and (min-height:496px){
+ #xq-bay .co-shore.co-workshop[data-desk=chem] .co-zone{max-height:46vh}
+}
+#xq-bay .co-shore .co-path{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--gap) + 70px);max-width:calc(100% - var(--gap) * 2);display:flex;align-items:center;
+ gap:11px;padding:4px;border-radius:40px;z-index:3;background:#112c41d9;color:white;
+ border:1px solid #ffffff42;backdrop-filter:blur(14px);box-shadow:var(--shade)
+}
+#xq-bay .co-shore .co-path[hidden],#xq-bay .co-menu .co-path{display:none}
+#xq-bay .co-shore .co-path button{min-height:42px;padding-inline:14px;white-space:nowrap;flex:none;background:#edf8ff;color:#163e5f;font-size:14px}
+#xq-bay .co-shore .co-path button[aria-pressed=true]{background:#c6f0ea;color:#014640}
+#xq-bay .co-shore .co-path button:last-child{padding:0;width:41px;color:#edfbff;background:#ffffff21}
+#xq-bay .co-path output{font:600 13px/1 system-ui;font-variant-numeric:tabular-nums;min-width:48px;text-align:right;color:#f2fbff;white-space:nowrap;background:none;padding:0}
+#xq-bay .co-path input[type=range]{min-width:0;width:clamp(105px,14vw,236px);margin:0;accent-color:#acf4f8;height:38px;cursor:pointer;touch-action:none}
+@media(max-width:594px){
+ #xq-bay .co-shore .co-path{bottom:calc(var(--gap) + 118px);gap:7px;width:min(350px,calc(100% - 20px))}
+ #xq-bay .co-shore .co-path button{font-size:13px;min-height:39px;gap:5px;padding-inline:11px}
+ #xq-bay .co-shore .co-path input{flex:1}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore .co-path{bottom:calc(var(--gap) + 53px);gap:7px;padding:2px}
+ #xq-bay .co-shore .co-path button{min-height:36px;font-size:13px}
+}
+#xq-bay .co-workshop .co-zone .co-objectives{grid-template-columns:repeat(3,minmax(0,1fr))}
+#xq-bay .co-workshop .co-zone .co-micro-actions button{min-width:0;padding-inline:6px}
+@media(min-height:635px) and (max-height:790px) and (min-width:751px){
+ #xq-bay .co-shore.co-workshop .co-zone{padding:12px 15px}
+ #xq-bay .co-workshop .co-zone h2{margin-block:2px 7px;line-height:1.22}
+ #xq-bay .co-workshop .co-zone .co-hoist{margin-block:8px;padding:7px 11px}
+ #xq-bay .co-workshop .co-zone .co-telemetry{margin:7px 0}
+ #xq-bay .co-workshop .co-zone .co-next{margin-bottom:0}
+ #xq-bay .co-workshop .co-zone .co-switches{margin-block:6px}
+ #xq-bay .co-workshop .co-zone .co-number{min-height:30px}
+}
+@media(min-height:496px) and (max-width:750px){
+ #xq-bay .co-shore.co-workshop:is([data-desk=earth],[data-desk=life]) .co-zone{max-height:46vh}
+}
+
+@media(min-height:635px) and (max-height:790px) and (min-width:751px){
+ #xq-bay .co-shore.co-workshop[data-desk=earth] .co-zone{max-height:calc(100% - 2 * var(--gap) - 122px)}
+ #xq-bay .co-workshop[data-desk=earth] .co-zone .co-hoist{display:flex;align-items:center;gap:10px;margin-block:7px;padding:4px 9px}
+ #xq-bay .co-workshop[data-desk=earth] .co-zone .co-hoist span{width:132px;flex:none;font-size:13px;gap:4px;white-space:nowrap}
+ #xq-bay .co-workshop[data-desk=earth] .co-zone .co-hoist input{min-width:0}
+}

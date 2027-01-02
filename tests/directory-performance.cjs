@@ -1,7 +1,7 @@
 // Run old and new single files in fresh, offline contexts. Work counts are
 // deterministic for one viewport. Timing depends on the machine and its load.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
-const first=process.env.BASELINE||'test-results/upgrade/baseline-1.0.html',next=process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html'
+const first=process.env.BASELINE||'test-results/upgrade/baseline-1.0.html',next=process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html'
 const files=process.argv.includes('--single')?[['stage',next]]:[['baseline',first],['stage',next]]
 const output=process.env.PERF_LOG||'test-results/upgrade/performance-labs.json'
 const samples=Math.max(2,Number(process.env.SAMPLES)||4),runs=[],issues=[]

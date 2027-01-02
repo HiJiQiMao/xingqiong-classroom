@@ -1,6 +1,6 @@
 # 用星穹课堂 2.0 上一节课
 
-[打开课堂](https://hijiqimao.github.io/xingqiong-classroom/)　·　[下载离线文件](https://github.com/HiJiQiMao/xingqiong-classroom/raw/refs/heads/main/星穹课堂%202.0.html)　·　[返回目录](../README.md)
+[打开课堂](https://hijiqimao.github.io/xingqiong-classroom/)　·　[下载离线文件](https://github.com/HiJiQiMao/xingqiong-classroom/blob/737390d58c5e60a12bcf121abd700e8b0cd68eb1/星穹课堂%202.0.html)　·　[返回目录](../README.md)
 
 下面用一节「从折射到全反射」示范。学生最后要能用两次观察解释，为什么入射角只增加了 1°，折射光就消失了。
 

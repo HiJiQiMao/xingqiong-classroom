@@ -1,0 +1,18 @@
+#xq-bay .co-shore.co-workshop .co-zone .co-pol-btn{background:#0e546c;color:white}
+#xq-bay .co-shore.co-polar-stage .co-zone .co-telemetry{grid-template-columns:1fr 1fr}
+#xq-bay .co-polar-stage .co-telemetry b{font-variant-numeric:tabular-nums}
+#xq-bay .co-polar-angles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+#xq-bay .co-shore .co-polar-angles button{min-width:0;min-height:40px;background:#dfedf5;color:#164763;border-radius:11px;padding:3px}
+#xq-bay .co-shore .co-polar-angles button[aria-pressed=true]{background:#155373;color:white}
+#xq-bay .co-polar-stage .co-optical-note{line-height:1.5;color:#36596c;font-size:12px;margin:5px 0 9px}
+#xq-bay .co-shore.co-polar-stage .co-zone .co-rule{margin:5px 0;padding:5px 2px;min-height:0}
+#xq-bay .co-shore.co-polar-stage .co-zone .co-cover{margin-bottom:0}
+@media(max-height:890px),(max-width:750px){
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-desk-info{display:none}
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-hoist{display:flex;align-items:center;gap:7px;padding:3px 9px;margin:5px 0}
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-hoist span{width:auto;gap:5px;white-space:nowrap;font-size:13px}
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-hoist input{min-width:0}
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-switches{margin-block:5px}
+ #xq-bay .co-polar-angles{margin:4px 0 5px}
+ #xq-bay .co-shore.co-polar-stage .co-zone .co-polar-angles button{min-height:36px}
+}

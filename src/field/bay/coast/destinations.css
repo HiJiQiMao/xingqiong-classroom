@@ -1,0 +1,77 @@
+/* A single chooser changes contents in place. Even the most compact
+   layout keeps the category switch visible when the list scrolls. */
+#xq-bay .co-shore .co-drawer{
+ --pad:15px;--photo:56px;
+ width:min(430px,calc(100% - 2 * var(--gap)));padding:0 var(--pad) var(--pad);
+ max-height:calc(100% - var(--gap)*2 - 134px);
+ border-radius:24px;background:#f8fbfdfd;scroll-padding-top:76px
+}
+#xq-bay .co-shore .co-drawer-top{
+ position:sticky;top:0;z-index:1;padding:var(--pad) 0 10px;background:#f8fbfd
+}
+#xq-bay .co-shore .co-drawer-top>button{width:41px;min-height:41px;background:#e5eef4;border-radius:50%;padding:0}
+#xq-bay .co-stop-tabs{display:flex;gap:3px;align-items:center;background:#e5edf2;border-radius:16px;flex:1;padding:3px}
+#xq-bay .co-shore .co-stop-tabs button{
+ font-weight:600;letter-spacing:.01em;white-space:nowrap;flex:1;min-height:39px;
+ background:none;border-radius:13px;color:#426075;padding:3px;font-size:15px
+}
+#xq-bay .co-shore .co-stop-tabs button[aria-pressed=true]{
+ color:#0b496a;background:white;box-shadow:0 1px 5px #113c5b1b
+}
+#xq-bay .co-drawer [hidden]{display:none!important}
+#xq-bay .co-shore .co-drawer :is(.co-doors,.co-shortcuts){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0
+}
+#xq-bay .co-drawer :is(.co-doors,.co-shortcuts) button{
+ display:flex;gap:10px;min-width:0;min-height:calc(var(--photo) + 14px);
+ background:white;justify-content:flex-start;align-items:center;
+ border-radius:17px;border:1px solid #e2eaf0;
+ padding:6px;text-align:left;overflow:hidden;white-space:normal;
+ transition:background .14s,border-color .14s
+}
+#xq-bay .co-drawer :is(.co-doors,.co-shortcuts) button:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:#e3f4fd;border-color:#acd3e8
+}
+#xq-bay .co-drawer img{
+ width:var(--photo);height:var(--photo);flex:none;object-fit:cover;
+ border-radius:12px;background:#d1e1e9;pointer-events:none
+}
+#xq-bay .co-drawer :is(.co-doors,.co-shortcuts) span{display:grid;min-width:0;gap:4px}
+#xq-bay .co-drawer b,#xq-bay .co-drawer small{
+ letter-spacing:0;line-height:1.3;white-space:nowrap;text-align:left
+}
+#xq-bay .co-drawer b{font-weight:650;font-size:15px;color:#142f43}
+#xq-bay .co-drawer small{font-size:12px;font-weight:500;color:#46657b}
+#xq-bay .co-fallback .co-drawer .co-stop-tabs{padding:0;background:none}
+#xq-bay .co-fallback .co-drawer .co-stop-tabs button{font-size:18px;background:none;box-shadow:none;justify-content:flex-start;cursor:default}
+#xq-bay .co-fallback .co-doors small{display:none}
+@media(max-height:635px),(max-width:750px){
+ #xq-bay .co-shore .co-drawer{
+  --photo:44px;--pad:11px;scroll-padding-top:65px;max-height:calc(100% - 136px);border-radius:20px
+ }
+ #xq-bay .co-shore .co-stop-tabs button{font-size:14px;min-height:36px}
+ #xq-bay .co-drawer :is(.co-doors,.co-shortcuts) button{gap:7px;padding:5px;border-radius:14px}
+ #xq-bay .co-drawer b{font-size:14px}
+ #xq-bay .co-drawer small{font-size:12px}
+ #xq-bay .co-drawer img{border-radius:9px}
+}
+@media(max-width:750px) and (min-height:496px){
+ #xq-bay .co-shore .co-drawer{max-height:calc(100% - 199px)}
+ #xq-bay .co-shore.co-fallback .co-drawer{max-height:calc(100% - 150px)}
+}
+@media(max-width:390px){
+ #xq-bay .co-shore .co-drawer{--pad:9px;--photo:41px}
+ #xq-bay .co-shore .co-drawer :is(.co-doors,.co-shortcuts){gap:5px}
+ #xq-bay .co-drawer b{font-size:13px}
+ #xq-bay .co-drawer small{font-size:11px}
+}
+@media(max-width:350px),(max-height:470px){
+ #xq-bay .co-shore .co-drawer{--photo:34px;--pad:8px}
+ #xq-bay .co-drawer .co-shortcuts button{padding:4px;min-height:44px}
+ #xq-bay .co-drawer b{font-size:13px}
+ #xq-bay .co-drawer small{font-size:11px}
+ #xq-bay .co-drawer :is(.co-doors,.co-shortcuts) span{gap:1px}
+}
+@media(max-width:315px){
+ #xq-bay .co-shore .co-drawer :is(.co-doors,.co-shortcuts){grid-template-columns:1fr}
+}

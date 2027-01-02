@@ -4,7 +4,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const assert=require('node:assert/strict')
 const old=path.resolve(process.env.BASELINE||'test-results/upgrade/baseline-1.0.html')
-const next=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
+const next=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')
 async function upgrade(){
   const channel=process.env.CHANNEL||'chrome'
   const result=path.resolve('test-results/upgrade','migration-'+channel)
@@ -45,7 +45,7 @@ async function upgrade(){
     const original=JSON.parse(json.buffer.toString('utf8'));assert.equal(original.rows.length,5)
     const before=await snapshot();assert.ok(Object.values(before).every(Boolean),'1.0 data should exist before upgrade')
     data.steps.push('previous version saved progress, bookmarks, favorites, plans and notes')
-    await load(next);assert.equal(await page.title(),'星穹课堂 2.0')
+    await load(next);assert.equal(await page.title(),'星穹课堂 3.0')
     assert.deepEqual(await snapshot(),before)
     assert.equal(await el('.sq-continue h2').innerText(),c.title)
     await click('.sq-continue');await wait('#lesson12 .l12-live')

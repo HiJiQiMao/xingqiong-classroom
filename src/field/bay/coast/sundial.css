@@ -1,0 +1,155 @@
+#xq-bay .co-shore .co-exhibits{
+ position:absolute;left:50%;bottom:calc(var(--gap) + 76px);transform:translateX(-50%);z-index:3;
+ display:flex;align-items:center;gap:5px;padding:4px;border-radius:42px;height:auto;width:max-content;max-width:calc(100% - 24px);background:#102d40be;
+ box-shadow:var(--shade);border:1px solid #ffffff56;backdrop-filter:blur(12px)
+}
+#xq-bay .co-exhibits>button:not(.co-planet){padding:0;width:42px;min-height:42px;color:#fff}
+#xq-bay .co-shore .co-planet{
+ color:#123b57;background:#f9fcff;box-shadow:var(--shade);padding:0 19px;gap:9px;white-space:nowrap
+}
+#xq-bay .co-shore .co-planet:hover{background:#deeff9;color:#073e66}
+#xq-bay .co-planet svg:first-child{color:#a95e0b}
+#xq-bay .co-shore .co-exhibits[hidden],#xq-bay .co-menu .co-exhibits{display:none}
+#xq-bay [data-exhibit]:not([data-exhibit=hall]) .co-planet svg:first-child{display:none}
+#xq-bay .co-solar .co-number button{font:300 23px/1 sans-serif;min-height:36px;width:36px}
+#xq-bay .co-dates{
+ display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:3px;padding:3px;border-radius:15px;background:#e6edf3;margin:12px 0
+}
+#xq-bay .co-dates button{color:#305469;font-size:clamp(13px,.96vw,17px);border-radius:12px;min-height:40px;padding-inline:3px}
+#xq-bay .co-dates button[aria-pressed=true]{background:white;color:#0c5677;box-shadow:0 1px 6px #163d631f}
+#xq-bay .co-sol-meter{margin-block:14px 16px}
+#xq-bay .co-sol-meter>div:not(.co-daybar){display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,.87vw,16px);color:#36566f}
+#xq-bay .co-sol-meter b{display:block;font-size:clamp(18px,1.4vw,25px);color:#162f49;font-variant-numeric:tabular-nums;line-height:1.26;margin-top:3px}
+#xq-bay .co-sol-meter span:first-child b{color:#934d06}
+#xq-bay .co-sol-meter span:last-child{text-align:right}
+#xq-bay .co-daybar{height:10px;border-radius:9px;background:#254568;margin:12px 0;overflow:hidden}
+#xq-bay .co-daybar i{display:block;height:100%;background:#f8ae37}
+#xq-bay .co-sol-remark{font-size:clamp(13px,1vw,18px);line-height:1.57;font-weight:530;color:#06486d;margin-block:9px}
+#xq-bay .co-solar .co-zone>small{display:block;color:#557183;line-height:1.52;font-size:clamp(12px,.79vw,16px)}
+#xq-bay .co-solar .co-switches button{white-space:nowrap}
+@media(max-width:594px){
+ #xq-bay .co-shore .co-exhibits{bottom:calc(var(--gap) + 119px)}
+ #xq-bay .co-shore .co-planet{font-size:13px;min-height:40px;padding:0 13px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore .co-exhibits{bottom:calc(var(--gap) + 49px);padding:2px}
+ #xq-bay .co-shore .co-exhibits button{min-height:35px}
+}
+@media(max-width:750px),(max-height:790px){
+ #xq-bay .co-solar .co-zone p{display:none}
+ #xq-bay .co-shore.co-solar .co-zone h2{margin:0 0 7px;line-height:28px}
+ #xq-bay .co-dates{margin:5px 0}
+ #xq-bay .co-dates button{min-height:36px}
+ #xq-bay .co-solar .co-zone .co-hoist{display:flex;align-items:center;gap:7px;padding:1px 10px;margin:4px 0}
+ #xq-bay .co-solar .co-zone .co-hoist span{width:auto;flex:none;gap:3px;white-space:nowrap;font-size:13px}
+ #xq-bay .co-solar .co-zone .co-hoist output{font-size:14px;padding:1px 5px;min-width:0}
+ #xq-bay .co-solar .co-zone .co-hoist input{min-width:0;height:38px}
+ #xq-bay .co-sol-meter{margin:7px 0}
+ #xq-bay .co-daybar{margin-block:6px;height:8px}
+ #xq-bay .co-solar .co-zone .co-switches{margin-block:6px}
+ #xq-bay .co-solar .co-zone .co-switches button{min-height:37px}
+ #xq-bay .co-sol-meter b{font-size:16px;margin-top:1px}
+ #xq-bay .co-sol-remark{margin-block:5px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore.co-solar .co-zone{width:clamp(254px,36vw,321px);max-height:calc(100% - 114px);padding:8px 11px}
+ #xq-bay .co-solar .co-zone .co-number{top:4px}
+ #xq-bay .co-solar .co-zone .co-hoist span{font-size:12px}
+ #xq-bay .co-solar .co-zone .co-hoist output{font-size:13px}
+ #xq-bay .co-solar .co-zone .co-hoist input{height:34px}
+ #xq-bay .co-sol-meter>div:first-child{align-items:center}
+ #xq-bay .co-sol-meter>div:first-child b{display:inline;font-size:13px}
+ #xq-bay .co-sol-meter>div:not(.co-daybar){font-size:12px}
+ #xq-bay .co-shore.co-solar .co-zone h2{font-size:16px;line-height:29px}
+ #xq-bay .co-dates button,#xq-bay .co-solar .co-zone .co-switches button{font-size:12px;min-height:34px}
+}
+@media(max-width:750px) and (min-height:496px){
+ #xq-bay .co-open.co-solar .co-scale{top:64px}
+ #xq-bay .co-open.co-solar .co-zone{padding-top:11px;max-height:44vh}
+ #xq-bay .co-open.co-solar .co-zone .co-number{top:7px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore.co-solar .co-dates{margin-block:2px}
+ #xq-bay .co-solar .co-zone .co-sol-meter{margin:4px 0}
+ #xq-bay .co-solar .co-daybar{margin-block:4px;height:6px}
+ #xq-bay .co-solar .co-zone .co-switches{margin-block:4px}
+ #xq-bay .co-solar .co-zone .co-sol-remark{font-size:12px;line-height:17px;margin-block:5px 14px}
+}
+
+#xq-bay .co-zone .co-sol-nav,#xq-bay .co-zone .co-timekeys{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-block:8px}
+#xq-bay .co-zone .co-timekeys{grid-template-columns:1fr 1fr 1fr 1.44fr;gap:4px}
+#xq-bay .co-gnomon .co-timekeys [data-sol=trail][aria-pressed=true]{background:#d5ede3;color:#005844}
+#xq-bay .co-gnomon .co-timekeys [data-sol=trail]:disabled{opacity:.63}
+#xq-bay .co-gnomon .co-timekeys button{min-width:0;white-space:nowrap;padding-inline:1px}
+#xq-bay .co-sol-nav button,#xq-bay .co-timekeys button{min-height:40px;padding:3px 4px;font-size:clamp(13px,1.05vw,17px);border-radius:12px;background:#e3eef5;color:#153c53}
+#xq-bay .co-sol-nav button[aria-pressed=true]{background:#123952;color:white;box-shadow:inset 0 1px #ffffff36}
+#xq-bay .co-sol-nav button[aria-pressed=false]{background:#f8edd8;color:#784812}
+#xq-bay .co-gnomon .co-saved-shadow{color:#086575;background:#e0f2f2;border-radius:10px;font-size:14px;padding:7px 10px;line-height:1.45}
+#xq-bay .co-gnomon .co-shadow-note{margin-top:2px;gap:4px}
+#xq-bay .co-gnomon .co-shadow-note .co-rod{display:flex;align-items:center;gap:6px;width:66%;white-space:nowrap;cursor:pointer}
+#xq-bay .co-gnomon .co-shadow-note .co-rod output{font-size:inherit;color:#004e79;font-weight:650}
+#xq-bay .co-gnomon .co-rod input{width:0;min-width:0;height:34px;flex:1 1 auto;margin:0;accent-color:#076588;cursor:ew-resize;touch-action:pan-y}
+#xq-bay .co-gnomon button:disabled{opacity:.5;cursor:default}
+#xq-bay .co-shore.co-gnomon .co-zone output,#xq-bay .co-gnomon .co-sol-meter b{font-variant-numeric:tabular-nums}
+#xq-bay .co-gnomon .co-sol-meter span:last-child b{font-size:clamp(15px,1.24vw,22px)}
+#xq-bay .co-gnomon .co-sol-meter strong{font-weight:530}
+@media(max-width:750px),(max-height:810px){
+ #xq-bay .co-shore .co-sol-nav button,#xq-bay .co-shore .co-timekeys button{min-height:34px;padding:3px 2px;font-size:13px}
+ #xq-bay .co-zone .co-sol-nav,#xq-bay .co-zone .co-timekeys{margin-block:4px}
+ #xq-bay .co-solar .co-zone .co-gnomon-meter b{font-size:15px}
+ #xq-bay .co-gnomon .co-saved-shadow{font-size:12px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #xq-bay .co-shore.co-gnomon .co-zone .co-hoist input{height:30px}
+ #xq-bay .co-shore.co-gnomon .co-zone .co-hoist{margin:2px 0}
+}
+
+
+#xq-bay .co-gnomon .co-zone .co-gnomon-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-block:8px}
+#xq-bay .co-gnomon .co-gnomon-actions button{min-width:0;padding-inline:2px;font-size:clamp(12px,1vw,16px)}
+#xq-bay .co-gnomon .co-gnomon-actions [data-sol=sweep]{background:#174a66;color:#fff}
+#xq-bay .co-gnomon .co-gnomon-actions [data-sol=mark][aria-pressed=true]{background:#d5f1ef;color:#04635f}
+#xq-bay .co-gnomon .co-zone>small{margin-block:2px 4px}
+#xq-bay .co-gnomon .co-zone .co-sol-remark{margin-bottom:3px}
+@media (min-height:791px) and (max-height:1100px){
+ #xq-bay .co-gnomon .co-zone p{margin-block:6px}
+ #xq-bay .co-gnomon .co-sol-meter,#xq-bay .co-gnomon .co-zone .co-hoist{margin-block:9px}
+}
+@media (max-height:550px) and (orientation:landscape){
+ #xq-bay .co-gnomon .co-zone .co-sol-meter .co-shadow-note{font-size:12px}
+ #xq-bay .co-gnomon .co-rod input{height:28px}
+ #xq-bay .co-gnomon .co-zone .co-gnomon-actions{margin-block:3px}
+ #xq-bay .co-gnomon .co-zone .co-gnomon-actions button{padding-inline:1px;font-size:12px}
+ #xq-bay .co-gnomon .co-zone .co-gnomon-meter b{font-size:12px}
+}
+
+#xq-bay .co-solar .co-site-observe{display:flex;align-items:center;gap:6px;margin:6px 0;justify-content:space-between}
+#xq-bay .co-solar .co-site-observe button{background:#e7eff6;color:#123d56;font-size:clamp(13px,1vw,16px);min-height:36px;min-width:44%;border-radius:12px;padding:0 8px}
+#xq-bay .co-solar .co-site-observe button[aria-pressed=true]{background:#f7ebcf;color:#734309}
+#xq-bay .co-solar .co-site-observe span{font-size:clamp(12px,.96vw,15px);font-variant-numeric:tabular-nums;color:#1b405d}
+#xq-bay .co-solar .co-local-clock[hidden]{display:none!important}
+#xq-bay .co-solar .co-local-clock output{font-variant-numeric:tabular-nums}
+
+/* Keep the footer inside the classroom display at 720p and 1080p.
+   A short phone can still scroll the sheet independently of the globe. */
+@media (min-width:751px) and (min-height:551px) and (max-height:960px){
+ #xq-bay .co-shore.co-solar .co-zone{padding-block:12px}
+ #xq-bay .co-shore.co-solar .co-zone .co-number{position:absolute;top:10px;right:12px;margin:0}
+ #xq-bay .co-shore.co-solar .co-zone .co-number span,#xq-bay .co-shore.co-solar .co-zone>p{display:none}
+ #xq-bay .co-shore.co-solar .co-zone h2{margin:0 0 6px;line-height:34px;font-size:clamp(19px,1.4vw,24px)}
+ #xq-bay .co-shore.co-solar .co-zone .co-next{margin-top:5px;padding-top:3px}
+ #xq-bay .co-shore.co-solar .co-zone .co-next button{min-height:38px}
+ #xq-bay .co-shore.co-solar .co-zone .co-sol-remark{margin-block:4px;line-height:1.46}
+}
+@media (min-width:751px) and (min-height:791px) and (max-height:1120px){
+ #xq-bay .co-shore.co-solar .co-zone>p{margin-block:6px 9px}
+ #xq-bay .co-shore.co-solar .co-sol-meter,#xq-bay .co-shore.co-solar .co-zone .co-hoist{margin-block:8px}
+ #xq-bay .co-shore.co-solar .co-zone .co-dates{margin-block:7px}
+ #xq-bay .co-shore.co-solar .co-daybar{margin-block:6px}
+}
+@media (min-width:751px) and (min-height:551px) and (max-height:835px){
+ #xq-bay .co-shore.co-solar .co-zone .co-hoist{display:flex;align-items:center;gap:7px;padding:1px 9px;margin:4px 0}
+ #xq-bay .co-shore.co-solar .co-zone .co-hoist span{width:auto;flex:none;gap:3px;font-size:13px;white-space:nowrap}
+ #xq-bay .co-shore.co-solar .co-zone .co-hoist output{font-size:14px;min-width:0;padding:1px 5px}
+ #xq-bay .co-shore.co-solar .co-zone .co-hoist input{height:38px;min-width:0}
+}

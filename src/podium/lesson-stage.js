@@ -59,7 +59,7 @@ export function lessonStage(d, course, row, guide, api) {
     const {angle,phase,reading,view,trial}=api.state()
     const lessonPart=book?Math.round(angle*2)+1:0
     return {course:course.id, title:course.title,
-      page:`${course.id}-${view}-${lessonPart}-${api.pairKey?.()||''}`,
+      page:`${course.id}-${view}-${lessonPart}-${api.pairKey?.()||api.pictureKey?.()||''}`,
       caption:api.caption?.()||(book?`第 ${lessonPart} 幕 · ${row[1]}`:`${trial?`${Number(phase.toFixed(3))} s · `:''}${reading}`)}
   }
   function snapshot(){

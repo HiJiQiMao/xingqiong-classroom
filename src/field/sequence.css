@@ -1,0 +1,79 @@
+#lesson12.reader12 .r12-tools [data-story=sequence]{background:#eff5ff;color:#135fdc;white-space:nowrap}
+#lesson12.reader12 dialog.field-sequence{box-sizing:border-box;inset:0;position:fixed;width:min(1240px,95vw);height:auto;max-width:calc(100vw - 16px);max-height:94dvh;padding:clamp(15px,2.8vw,40px);margin:auto;overflow:auto;overscroll-behavior:contain;border:0;background:#fff;color:#142d4b;border-radius:24px;text-align:left;box-shadow:0 24px 120px #0c234c4d}
+#lesson12 .field-sequence::backdrop{background:#07172775;backdrop-filter:blur(10px)}
+#lesson12 .field-sequence :is(.fs-top,.fs-actions,.fs-head){display:flex;gap:12px;align-items:center;justify-content:space-between}
+#lesson12 .field-sequence .fs-top{font-size:clamp(16px,1.5vw,21px);color:#376694;font-weight:600}
+#lesson12.reader12 .field-sequence button{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:46px;padding:0 18px;box-shadow:none;border:none;background:#eff5fb;color:#15487a;border-radius:14px;font:inherit;font-weight:600;transition:box-shadow .15s,background .15s;touch-action:manipulation}
+#lesson12 .field-sequence button:focus-visible{outline:3px solid #0f80ff;outline-offset:4px}
+#lesson12.reader12 .field-sequence [data-seq=close]{width:44px;min-height:44px;border-radius:50%;padding:0}
+#lesson12 .field-sequence h2{margin:0;text-wrap:balance;font-size:clamp(22px,2.5vw,36px);font-weight:660;letter-spacing:-.032em;line-height:1.35}
+#lesson12 .field-sequence .fs-head{padding:12px 0 clamp(16px,2.65vw,36px)}
+#lesson12 .field-sequence .fs-counter{font-size:clamp(16px,1.8vw,26px);color:#0365db;white-space:nowrap}
+#lesson12 .fs-frames{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.35vw,22px)}
+#lesson12.reader12 .field-sequence [data-frame]{display:block;isolation:isolate;position:relative;min-width:0;overflow:hidden;aspect-ratio:1.5;padding:0;border-radius:17px;width:100%;height:auto;min-height:0}
+#lesson12 .field-sequence [data-frame] img{width:100%;height:100%;object-fit:cover;display:block}
+#lesson12 .field-sequence [data-frame] i{position:absolute;display:flex;align-items:center;gap:4px;inset:auto auto 10px 10px;padding:6px 11px;line-height:1.3;border-radius:11px;background:#f7fcffed;box-shadow:0 3px 12px #00122425;color:#15365b;font:inherit;font-size:clamp(14px,1.35vw,19px)}
+#lesson12.reader12 .field-sequence [data-frame].fs-done{opacity:1}
+#lesson12 .field-sequence [data-frame].fs-done i{color:white;background:#048373}
+#lesson12.reader12 .field-sequence [data-frame][aria-pressed=true]{box-shadow:0 0 0 3px white,0 0 0 6px #0672e9}
+#lesson12 .field-sequence .fs-line{color:#0b3155;line-height:1.43;font-size:clamp(18px,2.14vw,31px);font-weight:550;margin:1em 0 0}
+#lesson12 .field-sequence .fs-status{padding:clamp(14px,2.2vw,34px) 0;color:#416282;font-size:clamp(15px,1.46vw,21px);line-height:1.45}
+#lesson12 .field-sequence .fs-actions{justify-content:flex-start;font-size:clamp(16px,1.26vw,19px)}
+#lesson12.reader12 .field-sequence [data-seq=replay]{background:#0766dc;color:#fff}
+#lesson12.reader12 .field-sequence [data-seq=restart]{margin-left:auto}
+#lesson12.reader12 .field-sequence [hidden]{display:none!important}
+@media(max-width:1140px){
+ #lesson12.reader12 .r12-tools [data-story=sequence] span{display:none}
+}
+@media(max-width:680px){
+ #lesson12.reader12 .r12-tools{gap:2px}
+ #lesson12.reader12 .l12-lang-title{min-width:0}
+ #lesson12.reader12 .r12-tools button[data-story]{padding-inline:4px;min-width:29px}
+ #lesson12 .field-sequence .fs-actions{gap:5px;font-size:14px}
+ #lesson12.reader12 .field-sequence .fs-actions button{min-height:40px;padding:0 9px;gap:4px}
+ #lesson12 .field-sequence .fs-actions svg{display:none}
+ #lesson12 .field-sequence .fs-frames{grid-template-columns:1fr;justify-items:center}
+ #lesson12.reader12 .field-sequence [data-frame]{width:min(100%,31dvh);aspect-ratio:1.76;border-radius:12px}
+ #lesson12.reader12 .field-sequence[open]{padding:11px 13px;border-radius:17px}
+ #lesson12.reader12 .field-sequence .fs-head{padding:4px 0 13px}
+ #lesson12.reader12 .field-sequence h2{font-size:19px}
+ #lesson12 .field-sequence [data-frame] i{padding:4px 7px;inset:auto auto 6px 6px}
+ #lesson12 .field-sequence .fs-status{padding:12px 0}
+}
+@media(max-height:480px) and (min-width:652px){
+ #lesson12.reader12 .field-sequence[open]{padding:10px 15px}
+ #lesson12.reader12 .field-sequence .fs-head{padding:0 0 10px}
+ #lesson12 .field-sequence .fs-status{padding:7px 0}
+ #lesson12.reader12 .field-sequence [data-frame]{aspect-ratio:1.92}
+}
+
+#lesson12.reader12 dialog.field-sequence{min-width:0;min-height:0;height:fit-content;width:min(1190px,94vw)}
+#lesson12.reader12 .field-sequence .fs-actions{position:sticky;bottom:0;background:#fff;box-shadow:0 -9px 10px #ffffffed,0 12px #fff;z-index:2}
+#lesson12.reader12 .field-sequence .fs-top{position:sticky;top:0;z-index:2;background:#fff}
+#lesson12.reader12 .field-sequence [data-frame] img{object-fit:contain;background:#e0eaf5}
+#lesson12.reader12 .field-sequence [data-frame]{aspect-ratio:1.73}
+@media(max-height:760px) and (min-width:685px){
+ #lesson12.reader12 .field-sequence[open]{padding:clamp(12px,2vw,24px)}
+ #lesson12.reader12 .field-sequence .fs-head{padding:5px 0 16px}
+ #lesson12.reader12 .field-sequence .fs-status{padding:14px 0}
+}
+@media(max-width:680px) and (max-height:710px){
+ #lesson12.reader12 .field-sequence[open]{max-height:97dvh;width:96vw;padding:8px 10px}
+ #lesson12.reader12 .field-sequence [data-frame]{width:25dvh}
+ #lesson12.reader12 .field-sequence .fs-top{font-size:14px}
+ #lesson12.reader12 .field-sequence [data-seq=close]{min-height:32px;width:32px}
+ #lesson12.reader12 .field-sequence .fs-head{padding:2px 0 6px}
+ #lesson12.reader12 .field-sequence .fs-line{font-size:16px;margin:10px 0 0;line-height:1.3}
+ #lesson12.reader12 .field-sequence .fs-status{padding:8px 0;font-size:14px}
+}
+@media(max-width:1100px) and (min-width:681px){
+ #lesson12.reader12 .field-sequence .fs-head h2{font-size:clamp(18px,2.35vw,24px)}
+}
+@media(max-height:450px) and (min-width:681px){
+ #lesson12.reader12 .field-sequence[open]{max-height:98dvh;padding:6px 12px}
+ #lesson12.reader12 .field-sequence .fs-head{padding:2px 0 8px}
+ #lesson12.reader12 .field-sequence .fs-status{padding:6px 0;font-size:14px}
+ #lesson12.reader12 .field-sequence .fs-line{margin:7px 0 0;font-size:16px}
+ #lesson12.reader12 .field-sequence [data-seq=close]{min-height:32px;width:32px}
+ #lesson12.reader12 .field-sequence .fs-actions button{min-height:37px}
+}

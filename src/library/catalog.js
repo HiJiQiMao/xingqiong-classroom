@@ -1,3 +1,7 @@
+import {visitBay} from '../field/bay/visit.js'
+import {sites} from '../field/bay/course.js'
+import {fieldGallery,showHall} from '../field/gallery.js'
+import {halls,hallByCourse,fieldCover,mediaName} from '../field/courses.js'
 import {bindSearch} from './search.js'
 import {showPractice} from './practice.js'
 import {readDirectory} from './directory.js'
@@ -33,7 +37,9 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
  const history=()=>progressMap(read)
  const originals=courses.map(c=>describe({id:c.id,subject:c.subject,level:learning[c.id][0],book:'',title:c.title,question:c.unit,topic:learning[c.id][1],search:[...learning[c.id],...c.scenes.map(s=>s.name+' '+s.question)].join(' '),legacy:c},models))
  const units=readDirectory().map(x=>{
-  const item=describe(x,models,labTitles.get(x.id))
+  const hall=hallByCourse.get(x.id)
+  const alias=[labTitles.get(x.id),hall&&('实景探索 五馆 '+hall.name+' '+(x.group==='english'?'写实绘本 听故事排图':'动手任务'))].filter(Boolean).join(' ')
+  const item=describe(x,models,alias)
   item.hasCover=!!x.poster
   if(x.poster&&window.OrbitLocal)Object.defineProperty(item,'poster',{enumerable:true,get:()=>window.OrbitLocal.poster[x.id]||x.poster})
   return item
@@ -43,12 +49,30 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
  const ordered=[...new Set([...featured.map(k=>byId.get(k)).filter(Boolean),...originals.slice(0,9),...units,...originals])]
  const pageEl=()=>root.querySelector('.d10-main')
  const q=selector=>root.querySelector(selector)
- const lesson=createLesson({read,save,notify,fav,toggleStar,byId,units,refresh:refreshAfterLesson})
+ const lesson=createLesson({read,save,notify,fav,toggleStar,byId,units,refresh:refreshAfterLesson,
+  stationFor:id=>sites.findIndex(s=>s.id===id),
+  enterStation:(index,seed)=>bay(index,false,seed)
+ })
+ let selectedHall=0,entry=location.hash.startsWith('#field/')?location.hash.slice(7):''
+ const requested=location.hash.startsWith('#bay/')?sites.findIndex(s=>s.id===location.hash.slice(5)):-1
+ let bayEntry=requested>=1?requested:location.hash==='#bay'||(!location.hash&&document.documentElement.hasAttribute('data-bay-intro'))?0:-1
+ function bay(initial,intro=false,seed=null){
+  const explore=intro&&initial===0&&!location.hash&&document.documentElement.getAttribute('data-bay-intro')==='expedition'
+  visitBay({initial:explore?8:initial,explore,seed,browse:!intro&&!initial,launch(id,t,view,fieldMode,time){
+   const c=byId.get(id)
+   if(!c)return
+   if(seed&&sites[initial].id===id){seed.apply(t,time,view);return}
+   launcher=null
+   lesson.open(c,[c],t,{view,fieldMode,time},view==='field')
+  }})
+ }
  let filter=makeFilter(),page=0,layout=read('v12-layout','grid')==='list'?'list':'grid',release,activeSequence=[],deferred=null
  function progress(){const past=read('v2-history',{}),log=history();for(const u of originals){const dates=u.legacy.scenes.map((_,j)=>past?.[u.id+'-'+j]?.date||0);if(Math.max(...dates)>0)log[u.id]={date:Math.max(...dates)}}return log}
  const recent=()=>{const log=history();return units.filter(u=>log[u.id]?.date).sort((a,b)=>log[b.id].date-log[a.id].date)}
  const buttonFor=(id,ref,label,extra='')=>`<button data-hub="${id}" title="${label}" aria-label="${label}" ${extra}>${icon(ref,17)}</button>`
  const poster=c=>{
+  const key=fieldCover(c.id)
+  if(key)return `<img decoding="async" data-cover-id="${mediaName('tile-'+key)}" alt="">`
   if(c.legacy||c.hasCover||window.lessonPosters?.[c.id])return `<img decoding="async" data-cover-id="${c.id}" alt="">`
   return `<canvas width="360" height="208" aria-hidden="true" data-poster="${c.id}"></canvas>`
  }
@@ -66,7 +90,7 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   const activity=!!c.practice&&!!q('.o12-hub')&&(filter.mode==='practice'||(term&&c.keyPractice.includes(term)&&!c.keyTitle.includes(term)))
   const status=log?.[c.id],saved=fav.has(c.id),subtitle=c.legacy?`${c.legacy.scenes.length} 个场景`:c.book
   return `<div role="article" class="o12-card" style="--tone:${palette[c.subject]}" data-unit="${c.id}">
-    <button class="o12-open" data-study="${c.id}" aria-label="进入课程 · ${esc(c.title)}"><span class="o12-art">${poster(c)}<i>${icon(types[c.mode],14)}${modes[c.mode]}</i></span>
+    <button class="o12-open" data-study="${c.id}" aria-label="进入课程 · ${esc(c.title)}"><span class="o12-art">${poster(c)}<i>${icon(types[c.mode],14)}${hallByCourse.has(c.id)?c.mode==='read'?'实景绘本':'实景 · 3D':modes[c.mode]}</i></span>
     <span class="o12-caption"><span class="o12-meta"><em>${c.subject}</em>${esc(c.level.replaceAll(' ',' / '))} · ${esc(subtitle)}</span><strong>${esc(c.title)}</strong>
     <span class="o12-subline">${esc(c.question||c.topic||'')}</span></span>
     ${statusLabel(status)}
@@ -114,6 +138,7 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   const log=history(),picks=frontPicks.map(id=>byId.get(id))
   return `<section class="o12-showcase">
    <div class="o12-paths" role="group" aria-label="按学科探索课程">${groupNames.map(s=>`<button data-browse="${s}" style="--tone:${palette[s]}">${specimen(s)}<span><b>${s}</b><small>${ordered.filter(c=>c.subject===s).length} 门课</small></span></button>`).join('')}</div>
+   ${fieldGallery(byId,selectedHall)}
    <div data-home-continue>${visit}</div>
    ${quick}
    <div class="v11-band"><h2>三维探究</h2><button class="v11-more" data-d10-page="courses">全部 ${ordered.length} 门 ${icon(ChevronRight,17)}</button></div>
@@ -127,10 +152,10 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
  let launcher=null
  function remember(button){
   if(!button)return null
-  const part=['.sq-launches','.v11-recent','.v11-continue','.o12-resume','.o12-featured','.o12-records','.g12-heading','.g12-grid','.o12-grid'].find(s=>button.closest(s))
+  const part=['.field-gallery','.sq-launches','.v11-recent','.v11-continue','.o12-resume','.o12-featured','.o12-records','.g12-heading','.g12-grid','.o12-grid'].find(s=>button.closest(s))
   if(!part)return null
   const box=button.getBoundingClientRect()
-  return {part,id:button.dataset.study||button.dataset.lessonId,y:box.y,inView:box.bottom>pageEl().getBoundingClientRect().top&&box.top<innerHeight}
+  return {part,id:button.dataset.fieldId||button.dataset.study||button.dataset.lessonId,y:box.y,inView:box.bottom>pageEl().getBoundingClientRect().top&&box.top<innerHeight}
  }
  function refreshAfterLesson(id){const scroll=pageEl()?.scrollTop||0
   if(gallery.live)gallery.mount()
@@ -159,7 +184,7 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
    q('.o12-featured').innerHTML=frontPicks.map(id=>tile(byId.get(id),log)).join('')
    release=artwork(q('.o12-showcase'))
   }
-  const trigger=launcher&&q(`${launcher.part} [${launcher.part==='.sq-launches'?'data-lesson-id':'data-study'}="${launcher.id}"]`)
+  const trigger=launcher&&q(`${launcher.part} [${launcher.part==='.field-gallery'?'data-field-id':launcher.part==='.sq-launches'?'data-lesson-id':'data-study'}="${launcher.id}"]`)
   const focus=trigger||q(`[data-study="${id}"]`)||q('[data-o12-search]')||q('[data-apparatus]')
   if(pageEl()){
    pageEl().scrollTop=scroll
@@ -173,11 +198,29 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   if(!c.group){const z=c.legacy.scenes.findIndex(x=>filter.query.trim()&&x.name.includes(filter.query.trim()));return launchCourse(c.id,Math.max(0,z))}
   if(gallery.live){gallery.stop(true);return lesson.open(c,gallery.sequence(c),preview?gallery.previewValue(id):undefined)}
   const batch=q('.o12-hub')&&activeSequence.some(x=>x.id===id)?activeSequence:units.filter(x=>x.subject===c.subject)
-  return lesson.open(c,batch)
+  const hall=hallByCourse.get(id)
+  const enter=!!(q('.o12-hub')&&hall&&(/实景|五馆|动手任务|写实绘本/.test(filter.query)||filter.query.includes(hall.name)))
+  return lesson.open(c,batch,undefined,null,enter)
  }
  function browse(attrs={},focus=false){deferred={...makeFilter(),...attrs};navigate('courses',deferred.saved);if(focus)q('[data-o12-search]')?.focus()}
  function find(){if(q('.o12-hub')){q('[data-o12-search]').focus();q('[data-o12-search]').select();pageEl().scrollTop=0}else browse({},true)}
  function click(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset
+  if(d.bay!=null)return bay(0)
+  if(d.fieldExplore!=null){
+   const section=q('.field-gallery')
+   section?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   section?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+   return
+  }
+  if(d.hall!=null&&halls[+d.hall]){
+   selectedHall=Number(d.hall);showHall(root,byId,selectedHall);return
+  }
+  if(d.fieldId){
+   const c=byId.get(d.fieldId),series=halls[selectedHall].ids.map(id=>byId.get(id))
+   if(!c||!series.includes(c))return
+   launcher=remember(b)
+   return lesson.open(c,series,undefined,null,true)
+  }
   if(d.practiceId&&byId.get(d.practiceId)?.practice)return showPractice(byId.get(d.practiceId),'返回目录')
   if(d.hub==='practice')return showPractice(null,q('.o12-hub')?'返回目录':'返回桌面')
   if(d.browse)return browse({subject:d.browse})
@@ -196,7 +239,27 @@ export function library({root,stations,courses,learning,cover,read,save,fav,togg
   if(root.hidden||e.isComposing||document.querySelector('dialog[open]')||e.defaultPrevented)return
   if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.getElementById('sq-edge'))||(e.key==='/'&&!e.target.closest('input,select,textarea,[contenteditable]'))){e.preventDefault();e.stopPropagation();find()}
  },true)
- function mount(){if(gallery.live)gallery.mount();else if(q('.o12-hub')){books();show()}else if(q('.o12-showcase'))release=artwork(q('.o12-showcase'))}
+ function mount(){
+  if(gallery.live)gallery.mount()
+  else if(q('.o12-hub')){books();show()}
+  else if(q('.o12-showcase')){
+   release=artwork(q('.o12-showcase'))
+   if(bayEntry>=0){
+    const initial=bayEntry;bayEntry=-1
+    requestAnimationFrame(()=>{
+     if(q('.field-gallery')&&!root.hidden&&!document.querySelector('dialog[open]'))bay(initial,true)
+    })
+   }
+   const id=entry,hall=hallByCourse.get(id)
+   entry=''
+   if(hall)requestAnimationFrame(()=>{
+    if(!q('.field-gallery')||root.hidden||document.querySelector('dialog[open]'))return
+    selectedHall=halls.indexOf(hall);showHall(root,byId,selectedHall)
+    q('.field-gallery').scrollIntoView({block:'center',behavior:'instant'})
+    q(`[data-field-id="${id}"]`)?.click()
+   })
+  }
+ }
  function quick(item,mode,button){launcher=remember(button);return lesson.quick(item,mode)}
  return {catalog,gallery,lesson,poster,quick,stopLesson:()=>lesson.close(false),featureBlock,recordsBlock,mount,find,open,byId,browse,close:()=>{launcher=null;cancelSearch();gallery.stop();release?.();release=null;lesson.close(false)},get count(){return units.length}}
 }

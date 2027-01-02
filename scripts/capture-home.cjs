@@ -17,7 +17,7 @@ async function render(){
       return original.apply(this,arguments)
     }
   })
-  await page.goto(pathToFileURL(path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')).href)
+  await page.goto(pathToFileURL(path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')).href)
   await page.locator('.v11-view canvas').waitFor()
   await page.locator('.sq-standby').waitFor({state:'detached'})
   await page.locator('.v11-view').evaluate(el=>{el.style.cssText='width:935px!important;height:580px!important;top:0!important;left:0!important'})

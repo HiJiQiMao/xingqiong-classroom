@@ -1,3 +1,5 @@
+import {fieldFor} from '../field/courses.js'
+import {fieldStage} from '../field/stage.js'
 import {teachingSource,teachingChanged,requestAssistant} from '../podium/source.js'
 import {predictionFor} from '../podium/prediction.js'
 import {englishSpeech} from './english-speech.js'
@@ -60,10 +62,11 @@ function highlight(text,word){
  const i=text.toLowerCase().indexOf(word.toLowerCase())
  return i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+word.length))+'</mark>'+esc(text.slice(i+word.length))
 }
-export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh}){
+export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh,stationFor,enterStation}){
  const d=document.createElement('dialog');d.id='lesson12';d.setAttribute('aria-labelledby','l12-title');document.body.append(d)
  const q=s=>d.querySelector(s),all=s=>Array.from(d.querySelectorAll(s))
   let course,row,group,series=[],record,ctx,frame=0,playing=false,last=0,phase=0,angle=0,dir=1,view,tab=0,nonce=0,reading='',timer=0,pending=0,observer,ref=null,compare=false,renderer=null,glFail=false,translation=false,voiceSlow=false,showLabel=true,stepIndex=-1,activeWord=false
+ let fieldSeries=false,fieldIndex=0,fieldProgress
  let podium=null,pair=null,reveal=false,section=null,guide=null
  let chapter=null,controls=null,stops=[],sample=null,trial=null,clock=null
  let macro=false,gauge=null,reader=null,station=null,showPanel=false,speed=1,proof=null,tween=0,finishShape=null,wiring=null
@@ -118,8 +121,8 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    if(notice)notice.hidden=true
   }
  }
- function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null){
-  const part=selectIndex(angle),clips=group.art?.pages?.[part]?.audio
+ function speak(txt=piecesFor(row)?.[selectIndex(angle)]?.[0],source=null,part=selectIndex(angle)){
+  const clips=group.art?.pages?.[part]?.audio
   const cues=txt&&txt===piecesFor(row)?.[part]?.[0]?sentences(txt):[txt]
   voice.speak(txt,voiceSlow?.72:.93,source,cues.map(key=>clips?.[key]))
  }
@@ -154,7 +157,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   button.setAttribute('aria-pressed','true');button.innerHTML=glyph(StopCircle,16)+'停止'
   if(course.index===3&&angle===0)inform('铃锤仍在振动，理想真空中没有空气传声。')
  }
- function tidy(){guide?.dispose(false);guide=null;section?.dispose();section=null;pair?.dispose(false);pair=null;reveal=false;podium?.dispose();podium=null;trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
+ function tidy(){guide?.dispose(false);guide=null;section?.dispose();section=null;pair?.dispose(false);pair=null;reveal=false;podium?.dispose();podium=null;trial=clock=chapter=null;stopSample();loupe?.close(false);loupe=null;promptBox=null;controls=null;stops=[];station=null;macro=false;gauge=null;reader?.dispose();reader=null;wiring?.dispose();wiring=null;finishShape=null;cancelAnimationFrame(tween);tween=0;proof=null;cancelAnimationFrame(frame);frame=0;playing=false;stopSpeech();observer?.disconnect();observer=null;renderer?.dispose();renderer=null;clearTimeout(pending);clearTimeout(timer);ctx=null;ref=null;compare=false;phase=0;last=0;dir=1;stepIndex=-1;showLabel=true}
  function close(refreshPage=true){if(!d.open)return;const id=course?.id;nonce++;update();tidy();d.close();d.replaceChildren();if(refreshPage&&id)refresh(id);course=row=group=record=null}
  // Chromium can make the second native cancel event non-cancelable. Consume
  // keyboard Escape once, even after a disabled control has lost focus to body.
@@ -168,10 +171,14 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  })
  window.addEventListener('pagehide',()=>{stopSpeech();stopSample();update()})
  document.addEventListener('visibilitychange',()=>{if(!d.open)return;if(document.hidden){stopSpeech();pair?.stop();pause();update()}else{last=0;draw()}})
- async function open(item,list=[item],previewValue,step=null){
+ async function open(item,list=[item],previewValue,step=null,fromField=false){
   const token=++nonce;station=null;speed=1;showPanel=false
   if(d.open){update();tidy()}
   course=item;series=list;record=null;row=null;group=null;tab=0;translation=false;activeWord=false;view=models[item.id]&&step?.view!=='flat'?'3d':'flat';glFail=false;reading=''
+  fieldSeries=fromField;fieldIndex=step?.fieldMode??0
+  // Share plain observations across views, never a previous scene or lesson.
+  fieldProgress={evidence:[],saved:false,expanded:false}
+  if(fieldFor(item.id)&&(fromField||step?.view==='field'))view='field'
   d.style.setProperty('--tint',palette[item.subject]);d.className='';d.dataset.mode=item.mode;d.dataset.group=item.group
   d.innerHTML=`<div class="l12-wait"><strong id="l12-title">${esc(item.title)}</strong><p role="status">正在打开${item.mode==='space'?'实验室':item.subject+'课堂'}…</p>${tool('close',ArrowLeft,'返回',true)}</div>`
   if(!d.open)d.showModal()
@@ -179,6 +186,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    const loaded=await loadGroup(item.group,item.index)
    if(token!==nonce||!d.open)return
    group=loaded;chapter=chapterFor(item)
+   if(step?.picture==='illustration'&&group.art?.illustrations)group.art.pages=group.art.illustrations.slice()
    if(['plot','story'].includes(item.mode)&&item.group!=='math')d.classList.add('l12-study')
    row=group.rows[item.index]
    record=restoreRecord(progressMap(read)[item.id])
@@ -197,7 +205,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    if(step?.meterRange&&gauge)gauge.setRange(step.meterRange)
    if(step)podium.focus(true,false)
    startStage(true);renderPanel()
-   if(step?.camera)renderer?.setCamera(step.camera)
+   if(step?.camera&&view==='3d')renderer?.setCamera(step.camera)
    if(step?.labels===false)showLabel=false
    if(!showLabel)q('[data-act=labels]').innerHTML=glyph(EyeOff)
    renderer?.resize();sync()
@@ -220,9 +228,11 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   ${lang?languageControls():story?stepsControl():variableControls()}</section>
   <aside class="l12-aside"><div role="navigation" class="l12-tabs" aria-label="学习环节">${labels().map((name,j)=>`<button data-tab="${j}" aria-pressed="false">${name}${j===2?'<i></i>':''}</button>`).join('')}</div><div class="l12-scroll" tabindex="0"></div><div role="group" class="l12-footer"></div></aside></div><div class="l12-notice" role="status" hidden></div>`
   if(lang)prepareSpeech()
-  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,speak,stopSpeech,()=>translation)
+  if(lang&&group.art?.pages)reader=pictureBook(d,row,group.art.pages,record,update,speak,stopSpeech,()=>translation,group.art)
   if(rig){
    station=bench(d,course,row,labels(),setValue,chapter.guide)
+   if(fieldFor(course.id))q('.l12-switch').insertAdjacentHTML('afterbegin',`<button data-act="field" title="实景探索">${glyph(Picture,16)}实景</button>`)
+   if(stationFor?.(course.id)>0)q('.l12-switch').insertAdjacentHTML('beforeend','<button type="button" data-act="expedition" title="带着当前参数进入三维科考站">科考站</button>')
    if(trial)clock=experimentClock(d,seek)
    if(['physics-3','physics-4'].includes(course.id))q('.l12-kind').insertAdjacentHTML('beforeend',`<button class="mg-inspect" data-act="listen" aria-pressed="false" title="试听当前条件下的模拟声音，约两秒">${glyph(Volume2,16)}试听</button>`)
    if(course.id==='physics-43')q('.l12-kind').insertAdjacentHTML('beforeend',`<button class="mg-inspect" data-act="reverse" title="切换正负，保留电荷量的绝对值">${glyph(RotateCcw,16)}切换正负</button>`)
@@ -250,7 +260,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   ctx=q('.l12-canvas').getContext('2d',{alpha:false});dragHint=bindCanvas(ctx.canvas,course,()=>angle,setValue,group.draw.surface?.(course.index))
   podium=lessonStage(d,course,row,chapter.guide,{
    state:()=>({angle,phase,trial,view,playing,reading}),play:toggle,set:setValue,seek,draw,
-   resize:()=>renderer?.resize(),pairKey:()=>wiring?'wiring':section?'section':pair?'live':compare?'still':'',
+   resize:()=>renderer?.resize(),pictureKey:()=>reader?.picture==='photo'?'photo':'',pairKey:()=>view==='field'?'field-'+fieldIndex+(compare?'-still':''):wiring?'wiring':section?'section':pair?'live':compare?'still':'',
    decorate:(g,area)=>{pair?.decorate(g,area);wiring?.decorate(g,area)},caption:()=>wiring?.caption()||section?.label()||pair?.caption(),
    prepare:()=>{pair?.stop();pause();stopSpeech();loupe?.close(false)},
    diagram:g=>drawFrame(g,course,group,angle,phase,false,tab===0&&proof?proof.step:4),
@@ -260,19 +270,51 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   <div class="l12-track">${tool('play',Play,'自动演示')}<div class="l12-axis"><input type="range" aria-label="${esc(row[8])}" min="0" max="1000" step="any" value="${Math.round(1000*angle)}"><div><button data-value="0">${esc(row[9])}</button>${increment(course)===1||course.id==='physics-45'?'<span aria-hidden="true"></span>':`<button data-value="0.5">${course.id==='physics-44'?'通路':esc(measure(course,row,.5))}</button>`}<button data-value="1">${esc(row[10])}</button></div></div>${tool('reset',RotateCcw,'重置参数')}</div></div>`}
  function stepsControl(){const labels=row.slice(12).filter(v=>typeof v==='string').map(s=>s.split('~')[0]);return `<div class="l12-control"><div class="l12-range-title"><b>${esc(row[8])}</b>${tool('record',BookmarkPlus,'记下观察',true)}</div><div class="l12-parts">${labels.map((title,j)=>`<button data-value="${j/(labels.length-1)}"><i>${j+1}</i>${esc(title)}</button>`).join('')}</div></div>`}
  function languageControls(){return `<div class="l12-control l12-reading"><div class="l12-parts">${['开篇','发展','结尾'].map((name,j)=>`<button data-value="${j/2}"><i>0${j+1}</i>${name}</button>`).join('')}</div><div class="l12-voice">${tool('speak',Volume2,'听本段',true)}<button data-act="slow" aria-pressed="${voiceSlow}">慢速</button>${tool('translate',Languages,'译文',true,'aria-pressed="false"')}</div></div>`}
+ function changeView(next){
+  if(view===next)return
+  const leaving=view==='field'
+  if(leaving||next==='field'){
+   if(pair)endPair()
+   if(guide)endGuide(false)
+   if(section)endSection()
+   if(reveal)seeThrough(false)
+   if(tween)pause()
+   if(next==='field')podium.changeDiagram(false)
+   podium.board.close(false);renderer?.dispose();renderer=null
+  }
+  view=next;startStage();teachingChanged(d)
+ }
  function startStage(initial=false){
   const model=q('.l12-model'),flat=q('.l12-canvas'),isModel=view==='3d'
-  model.hidden=!isModel;flat.hidden=isModel
+  const live=view==='field',spec=fieldFor(course.id)
+  model.hidden=!isModel&&!live;flat.hidden=isModel||live
+  d.classList.toggle('field-active',live)
+  if(live&&!renderer){
+   const key=nonce
+   renderer=fieldStage(model,course,group.art,fieldIndex,{
+    set:setValue,draw,play:toggle,pause,playing:()=>playing,progress:fieldProgress,
+    save:samples=>{
+     for(const sample of samples)record.samples=takeReading(record.samples,sample.value,sample.reading,sample.caption,null,sample.time)
+     update();if(showPanel)renderPanel(true)
+    },
+    select:i=>{fieldIndex=i;podium.board.sync();teachingChanged(d)},
+    fallback:message=>{
+     if(key!==nonce||!d.open||view!=='field')return
+     changeView('flat');inform(message)
+    }
+   })
+  }
   if(isModel&&!renderer){
    try{renderer=createModelView(model,models[course.id],course,()=>{if(view==='3d'&&d.open)draw()},()=>{
     wiring?.dispose();wiring=null;glFail=true;renderer=null;reveal=false;view='flat';gauge?.interrupt();if(macro)inspectDetail(false);startStage();inform('三维显示已中断，已切换到同步图解。')
    },v=>pair?pair.adjust(0,v):setValue(v),group.art)}
    catch(e){console.warn('3D unavailable',e);glFail=true;view='flat';model.hidden=true;flat.hidden=false;inform('当前设备无法使用 WebGL，已显示互动图解。')}
   }
-  const active=view==='3d';lastFlat=-1;q('.l12-view').dataset.view=view;q('.l12-model-tools').hidden=!active
-  if(loupe){if(active)loupe.close(false);q('[data-act=loupe]').hidden=active}
+  const active=view==='3d';lastFlat=-1;q('.l12-view').dataset.view=view;q('.l12-model-tools').hidden=!active&&!live
+  if(loupe){if(active||live)loupe.close(false);q('[data-act=loupe]').hidden=active||live}
   const hint=q('.l12-touch');hint.hidden=!active&&!dragHint;hint.innerHTML=active?glyph(Rotate3D,15)+esc(renderer?.hint?renderer.hint+' · 拖空白处旋转':'拖动旋转 · 滚轮或双指缩放'):dragHint?glyph(PenTool,15)+esc(dragHint):''
-  if(q('[data-act=space]')){q('[data-act=space]').disabled=glFail;q('[data-act=space]').setAttribute('aria-pressed',String(active));q('[data-act=flat]').setAttribute('aria-pressed',String(!active))}
+  if(spec){q('[data-act=field]').setAttribute('aria-pressed',String(live));if(live){hint.hidden=false;hint.innerHTML=glyph(PenTool,15)+esc(spec.hint)}}
+  if(q('[data-act=space]')){q('[data-act=space]').disabled=glFail;q('[data-act=space]').setAttribute('aria-pressed',String(active));q('[data-act=flat]').setAttribute('aria-pressed',String(view==='flat'))}
   const variant=renderer?.variant
   if(variant&&!q('[data-act=transformModel]')){
    if(variant.stepValue&&proof)variant.value=variant.stepValue(proof.step)
@@ -287,7 +329,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   pair?.mode();guide?.point()
   if(!observer){
    observer=new ResizeObserver(()=>{
-    if(view==='3d'&&renderer&&!renderer.resize())return
+    if(view!=='flat'&&renderer&&!renderer.resize())return
     loupe?.refresh(true);draw()
    })
    observer.observe(q('.l12-live'))
@@ -299,7 +341,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   if(!ctx||!d.open||!row)return
   if(section){section.draw();podium?.update();return}
   const preview=pair?.before(),value=preview?.t??angle,now=preview?.time??phase
-  if(view==='3d'&&renderer){
+  if(view!=='flat'&&renderer){
     if(gauge?.range)renderer.setRange(gauge.range)
     const output=renderer.update(value,now,showLabel)
     if(output)reading=output
@@ -327,7 +369,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   cancelAnimationFrame(tween);tween=0
   if(finishShape){const done=finishShape;finishShape=null;done()}
  }
- function pause(){podium?.playback(false);stopSample();cancelMove();playing=false;last=0;cancelAnimationFrame(frame);frame=0;const b=q('[data-act=play]');if(b&&b.getAttribute('aria-pressed')==='true'){b.innerHTML=glyph(Play);b.title='自动演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false')}}
+ function pause(){if(view==='field')renderer?.pause();podium?.playback(false);stopSample();cancelMove();playing=false;last=0;cancelAnimationFrame(frame);frame=0;const b=q('[data-act=play]');if(b&&b.getAttribute('aria-pressed')==='true'){b.innerHTML=glyph(Play);b.title='自动演示';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false')}}
  function tick(now){if(!d.open||!playing)return;frame=requestAnimationFrame(tick);if(last&&now-last<30)return
   const dt=last?Math.min(.1,(now-last)/1000)*speed:0;last=now;phase+=dt
   if(trial){
@@ -378,6 +420,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   const last=pair;pair=null;lastFlat=-1;last.dispose();renderer?.resize();sync();teachingChanged(d)
  }
  function startPair(preset){
+  if(view==='field')changeView(glFail?'flat':'3d')
   if(guide)endGuide(false)
   if(pair||!station||gauge?.exam)return
   gauge?.closeSteps();if(gauge?.detail)gauge.click(q('[data-gauge=lens]'))
@@ -399,6 +442,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  }
  function startGuide(index=0){
   if(guide||!guidance(course.id,index))return
+  if(view==='field')changeView(glFail?'flat':'3d')
   prepareTeaching();podium.focus(true);d.classList.remove('pd-precision')
   if(!showLabel)actions.labels()
   guide=investigation(d,course,{
@@ -414,6 +458,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  }
  function startSection(initial){
   if(section||!hasSection(course.id))return
+  if(view==='field')changeView(glFail?'flat':'3d')
   prepareTeaching();podium.focus(true);d.classList.remove('pd-precision')
   try{
    section=sections(d,course,{model:()=>renderer,state:()=>({angle,view,labels:showLabel}),close:endSection},initial)
@@ -428,8 +473,9 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   podium.board.sync();renderer?.resize();sync();q('[data-podium=section]')?.focus({preventScroll:true});teachingChanged(d)
  }
  function focusMode(){gauge?.closeSteps();if(guide)endGuide();if(section)endSection();if(pair)return endPair();podium?.focus()}
- function capture(crop=false){draw();return view==='3d'&&renderer?renderer.snapshot(crop):q('.l12-canvas').toDataURL('image/png')}
+ function capture(crop=false){draw();return view!=='flat'&&renderer?renderer.snapshot(crop):q('.l12-canvas').toDataURL('image/png')}
  function freeze(){
+  if(!compare&&view==='field'&&!renderer?.ready){inform('实景准备中，稍后再定格。');return}
   loupe?.close(false);pause();clearTimeout(timer);q('.l12-notice').hidden=true
   const before=q('.l12-before'),image=before.querySelector('img'),cap=before.querySelector('figcaption'),live=q('.l12-live'),readout=q('.l12-readout')
   compare=!compare;podium?.board.sync();before.hidden=!compare;q('.l12-view').classList.toggle('paired',compare);gauge?.pair(compare)
@@ -439,7 +485,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
    if(station){const second=document.createElement('div');second.className='w12-second';live.before(second);second.append(live,readout)}
    cap.textContent='A  ·  '+(trial?seconds(phase)+' · ':'')+reading
    renderer?.resize();draw()
-   ref={url:view==='3d'&&renderer?renderer.snapshot(false,true):capture(),reading};image.src=ref.url
+   ref={url:view!=='flat'&&renderer?renderer.snapshot(false,true):capture(),reading};image.src=ref.url
    if(!station)inform('已定格 A，调节参数比较变化。')
   }else{
    if(station){const second=q('.w12-second');second.before(live);q('.l12-summary').prepend(readout);second.remove()}
@@ -505,9 +551,9 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
  function changeTab(v){if(tween)pause();showPanel=true;tab=v;renderPanel();sync()}
  function answer(chosen){if(record.chosen!=null)return;record.order=orderFor(course.id,record.attempts);record.chosen=chosen;record.correct=chosen===0;record.attempts+=1;record.checkedAt=Date.now();update();renderPanel(true);sync();q('.l12-solution')?.scrollIntoView({block:'nearest'})}
  function take(){pause();draw();const caption=introCue(course,row,angle)+(trial?' · '+seconds(phase):'');record.samples=takeReading(record.samples,angle,reading,caption,gauge?.range,trial?phase:undefined);update();if(tab!==3)tab=0;showPanel=false;renderPanel(true);if(!station)inform('已保存观察，可在笔记里回看。')}
- function exportNotes(){const lines=[course.title,`${course.subject} · ${course.book}`,row[1],'',...(record.circuits?['已完成接线练习 · '+Object.keys(record.circuits).join('、')]:[]),...(record.measurement?[`读数练习完成 ${record.measurement.total} 题，独立一次答对 ${record.measurement.first} 题`,record.measurement.last]:[]),record.note||'尚未记录文字笔记','',...wordLog(),...record.samples.map((x,j)=>`${j+1}. ${x.caption??''}　${x.reading}`)];downloadText(lines.join('\n'),course.title+'-观察笔记.txt','text/plain;charset=utf-8')}
+ function exportNotes(){const lines=[course.title,`${course.subject} · ${course.book}`,row[1],'',...(record.circuits?['已完成接线练习 · '+Object.keys(record.circuits).join('、')]:[]),...(record.measurement?[`读数练习完成 ${record.measurement.total} 题，独立一次答对 ${record.measurement.first} 题`,record.measurement.last]:[]),record.note||'尚未记录文字笔记','',...(course.mode==='read'&&record.sequenceDone===true?['已完成三幕听故事排图']:[]),...wordLog(),...record.samples.map((x,j)=>`${j+1}. ${x.caption??''}　${x.reading}`)];downloadText(lines.join('\n'),course.title+'-观察笔记.txt','text/plain;charset=utf-8')}
  function image(){try{const a=document.createElement('a');a.href=capture();a.download=course.title+'-课堂画面.png';a.click()}catch{inform('此设备无法保存画面，可以使用系统截屏。')}}
- function jump(delta){const next=series[series.indexOf(course)+delta];if(next)open(next,series)}
+ function jump(delta){const next=series[series.indexOf(course)+delta];if(next)open(next,series,undefined,null,fieldSeries)}
  function changeReason(k){
   if(!proof)return
   pause();proof.select(k);renderPanel();sync();update();showBoard()
@@ -559,7 +605,20 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   macro=on;renderer?.setLens(on);d.classList.toggle('mg-detail',on)
   const btn=q('[data-act=macro]');btn.innerHTML=on?glyph(Box,16)+'完整装置':glyph(Scan,16)+(course.id==='physics-79'?'曲线特写':'触点特写');btn.setAttribute('aria-pressed',String(on));renderer?.resize();draw()
  }
- const actions={listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),space:()=>{view='3d';startStage()},flat:()=>{if(tween)pause();view='flat';startStage()},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;reader?.follow.translated(translation);q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>voice.active?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(voice.active)speak(voice.active.text,voice.active.source)}}
+ function expedition(){
+  const index=stationFor(course.id),key=nonce
+  if(index<1)return
+  suspend()
+  podium.board.close(false)
+  loupe?.close(false)
+  enterStation(index,{t:angle,phase,apply(t,time,next){
+   if(key!==nonce||!d.open)return
+   if(next==='flat')changeView('flat')
+   setValue(t,time)
+   q('[data-act=expedition]')?.focus({preventScroll:true})
+  }})
+ }
+ const actions={expedition,listen,transformModel,loupe:()=>{pause();loupe?.toggle()},practice:()=>{if(!course.practice)return;pause();stopSpeech();update();showPractice(course,'返回主课')},reverse:()=>setValue(1-angle),macro:()=>inspectDetail(!macro),wire:startExercise,nextReason:()=>changeReason(proof.step+1),prevReason:()=>changeReason(proof.step-1),showMove,ledger:()=>{changeTab(3);const el=q('.l12-scroll');el.scrollTop=el.scrollHeight},hidePanel:()=>{showPanel=false;renderPanel(true)},earlier:()=>setValue(angle-increment(course)),later:()=>setValue(angle+increment(course)),rate:()=>{speed=({1:.5,.5:.25,.25:2,2:1})[speed];q('[data-act=rate]').textContent=speed+'×'},close:()=>close(),reload:()=>open(course,series,undefined,null,fieldSeries),fav:()=>{toggleStar(course.id);q('[data-act=fav]').setAttribute('aria-pressed',String(fav.has(course.id)));inform(fav.has(course.id)?'已加入收藏':'已取消收藏')},image,focus:focusMode,prev:()=>jump(-1),next:()=>jump(1),field:()=>changeView('field'),space:()=>changeView('3d'),flat:()=>{if(tween)pause();changeView('flat')},'zoom-in':()=>renderer?.zoom(1.17),'zoom-out':()=>renderer?.zoom(1/1.17),home:()=>renderer?.reset(),labels:()=>{showLabel=!showLabel;q('[data-act=labels]').innerHTML=glyph(showLabel?Eye:EyeOff);draw()},compare:freeze,play:toggle,reset:()=>setValue(initialFor(course),0),record:take,ask:()=>changeTab(0),explain:()=>changeTab(1),quiz:()=>changeTab(2),export:exportNotes,retry:()=>{delete record.chosen;delete record.order;update();changeTab(2)},advance:()=>setValue(angle+.5),translate:()=>{translation=!translation;reader?.follow.translated(translation);q('[data-act=translate]').setAttribute('aria-pressed',String(translation));changeTab(0)},gloss:()=>{activeWord=!activeWord;renderPanel(true)},speak:()=>voice.active?stopSpeech():speak(),slow:()=>{voiceSlow=!voiceSlow;q('[data-act=slow]').setAttribute('aria-pressed',String(voiceSlow));if(voice.active)speak(voice.active.text,voice.active.source)}}
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset
   if(x.podium==='poe')gauge?.closeSteps()
   if(guide?.click(b))return
@@ -572,11 +631,12 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   if(x.podium==='reveal'||x.podium==='pair-reveal')return seeThrough(!reveal)
   if(x.podium==='locate'){
    if(!showLabel)actions.labels()
-   const label=renderer?.nextTag();if(label)inform('标注 · '+label);return
+   const label=renderer?.nextTag?.();if(label)inform('标注 · '+label);return
   }
   if(wiring&&(x.tab!=null||['flat','space','record','play','compare'].includes(x.act)))stopExercise()
   if(macro&&['flat','home'].includes(x.act))inspectDetail(false)
   if(gauge?.click(b)||reader?.click(b)||podium?.click(b))return
+  if(reader&&x.story==='photo'){podium.board.close(false);draw();podium.board.sync();teachingChanged(d);return}
   if(x.jog!=null)return setValue(angle+Number(x.jog)*increment(course));if(x.reason!=null)return changeReason(+x.reason);if(x.act)return actions[x.act]?.();if(x.align){if(view!=='3d')actions.space();if(x.align==='home')renderer?.reset();else renderer?.align(x.align);return}if(x.stop!=null){setValue(+x.stop);if(window.innerWidth<=900&&q('.l12-playground').getBoundingClientRect().bottom<100)q('.l12-stage-tools').scrollIntoView({block:'start'});return}if(x.tab!=null)return station&&showPanel&&+x.tab===tab?actions.hidePanel():changeTab(+x.tab);if(x.value!=null)return setValue(+x.value);if(x.answer!=null)return answer(+x.answer)
   if(x.recall!=null){gauge?.setRange(record.samples[+x.recall].span||10);setValue(record.samples[+x.recall].value,record.samples[+x.recall].time??0);if(station)actions.hidePanel();return}if(x.drop!=null){record.samples.splice(+x.drop,1);update();renderPanel(true)}
  })
@@ -630,6 +690,7 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   if(wiring)return {title:course.title,pause:suspend}
   const token=nonce
   const step={kind:'lesson',id:course.id,value:angle,view,label:measure(course,row,angle),...(trial?{time:phase}:{}),...(reveal?{reveal:true}:{})}
+  if(view==='field'){step.fieldMode=fieldIndex;if(!showLabel)step.labels=false}
   if(renderer&&view==='3d'&&!guide&&!section&&!gauge?.detail){step.camera=renderer.cameraPose;if(!showLabel)step.labels=false}
   if(gauge?.range)step.meterRange=gauge.range
   if(pair){
@@ -642,13 +703,14 @@ export function createLesson({read,save,notify,fav,toggleStar,byId,units,refresh
   if(gauge?.steps)step.showMethod=true
   if(guide){step.guideIndex=guide.index;step.label=guide.label}
   if(reader?.follow.mode)step.readingMode=reader.follow.mode
+  if(reader?.picture)step.picture=reader.picture
   if(section){
    const saved=section
    return {title:section.name,question:section.question,step:{...step,label:section.label(),slice:section.slice},pause:suspend,prepare:prepareTeaching,observe:section.demonstrate,
     valid:()=>token===nonce&&d.open&&section===saved,runLabel:view==='3d'?'运行 3D 截面验证':'运行截面验证'}
   }
   return {title:course.title,question:predictionFor(course.id,row),step,pause:suspend,prepare:prepareTeaching,observe:demonstrate,
-   valid:()=>token===nonce&&d.open,runLabel:view==='3d'?'运行 3D 实验验证':course.mode==='read'?'回看绘本验证':'运行演示验证'}
+   valid:()=>token===nonce&&d.open,runLabel:view==='field'?'运行实景验证':view==='3d'?'运行 3D 实验验证':course.mode==='read'?'回看绘本验证':'运行演示验证'}
  }
  teachingSource(d,source)
  async function present(item,step){

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright')
 const {strict:assert}=require('node:assert')
 const path=require('node:path'), fs=require('node:fs'), {pathToFileURL}=require('node:url')
-const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 2.0.html')
+const file=path.resolve(process.env.ORBIT_INTEGRATED_FILE||'dist/星穹课堂 3.0.html')
 const output='test-results/reader-voice'
 async function run(){
  fs.mkdirSync(output,{recursive:true})

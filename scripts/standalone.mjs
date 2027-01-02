@@ -19,7 +19,7 @@ const practice=payload('practice','window.OrbitPracticePage=')
 // asset table. These are only the images referenced by the desktop itself or
 // by a returning teacher's recent classic lessons. No asset is stored twice.
 const front=['<template id="orbit-front">']
-const immediate=/^(?:mark\.svg$|skydawn\.webp$|earth-standby\.webp$|daylab\.webp$|exhibit-|classic-|v11-|[a-z]+-\d+\.webp$)/
+const immediate=/^(?:mark\.svg$|skydawn\.webp$|earth-standby\.webp$|daylab\.webp$|field-tile-|exhibit-|classic-|v11-|[a-z]+-\d+\.webp$)/
 const blocks=['<template id="orbit-embedded">']
 function add(table,key,value){
   if(!/^[\w.-]+$/.test(key)||!value||/<\/script/i.test(value))throw Error('非法资源 '+key)
@@ -46,6 +46,6 @@ html=html.replace(/<script src="\.\/([^"]+)"[^>]*><\/script>/g,(_,name)=>{
 })
 if(Object.keys(scripts).length||!html.includes('id="orbit-pdf"')||!html.includes('id="orbit-player"'))
   throw Error('离线资源不完整')
-const output=join(root,'星穹课堂 2.0.html')
+const output=join(root,'星穹课堂 3.0.html')
 writeFileSync(output,html)
 console.log(output,rows.length+' 课',rows.filter(c=>c.poster).length+' 张封面',(Buffer.byteLength(html)/1048576).toFixed(1)+' MiB')

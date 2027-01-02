@@ -1,8 +1,17 @@
 # 星穹课堂更新说明
 
+## 3.0 · 科考站动态版 · 2027 年 1 月 2 日
+
+[离线单文件](https://github.com/HiJiQiMao/xingqiong-classroom/raw/refs/tags/v3.0.0/星穹课堂%203.0.html)　·　[科考站操作说明](docs/bay.md)　·　[教师使用指南](docs/teacher-3.0.md)　·　[验收与校验值](docs/3.0/README.md)
+
+- 从课堂首页进入动态科考站，探索六个研究中心、10 台仪器和 14 个实验。气象台、风机、海面、船尾收缆与跟拍镜头联动。
+- 科考站按需分段加载。关闭窗口或快速切课会取消旧任务，退出时释放图形资源。
+- 自动档持续过载时降低负担，稳定后逐级恢复。手动「轻量」「标准」「旗舰」可锁定，投影设备变化后支持重新检测。
+- 修复小屏横向触控样式缺失。保留 325 门主课、147 节互动拓展、实景五馆、离线录音与课单兼容性。
+
 ## 2.0 · 大屏授课台
 
-[打开课堂](https://hijiqimao.github.io/xingqiong-classroom/)　·　[离线文件](星穹课堂%202.0.html)　·　[教师使用指南](docs/teacher-2.0.md)　·　[验收结果](docs/regression-2.0.md)
+[打开课堂](https://hijiqimao.github.io/xingqiong-classroom/)　·　[离线文件](https://github.com/HiJiQiMao/xingqiong-classroom/blob/737390d58c5e60a12bcf121abd700e8b0cd68eb1/星穹课堂%202.0.html)　·　[教师使用指南](docs/teacher-2.0.md)　·　[验收结果](docs/regression-2.0.md)
 
 与上次公开提交 `63cd1ec` 比较，保留 6 科 325 门主课、160 个三维学科模型、147 节互动拓展、9 项经典实验和 20 本有声绘本。以下是本轮新增和重做的部分。
 

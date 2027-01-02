@@ -73,7 +73,7 @@ async function check() {
       if(await loc('#lesson12.l12-cinema').isVisible())await click('#lesson12 .l12-exit')
       await click('#lesson12 .l12-header [data-act=close]');await hidden('#lesson12')
     }
-    report.title = await p.title();assert.equal(report.title,'星穹课堂 2.0')
+    report.title = await p.title();assert.equal(report.title,'星穹课堂 3.0')
     report.version = await loc('#orbit-engine').evaluate(n=>new URL(n.src).searchParams.get('v'))
     assert.match(report.version,/^[a-f0-9]{12}$/)
     if(expected)assert.equal(report.version,expected)

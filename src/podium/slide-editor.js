@@ -1,3 +1,4 @@
+import {fieldFor,fieldMode,hallByCourse} from '../field/courses.js'
 import {plate,stepPlates} from './step-plates.js'
 import {meterRanges} from '../library/measurement-steps.js'
 import {instruments} from '../library/rigs/scales.js'
@@ -60,9 +61,12 @@ export function slideEditor({store,byId,legacy,book,start}){
       return preset?.label||stations[s.id].variables.map(([k,,,def,unit])=>(s.v[k]??def)+unit).join(' · ')
     }
     const item=find(s),book=byId.get(s.id)?.mode==='read'
+    const field=s.view==='field'&&fieldFor(s.id)
+    if(field)return ['实景',field.modes[fieldMode(s.id,s.fieldMode)],s.label,s.time!=null?s.time.toFixed(2)+' s':''].filter(Boolean).join(' · ')
     if(s.kind==='lesson'&&s.value!=null){
       const value=book?'第 '+(1+Math.round(2*s.value))+' 幕':s.label||'进度 '+Math.round(s.value*100)+'%'
-      return [s.view==='flat'&&!book?'图解':'',value,s.time!=null?s.time.toFixed(2)+' s':'',s.reveal?'透视':'',s.meterRange?s.meterRange+' V 量程':'',s.showMethod?'分步读数':'',s.readingMode==='gap'?'遮词':s.readingMode==='read'?'逐句跟读':''].filter(Boolean).join(' · ')
+      const image=book&&hallByCourse.has(s.id)?s.picture==='illustration'?'插画':'实景':''
+      return [image,s.view==='flat'&&!book?'图解':'',value,s.time!=null?s.time.toFixed(2)+' s':'',s.reveal?'透视':'',s.meterRange?s.meterRange+' V 量程':'',s.showMethod?'分步读数':'',s.readingMode==='gap'?'遮词':s.readingMode==='read'?'逐句跟读':''].filter(Boolean).join(' · ')
     }
     return item?.detail||''
   }
@@ -163,13 +167,14 @@ export function slideEditor({store,byId,legacy,book,start}){
       label=s.pair?detail(s):s.slice||s.guideIndex!=null?s.label:s.value!=null?measure(c,row,s.value):''
     }
     const el=selection=document.createElement('dialog');el.className='sd-edit';el.setAttribute('aria-label','设置教学步骤')
-    const guess=s.kind!=='classic'
+    const guess=s.kind!=='classic',field=s.kind==='lesson'&&fieldFor(s.id)
     el.innerHTML=`<div class="sd-heading"><div><small>第 ${two(i+1)} 步</small><h3>${esc(title(s))}</h3></div>${small('discard','取消修改','close')}</div>
       ${options.length?`<label>打开时的状态<select data-state><option value="">保留 · ${esc(label||detail(s))}</option>${options.map(([name],n)=>`<option value="${n}">${esc(name)}</option>`).join('')}</select></label>`:''}
       ${s.kind==='lesson'&&s.id==='physics-84'?`<label>电压表量程<select data-meter><option value="">本机当前量程</option>${meterRanges.map(n=>`<option value="${n}" ${s.meterRange===n?'selected':''}>${n} V</option>`).join('')}</select></label>`:''}
       ${s.kind==='lesson'&&c.group==='physics'&&instruments[c.index]?`<label>读数方式<select data-method><option value="">自由观察</option><option value="steps" ${s.showMethod?'selected':''}>分步拆解</option></select></label>`:''}
-      ${s.kind==='lesson'&&c.mode==='read'?`<label>绘本讲法<select data-reading><option value="">点读插画</option><option value="read" ${s.readingMode==='read'?'selected':''}>逐句跟读</option><option value="gap" ${s.readingMode==='gap'?'selected':''}>遮词听读</option></select></label>`:''}
-      ${s.kind==='lesson'&&c.mode==='space'?`<label>显示方式<select data-view><option value="3d">3D 模型</option><option value="flat" ${s.view==='flat'?'selected':''}>互动图解</option></select></label>`:''}
+      ${s.kind==='lesson'&&c.mode==='read'&&hallByCourse.has(s.id)?`<label>绘本画面<select data-picture><option value="photo">实景</option><option value="illustration" ${s.picture==='illustration'?'selected':''}>插画</option></select></label>`:''}
+      ${s.kind==='lesson'&&c.mode==='read'?`<label>绘本讲法<select data-reading><option value="">绘本点读</option><option value="read" ${s.readingMode==='read'?'selected':''}>逐句跟读</option><option value="gap" ${s.readingMode==='gap'?'selected':''}>遮词听读</option></select></label>`:''}
+      ${s.kind==='lesson'&&c.mode==='space'?`<label>显示方式<select data-view><option value="3d">3D 模型</option>${field?field.modes.map((label,i)=>`<option value="field-${i}" ${s.view==='field'&&fieldMode(s.id,s.fieldMode)===i?'selected':''}>实景 · ${label}</option>`).join(''):''}<option value="flat" ${s.view==='flat'?'selected':''}>互动图解</option></select></label>`:''}
       ${guess?`<label>猜想验证<select data-ask><option value="off">关闭</option><option value="built" ${s.predict&&!s.question?.custom?'selected':''}>使用本课猜想</option><option value="custom" ${s.predict&&s.question?.custom?'selected':''}>自定义题目</option></select></label><div class="sd-custom">${questionEditor(s.question?.custom?s.question:null)}</div>`:''}
       <div class="sd-end"><small role="status"></small>${button('saveEdit','完成','ok','sd-primary')}</div>`
     root.append(el);el.oncancel=e=>{e.preventDefault();closeEdit()}
@@ -189,8 +194,16 @@ export function slideEditor({store,byId,legacy,book,start}){
         const ask=q('[data-ask]')?.value
         if(q('[data-meter]'))next.meterRange=+q('[data-meter]').value||undefined
         if(q('[data-method]'))next.showMethod=q('[data-method]').value==='steps'
+        if(q('[data-picture]'))next.picture=q('[data-picture]').value
         if(q('[data-reading]'))next.readingMode=q('[data-reading]').value
-        if(q('[data-view]'))next.view=q('[data-view]').value
+        if(q('[data-view]')){
+          const view=q('[data-view]').value
+          delete next.fieldMode
+          if(field&&view.startsWith('field-')&&patch?.guideIndex==null&&!patch?.slice){
+            next.view='field';next.fieldMode=fieldMode(s.id,Number(view.slice(6)))
+            for(const key of ['pair','camera','reveal','guideIndex','slice'])delete next[key]
+          }else next.view=view.startsWith('field-')?'3d':view
+        }
         delete next.question;delete next.predict
         if(ask&&ask!=='off')next.predict=true
         if(ask==='custom')next.question=readQuestion(el)
